@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, Bell } from 'lucide-react';
 import type { BlogComment, CommentIdentity } from '../../../lib/comment-client';
+import { IconArrowLeftBold, IconBellFilled } from './GestureIcons';
 import { parseGestureHash, stripLegacyFakeWelcomeRefs } from '../../../lib/gesture-text';
 import {
   createScopedBoost,
@@ -351,7 +351,7 @@ function GestureDetailThread({
 
   const backButton = (
     <button type="button" className="gd-back-btn" onClick={onBackToList}>
-      <ArrowLeft size={15} />
+      <IconArrowLeftBold size={15} />
       <span>返回 Gesture 列表</span>
     </button>
   );
@@ -496,7 +496,7 @@ function GestureDetailThread({
               aria-pressed={Boolean(thread.subscribed)}
               onClick={() => void mutate(toggleGestureSubscription({ gestureId, identity }))}
             >
-              <Bell size={14} />
+              <IconBellFilled size={14} />
               <span>{thread.subscribed ? '已订阅讨论' : '订阅讨论'}</span>
             </button>
           </main>

@@ -1,18 +1,4 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import {
-  Bookmark,
-  Check,
-  ChevronDown,
-  ChevronUp,
-  CornerDownRight,
-  Flag,
-  Link2,
-  MoreHorizontal,
-  Pencil,
-  Reply,
-  Trash2,
-  Zap,
-} from 'lucide-react';
 import { gestureTimestamp } from '../../../lib/gesture-text';
 import {
   formatMonthDay,
@@ -22,6 +8,20 @@ import {
 } from '../../../lib/gesture-detail-client';
 import { renderGestureMarkdown } from '../../../lib/gesture-markdown';
 import { GestureAvatar } from './GestureAvatar';
+import {
+  IconBoltFilled,
+  IconBookmarkFilled,
+  IconCaretDownFilled,
+  IconCaretUpFilled,
+  IconCheckBold,
+  IconFlagFilled,
+  IconLinkBold,
+  IconMoreDotsFilled,
+  IconPencilFilled,
+  IconReplyFilled,
+  IconShareForwardFilled,
+  IconTrashFilled,
+} from './GestureIcons';
 import { EmojiReactionCluster } from './EmojiReactionCluster';
 import { GestureBoostSection } from './GestureBoostSection';
 import { QuoteEmbedCard } from './QuoteEmbedCard';
@@ -227,7 +227,7 @@ export function GestureFloorCard({
           <GestureAvatar
             name={node.authorName}
             avatar={node.authorAvatar}
-            size={isOp ? 42 : 36}
+            size={isOp ? 42 : 40}
             isOwner={badges.isOwner}
           />
         </div>
@@ -249,11 +249,11 @@ export function GestureFloorCard({
                   title={parentExpanded ? '收起被回复楼层' : `原地展开 ${replyParentNode.authorName} 的楼层`}
                   aria-expanded={parentExpanded}
                 >
-                  <CornerDownRight size={12} />
+                  <IconShareForwardFilled size={13} />
                   <GestureAvatar
                     name={replyParentNode.authorName}
                     avatar={replyParentNode.authorAvatar}
-                    size={16}
+                    size={18}
                     isOwner={replyParentNode.authorRole === 'admin'}
                   />
                   <span>{replyParentNode.authorName}</span>
@@ -263,7 +263,7 @@ export function GestureFloorCard({
               {editCount > 0 && (
                 <span className="gd-edit-count-badge" title={`已编辑 ${editCount} 次`}>
                   <span>{editCount}</span>
-                  <Pencil size={12} />
+                  <IconPencilFilled size={11} />
                   <span className="gd-meta-dot" aria-hidden="true">·</span>
                 </span>
               )}
@@ -378,7 +378,7 @@ export function GestureFloorCard({
               aria-expanded={directRepliesExpanded}
             >
               <span>{directReplies.length} 条回复</span>
-              {directRepliesExpanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+              {directRepliesExpanded ? <IconCaretUpFilled size={12} /> : <IconCaretDownFilled size={12} />}
             </button>
           )}
         </div>
@@ -400,7 +400,7 @@ export function GestureFloorCard({
             title="发送 Boost 短评"
             aria-label="发送 Boost 短评"
           >
-            <Zap size={16} />
+            <IconBoltFilled size={15} />
           </button>
 
           <button
@@ -410,7 +410,7 @@ export function GestureFloorCard({
             title="复制贴文锚点链接"
             aria-label="复制贴文锚点链接"
           >
-            {copiedJustNow ? <Check size={16} /> : <Link2 size={16} />}
+            {copiedJustNow ? <IconCheckBold size={15} /> : <IconLinkBold size={15} />}
           </button>
 
           {(isOp || canManage) && (
@@ -431,7 +431,7 @@ export function GestureFloorCard({
                         title="举报与申诉"
                         aria-label="举报与申诉"
                       >
-                        <Flag size={15} />
+                        <IconFlagFilled size={14} />
                       </a>
                       <button
                         type="button"
@@ -444,7 +444,7 @@ export function GestureFloorCard({
                         title={isBookmarked ? '移出书签' : '加入书签'}
                         aria-label="书签"
                       >
-                        <Bookmark size={15} />
+                        <IconBookmarkFilled size={14} />
                       </button>
                     </>
                   )}
@@ -463,7 +463,7 @@ export function GestureFloorCard({
                         title="编辑贴文"
                         aria-label="编辑贴文"
                       >
-                        <Pencil size={15} />
+                        <IconPencilFilled size={14} />
                       </button>
                       <button
                         type="button"
@@ -476,7 +476,7 @@ export function GestureFloorCard({
                         title="删除贴文"
                         aria-label="删除贴文"
                       >
-                        <Trash2 size={15} />
+                        <IconTrashFilled size={14} />
                       </button>
                     </>
                   )}
@@ -491,7 +491,7 @@ export function GestureFloorCard({
                 aria-expanded={moreMenuOpen}
                 aria-label="更多操作"
               >
-                <MoreHorizontal size={16} />
+                <IconMoreDotsFilled size={16} />
               </button>
             </div>
           )}
@@ -503,7 +503,7 @@ export function GestureFloorCard({
             title={isOp ? '回复主贴' : '回复该楼层'}
             aria-label={isOp ? '回复主贴' : '回复该楼层'}
           >
-            <Reply size={16} />
+            <IconReplyFilled size={15} />
             <span>回复</span>
           </button>
         </div>

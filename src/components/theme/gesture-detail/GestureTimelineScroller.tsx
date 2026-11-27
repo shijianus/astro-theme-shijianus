@@ -1,11 +1,16 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react';
-import { Bell, BookOpen, Library, Reply } from 'lucide-react';
 import { gestureTimestamp } from '../../../lib/gesture-text';
 import {
   formatCompactRelative,
   formatMonthDay,
   type GestureNode,
 } from '../../../lib/gesture-detail-client';
+import {
+  IconBellFilled,
+  IconBookOpenFilled,
+  IconLayersFilled,
+  IconReplyFilled,
+} from './GestureIcons';
 
 interface Props {
   content: RefObject<HTMLElement | null>;
@@ -317,7 +322,7 @@ export function GestureTimelineScroller({
         title="回到主贴顶部"
         onClick={() => onJump(1)}
       >
-        <BookOpen size={14} />
+        <IconBookOpenFilled size={15} />
       </button>
 
       <time
@@ -434,8 +439,8 @@ export function GestureTimelineScroller({
           title={hotOnly ? '查看全部回复' : '只看热门回复'}
           onClick={onToggleHot}
         >
-          <Library size={13} />
-          <span>熱門</span>
+          <IconLayersFilled size={14} />
+          <span>熱門回覆</span>
         </button>
 
         <button
@@ -445,7 +450,7 @@ export function GestureTimelineScroller({
           title="回复主贴"
           onClick={onQuickReply}
         >
-          <Reply size={14} />
+          <IconReplyFilled size={15} />
         </button>
 
         <button
@@ -456,7 +461,7 @@ export function GestureTimelineScroller({
           title={subscribed ? '已订阅讨论' : '订阅讨论'}
           onClick={onToggleSubscribe}
         >
-          <Bell size={14} />
+          <IconBellFilled size={15} />
         </button>
       </div>
     </aside>

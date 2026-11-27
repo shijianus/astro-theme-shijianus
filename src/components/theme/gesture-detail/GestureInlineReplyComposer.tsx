@@ -7,15 +7,13 @@ import {
   Italic,
   Link as LinkIcon,
   List,
-  MessageSquare,
   Quote,
-  Send,
   Smile,
-  X,
 } from 'lucide-react';
 import { uploadCommentImage } from '../../../lib/comment-client';
 import { renderGestureMarkdown } from '../../../lib/gesture-markdown';
 import type { GestureNode, GestureQuote } from '../../../lib/gesture-detail-client';
+import { IconCloseBold, IconCommentFilled, IconSendFilled } from './GestureIcons';
 
 const COMPACT_EMOJI_LIST = [
   '😀', '😄', '😅', '😊', '🤔', '🥳', '😎', '👍', '❤️',
@@ -119,7 +117,7 @@ export function GestureInlineReplyComposer({
     <section id="detail-reply-composer" className="gd-reply-composer">
       <div className="gd-reply-composer__head">
         <span className="gd-reply-composer__title">
-          <MessageSquare className="w-4 h-4" />
+          <IconCommentFilled size={15} />
           <span>参与讨论回复</span>
         </span>
 
@@ -128,7 +126,7 @@ export function GestureInlineReplyComposer({
             <span className="gd-composer-chip">
               <span>回复 @{replyTarget.authorName}</span>
               <button type="button" onClick={onClearReplyTarget} aria-label="取消回复对象">
-                <X className="w-3 h-3" />
+                <IconCloseBold size={11} />
               </button>
             </span>
           )}
@@ -136,7 +134,7 @@ export function GestureInlineReplyComposer({
             <span className="gd-composer-chip is-quote">
               <span>引用 @{quoteTarget.authorName}</span>
               <button type="button" onClick={onClearQuoteTarget} aria-label="取消引用">
-                <X className="w-3 h-3" />
+                <IconCloseBold size={11} />
               </button>
             </span>
           )}
@@ -146,28 +144,28 @@ export function GestureInlineReplyComposer({
       <form onSubmit={handleFormSubmit}>
         <div className="gd-md-toolbar">
           <button type="button" title="粗体" onClick={() => insertMarkdown('**', '**')}>
-            <Bold className="w-3.5 h-3.5" />
+            <Bold className="w-3.5 h-3.5" strokeWidth={2.25} />
           </button>
           <button type="button" title="斜体" onClick={() => insertMarkdown('*', '*')}>
-            <Italic className="w-3.5 h-3.5" />
+            <Italic className="w-3.5 h-3.5" strokeWidth={2.25} />
           </button>
           <button type="button" title="代码块" onClick={() => insertMarkdown('\n```\n', '\n```\n')}>
-            <Code className="w-3.5 h-3.5" />
+            <Code className="w-3.5 h-3.5" strokeWidth={2.25} />
           </button>
           <button type="button" title="引用" onClick={() => insertMarkdown('\n> ', '\n')}>
-            <Quote className="w-3.5 h-3.5" />
+            <Quote className="w-3.5 h-3.5" strokeWidth={2.25} />
           </button>
           <button type="button" title="列表" onClick={() => insertMarkdown('\n- ', '\n')}>
-            <List className="w-3.5 h-3.5" />
+            <List className="w-3.5 h-3.5" strokeWidth={2.25} />
           </button>
           <button type="button" title="超链接" onClick={() => insertMarkdown('[说明](', ')')}>
-            <LinkIcon className="w-3.5 h-3.5" />
+            <LinkIcon className="w-3.5 h-3.5" strokeWidth={2.25} />
           </button>
 
           <span className="gd-toolbar-sep" />
 
           <button ref={emojiButton} aria-expanded={showEmoji} type="button" title="表情" onClick={() => setShowEmoji((p) => !p)}>
-            <Smile className="w-3.5 h-3.5" />
+            <Smile className="w-3.5 h-3.5" strokeWidth={2.25} />
           </button>
           <button
             type="button"
@@ -175,7 +173,7 @@ export function GestureInlineReplyComposer({
             disabled={uploading}
             onClick={() => fileInputRef.current?.click()}
           >
-            <ImageIcon className="w-3.5 h-3.5" />
+            <ImageIcon className="w-3.5 h-3.5" strokeWidth={2.25} />
           </button>
           <input
             ref={fileInputRef}
@@ -256,7 +254,7 @@ export function GestureInlineReplyComposer({
                   type="button"
                   onClick={() => setImages((prev) => prev.filter((_, idx) => idx !== i))}
                 >
-                  <X className="w-3 h-3" />
+                  <IconCloseBold size={10} />
                 </button>
               </div>
             ))}
@@ -270,7 +268,7 @@ export function GestureInlineReplyComposer({
             disabled={submitting || !message.trim()}
             className="gd-submit-reply-btn"
           >
-            <Send className="w-3.5 h-3.5" />
+            <IconSendFilled size={13} />
             <span>{submitting ? '发表中...' : '发表回复'}</span>
           </button>
         </div>

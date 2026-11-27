@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from 'react';
-import { BookOpen, Link2, Sparkles } from 'lucide-react';
 import {
   formatMetricCount,
   recordGestureLinkClick,
@@ -8,6 +7,7 @@ import {
   type GestureTopicMap,
 } from '../../../lib/gesture-detail-client';
 import { GestureAvatar } from './GestureAvatar';
+import { IconBookOpenFilled, IconLinkBold, IconSparklesFilled } from './GestureIcons';
 import { readCitationTitle } from './related-titles';
 
 interface Props {
@@ -42,7 +42,7 @@ function RelatedLinkRow({ link, rootId }: { link: GestureRelatedLink; rootId: st
       }}
     >
       <span className="gd-related-link-icon" title={label}>
-        <Link2 size={14} aria-label={label} />
+        <IconLinkBold size={14} aria-label={label} />
       </span>
       <span className="gd-related-link-title">{link.title}</span>
       {typeof count === 'number' && (
@@ -178,7 +178,7 @@ export function GestureRelatedAndTopicMap({ relatedLinks, topicMap, gesture, sub
                 <GestureAvatar
                   name={p.authorName}
                   avatar={p.authorAvatar}
-                  size={26}
+                  size={28}
                   isOwner={p.authorRole === 'admin'}
                 />
               </span>
@@ -191,11 +191,12 @@ export function GestureRelatedAndTopicMap({ relatedLinks, topicMap, gesture, sub
             {isHotTopic && (
               <button
                 type="button"
+                className="gd-tm-icon-btn"
                 aria-label="从主贴开始阅读"
                 title="从主贴开始阅读"
                 onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
               >
-                <BookOpen size={15} />
+                <IconBookOpenFilled size={15} />
               </button>
             )}
             <button
@@ -205,7 +206,7 @@ export function GestureRelatedAndTopicMap({ relatedLinks, topicMap, gesture, sub
               aria-expanded={summaryOpen}
               onClick={() => setSummaryOpen((v) => !v)}
             >
-              <Sparkles size={13} />
+              <IconSparklesFilled size={14} />
               <span>總結</span>
             </button>
           </span>

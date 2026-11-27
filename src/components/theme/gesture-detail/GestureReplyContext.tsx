@@ -1,9 +1,14 @@
 import { useMemo, useState } from 'react';
-import { ArrowDown, ArrowUp, ChevronDown, ChevronUp } from 'lucide-react';
 import { renderGestureMarkdown } from '../../../lib/gesture-markdown';
 import { gestureTimestamp } from '../../../lib/gesture-text';
 import { formatMonthDay, type GestureNode } from '../../../lib/gesture-detail-client';
 import { GestureAvatar } from './GestureAvatar';
+import {
+  IconArrowDownBold,
+  IconArrowUpBold,
+  IconCaretDownFilled,
+  IconCaretUpFilled,
+} from './GestureIcons';
 
 interface Props {
   nodes: GestureNode[];
@@ -17,8 +22,8 @@ interface Props {
 
 /**
  * Bidirectional reply context:
- * - variant="parent" (1-to-1 unique parent): sticky avatar + [⌄] collapse + explicit 1px vertical rail line │ + [↑ 跳至贴文]
- * - variant="children" (1-to-N chronological direct replies): non-sticky static avatars connected by continuous 1px vertical line │ down to bottom [^] + [↓ 跳至贴文]
+ * - variant="parent" (1-to-1 unique parent): sticky 36px avatar + solid matte [▾] collapse + crisp 1px vertical rail line │ + [↑ 跳至贴文]
+ * - variant="children" (1-to-N chronological direct replies): confident 38px static avatars connected by continuous 1px vertical line │ down to bottom [▴] + [↓ 跳至贴文]
  */
 export function GestureReplyContext({
   nodes,
@@ -43,7 +48,7 @@ export function GestureReplyContext({
   );
 
   const isParent = variant === 'parent';
-  const JumpIcon = isParent ? ArrowUp : ArrowDown;
+  const JumpIcon = isParent ? IconArrowUpBold : IconArrowDownBold;
 
   return (
     <div
@@ -61,7 +66,7 @@ export function GestureReplyContext({
                 <GestureAvatar
                   name={node.authorName}
                   avatar={node.authorAvatar}
-                  size={isParent ? 32 : 26}
+                  size={isParent ? 36 : 38}
                   isOwner={node.authorRole === 'admin'}
                 />
                 {isParent && (
@@ -72,7 +77,7 @@ export function GestureReplyContext({
                     aria-label="收起被回复楼层"
                     title="收起被回复楼层"
                   >
-                    <ChevronDown size={14} />
+                    <IconCaretDownFilled size={12} />
                   </button>
                 )}
               </div>
@@ -89,7 +94,7 @@ export function GestureReplyContext({
                     onClick={() => onJump(node.floorIndex!, origin)}
                     aria-label={`跳至第 ${node.floorIndex} 楼贴文`}
                   >
-                    <JumpIcon size={13} />
+                    <JumpIcon size={12} />
                     <span>跳至贴文</span>
                   </button>
                 )}
@@ -108,7 +113,7 @@ export function GestureReplyContext({
                     onClick={() => onJump(node.floorIndex!, origin)}
                     aria-label={`跳至第 ${node.floorIndex} 楼贴文`}
                   >
-                    <JumpIcon size={13} />
+                    <JumpIcon size={12} />
                     <span>跳至贴文</span>
                   </button>
 
@@ -120,7 +125,7 @@ export function GestureReplyContext({
                       onClick={() => setExpandedIds((prev) => ({ ...prev, [node.id]: !prev[node.id] }))}
                     >
                       <span>{nested.length} 条回复</span>
-                      {isNestedOpen ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
+                      {isNestedOpen ? <IconCaretUpFilled size={11} /> : <IconCaretDownFilled size={11} />}
                     </button>
                   )}
                 </div>
@@ -159,7 +164,7 @@ export function GestureReplyContext({
             aria-label="收起直接回复"
             title="收起直接回复"
           >
-            <ChevronUp size={14} />
+            <IconCaretUpFilled size={12} />
           </button>
         </>
       )}
