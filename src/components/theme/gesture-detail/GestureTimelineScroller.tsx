@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react';
+import { createPortal } from 'react-dom';
 import { gestureTimestamp } from '../../../lib/gesture-text';
 import {
   formatCompactRelative,
@@ -8,6 +9,8 @@ import {
 import {
   IconBellFilled,
   IconBookOpenFilled,
+  IconCaretUpFilled,
+  IconCloseBold,
   IconLayersFilled,
   IconReplyFilled,
 } from './GestureIcons';
@@ -33,11 +36,8 @@ function clamp01(value: number): number {
 }
 
 /**
- * Borderless, dot-free vertical timeline scroller with a zero-jitter drag state machine:
- * - Clean 2px vertical track line + single 3x28px #38bdf8 draggable indicator
- * - PointerCapture + isDraggingRef locks out window scroll feedback during drag
- * - Uses requestAnimationFrame + window.scrollTo({ behavior: 'instant' }) (never smooth during drag)
- * - Cross-jump return anchor (`├─ 返回`) rendered only after cross-floor navigation
+ * Desktop (> 768px): Borderless vertical timeline scroller with zero-jitter drag state machine.
+ * Mobile (<= 768px): Discourse-style bottom-center floating progress pill (`1 / 5`) + smooth half-screen timeline drawer.
  */
 export function GestureTimelineScroller({
   content,
@@ -58,6 +58,7 @@ export function GestureTimelineScroller({
   const [dragRatio, setDragRatio] = useState<number | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [floorInput, setFloorInput] = useState('');
+  const [mobileSheetOpen, setMobileSheetOpen] = useState(false);
   const [now, setNow] = useState(() => Date.now());
 
   const railRef = useRef<HTMLDivElement>(null);
@@ -75,7 +76,23 @@ export function GestureTimelineScroller({
 
   useEffect(() => () => cancelAnimationFrame(dragRafRef.current), []);
 
-  // Guarantee latest activity timestamp is never earlier than the OP start date (prevents date reversal).
+  useEffect(() => {
+    if (!mobileSheetOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileSheetOpen(false);
+    };
+    const onResize = () => {
+      if (window.innerWidth > 768) setMobileSheetOpen(false);
+    };
+    document.addEventListener('keydown', onKeyDown);
+    window.addEventListener('resize', onResize);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('resize', onResize);
+    };
+  }, [mobileSheetOpen]);
+
+  // Guarantee latest activity timestamp is never earlier than the OP start date.
   const latestActivity = useMemo(() => {
     const candidates = [
       latest,
@@ -111,19 +128,11 @@ export function GestureTimelineScroller({
     function syncFromScroll() {
       frame = 0;
       if (isDraggingRef.current) return;
-
-      const isMobile = window.matchMedia('(max-width: 760px)').matches;
-      const aside = railRef.current?.closest<HTMLElement>('.gd-timeline-aside');
-      if (aside) {
-        aside.dataset.stuck = String(
-          isMobile && window.scrollY > 12 && aside.getBoundingClientRect().top <= 62,
-        );
-      }
-
       if (elements.length === 0) return;
 
-      const anchor = isMobile ? 150 : 140;
-      const headerBottom = isMobile ? 105 : 72;
+      const isMobile = window.matchMedia('(max-width: 768px)').matches;
+      const anchor = isMobile ? 132 : 140;
+      const headerBottom = isMobile ? 68 : 72;
 
       let lo = 0;
       let hi = elements.length;
@@ -196,11 +205,10 @@ export function GestureTimelineScroller({
       const mounted = Array.from(main.querySelectorAll<HTMLElement>('[data-floor-index]'));
       if (mounted.length === 0) return false;
 
-      const isMobile = window.matchMedia('(max-width: 760px)').matches;
-      const stickyOffset = isMobile ? 118 : 96;
+      const isMobile = window.matchMedia('(max-width: 768px)').matches;
+      const stickyOffset = isMobile ? 76 : 96;
       const maxDocScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
 
-      // When all floors are mounted on the current page, interpolate smoothly across floor anchors.
       if (mounted.length === total && !hotOnly) {
         const anchors: number[] = [];
         for (let i = 0; i < mounted.length; i += 1) {
@@ -217,7 +225,6 @@ export function GestureTimelineScroller({
         return true;
       }
 
-      // Paginated or filtered mode: instant scroll if target floor is currently mounted.
       const targetFloor = total > 1 ? Math.round(ratio * (total - 1)) + 1 : 1;
       const el = document.getElementById(`floor-${targetFloor}`);
       if (el) {
@@ -247,7 +254,7 @@ export function GestureTimelineScroller({
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.button !== 0) return;
-    const rect = railRef.current?.getBoundingClientRect();
+    const rect = e.currentTarget.getBoundingClientRect();
     dragRailRectRef.current = rect && rect.height > 0 ? { top: rect.top, height: rect.height } : null;
     isDraggingRef.current = true;
     setIsDragging(true);
@@ -306,6 +313,8 @@ export function GestureTimelineScroller({
         ? (100 * (activeFloor - 1)) / (total - 1)
         : 0;
 
+  const pillFillPercent = total > 1 ? Math.max(12, (100 * activeFloor) / total) : 100;
+
   const originPercent =
     origin !== null && total > 1 ? (100 * (Math.min(origin, total) - 1)) / (total - 1) : 0;
 
@@ -313,157 +322,338 @@ export function GestureTimelineScroller({
   const formatFull = (iso?: string) =>
     iso ? new Date(gestureTimestamp(iso)).toLocaleString('zh-CN') : '';
 
+  const handleSliderKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    const targets: Record<string, number> = {
+      Home: 1,
+      End: total,
+      ArrowDown: activeFloor + 1,
+      ArrowRight: activeFloor + 1,
+      ArrowUp: activeFloor - 1,
+      ArrowLeft: activeFloor - 1,
+      PageDown: activeFloor + 40,
+      PageUp: activeFloor - 40,
+    };
+    if (e.key in targets) {
+      e.preventDefault();
+      onJump(Math.min(total, Math.max(1, targets[e.key])));
+    }
+  };
+
   return (
-    <aside className="gd-timeline-aside" aria-label="楼层时间轴">
-      <button
-        type="button"
-        className="gd-tl-top-btn"
-        aria-label="回到主贴顶部"
-        title="回到主贴顶部"
-        onClick={() => onJump(1)}
-      >
-        <IconBookOpenFilled size={15} />
-      </button>
-
-      <time
-        className="gd-tl-start"
-        dateTime={floors[0]?.createdAt}
-        title={`话题开始 · ${formatFull(floors[0]?.createdAt)}`}
-      >
-        {formatMonthDay(floors[0]?.createdAt)}
-      </time>
-
-      <div
-        className="gd-tl-track-wrap"
-        data-dragging={isDragging ? 'true' : 'false'}
-        data-return-near={origin !== null && Math.abs(originPercent - percent) < 16 ? 'true' : 'false'}
-        style={
-          {
-            '--progress': `${percent}%`,
-            '--origin-progress': `${originPercent}%`,
-            '--readout-shift': percent < 50 ? '28px' : '-28px',
-          } as React.CSSProperties
-        }
-      >
-        <div
-          className="gd-tl-rail"
-          ref={railRef}
-          tabIndex={0}
-          role="slider"
-          aria-label="跳转楼层"
-          aria-valuemin={1}
-          aria-valuemax={total}
-          aria-valuenow={activeFloor}
-          onPointerDown={handlePointerDown}
-          onPointerMove={handlePointerMove}
-          onPointerUp={(e) => finishDrag(e, true)}
-          onPointerCancel={(e) => finishDrag(e, false)}
-          onKeyDown={(e) => {
-            const targets: Record<string, number> = {
-              Home: 1,
-              End: total,
-              ArrowDown: activeFloor + 1,
-              ArrowRight: activeFloor + 1,
-              ArrowUp: activeFloor - 1,
-              ArrowLeft: activeFloor - 1,
-              PageDown: activeFloor + 40,
-              PageUp: activeFloor - 40,
-            };
-            if (e.key in targets) {
-              e.preventDefault();
-              onJump(Math.min(total, Math.max(1, targets[e.key])));
-            }
-          }}
+    <>
+      {/* Desktop (> 768px) Right Sticky Timeline — 100% locked to 5832827 */}
+      <aside className="gd-timeline-aside" aria-label="楼层时间轴">
+        <button
+          type="button"
+          className="gd-tl-top-btn"
+          aria-label="回到主贴顶部"
+          title="回到主贴顶部"
+          onClick={() => onJump(1)}
         >
-          <span className="gd-tl-thumb" />
+          <IconBookOpenFilled size={15} />
+        </button>
+
+        <time
+          className="gd-tl-start"
+          dateTime={floors[0]?.createdAt}
+          title={`话题开始 · ${formatFull(floors[0]?.createdAt)}`}
+        >
+          {formatMonthDay(floors[0]?.createdAt)}
+        </time>
+
+        <div
+          className="gd-tl-track-wrap"
+          data-dragging={isDragging ? 'true' : 'false'}
+          data-return-near={origin !== null && Math.abs(originPercent - percent) < 16 ? 'true' : 'false'}
+          style={
+            {
+              '--progress': `${percent}%`,
+              '--origin-progress': `${originPercent}%`,
+              '--readout-shift': percent < 50 ? '28px' : '-28px',
+            } as React.CSSProperties
+          }
+        >
+          <div
+            className="gd-tl-rail"
+            ref={railRef}
+            tabIndex={0}
+            role="slider"
+            aria-label="跳转楼层"
+            aria-valuemin={1}
+            aria-valuemax={total}
+            aria-valuenow={activeFloor}
+            onPointerDown={handlePointerDown}
+            onPointerMove={handlePointerMove}
+            onPointerUp={(e) => finishDrag(e, true)}
+            onPointerCancel={(e) => finishDrag(e, false)}
+            onKeyDown={handleSliderKeyDown}
+          >
+            <span className="gd-tl-thumb" />
+          </div>
+
+          {origin !== null && (
+            <button
+              type="button"
+              className={`gd-return ${fading ? 'is-fading' : ''}`}
+              onClick={onReturn}
+              title={`返回第 ${origin} 楼原阅读位置`}
+              aria-label={`返回第 ${origin} 楼原阅读位置`}
+            >
+              <span>返回</span>
+            </button>
+          )}
+
+          <div className="gd-tl-readout">
+            <details>
+              <summary aria-label="输入楼层跳转">
+                {activeFloor} / {total}
+              </summary>
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const target = Number(floorInput);
+                  if (target >= 1 && target <= total) {
+                    e.currentTarget.closest('details')!.open = false;
+                    setFloorInput('');
+                    onJump(target);
+                  }
+                }}
+              >
+                <input
+                  type="number"
+                  aria-label="目标楼层"
+                  min={1}
+                  max={total}
+                  required
+                  value={floorInput}
+                  onChange={(e) => setFloorInput(e.target.value)}
+                />
+                <button type="submit">跳转</button>
+              </form>
+            </details>
+            <time dateTime={activeDate}>{formatMonthDay(activeDate)}</time>
+          </div>
         </div>
 
+        <time
+          className="gd-tl-latest"
+          dateTime={latestActivity}
+          title={`最后活动时间 · ${formatFull(latestActivity)}`}
+        >
+          {relativeLatest}
+        </time>
+
+        <div className="gd-tl-actions">
+          <button
+            type="button"
+            className={`gd-tl-glass-btn gd-tl-hot-btn ${hotOnly ? 'is-active' : ''}`}
+            aria-pressed={hotOnly}
+            aria-label={hotOnly ? '查看全部回复' : '只看热门回复'}
+            title={hotOnly ? '查看全部回复' : '只看热门回复'}
+            onClick={onToggleHot}
+          >
+            <IconLayersFilled size={14} />
+            <span>熱門回覆</span>
+          </button>
+
+          <button
+            type="button"
+            className="gd-tl-glass-btn gd-tl-icon-btn"
+            aria-label="回复主贴"
+            title="回复主贴"
+            onClick={onQuickReply}
+          >
+            <IconReplyFilled size={15} />
+          </button>
+
+          <button
+            type="button"
+            className={`gd-tl-glass-btn gd-tl-icon-btn ${subscribed ? 'is-active' : ''}`}
+            aria-pressed={subscribed}
+            aria-label={subscribed ? '已订阅讨论' : '订阅讨论'}
+            title={subscribed ? '已订阅讨论' : '订阅讨论'}
+            onClick={onToggleSubscribe}
+          >
+            <IconBellFilled size={15} />
+          </button>
+        </div>
+      </aside>
+
+      {/* Mobile (<= 768px) Discourse Bottom-Center Floating Progress Pill */}
+      <div className="gd-mobile-tl-dock">
         {origin !== null && (
           <button
             type="button"
-            className={`gd-return ${fading ? 'is-fading' : ''}`}
+            className={`gd-mobile-tl-return ${fading ? 'is-fading' : ''}`}
             onClick={onReturn}
-            title={`返回第 ${origin} 楼原阅读位置`}
             aria-label={`返回第 ${origin} 楼原阅读位置`}
           >
-            <span>返回</span>
+            返回 #{origin}
           </button>
         )}
+        <button
+          type="button"
+          className="gd-mobile-tl-pill"
+          aria-label={`楼层进度 ${activeFloor} / ${total}，点击展开时间轴`}
+          aria-expanded={mobileSheetOpen}
+          aria-haspopup="dialog"
+          onClick={() => setMobileSheetOpen((v) => !v)}
+        >
+          <span className="gd-mobile-tl-pill__count">
+            {activeFloor} / {total}
+          </span>
+          <span className="gd-mobile-tl-pill__bar" aria-hidden="true">
+            <span style={{ width: `${pillFillPercent}%` }} />
+          </span>
+          <IconCaretUpFilled size={11} />
+        </button>
+      </div>
 
-        <div className="gd-tl-readout">
-          <details>
-            <summary aria-label="输入楼层跳转">
-              {activeFloor} / {total}
-            </summary>
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                const target = Number(floorInput);
-                if (target >= 1 && target <= total) {
-                  e.currentTarget.closest('details')!.open = false;
-                  setFloorInput('');
-                  onJump(target);
-                }
-              }}
+      {/* Mobile (<= 768px) Smooth Bottom Half-Screen Timeline Drawer */}
+      {mobileSheetOpen &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div className="gd-popover-anchor gd-mobile-tl-portal">
+            <div
+              className="gd-mobile-tl-backdrop"
+              onClick={() => setMobileSheetOpen(false)}
+              aria-hidden="true"
+            />
+            <section
+              className="gd-mobile-tl-sheet"
+              role="dialog"
+              aria-modal="true"
+              aria-label="楼层导航与快捷操作"
             >
-              <input
-                type="number"
-                aria-label="目标楼层"
-                min={1}
-                max={total}
-                required
-                value={floorInput}
-                onChange={(e) => setFloorInput(e.target.value)}
-              />
-              <button type="submit">跳转</button>
-            </form>
-          </details>
-          <time dateTime={activeDate}>{formatMonthDay(activeDate)}</time>
-        </div>
-      </div>
+              <div className="gd-mobile-tl-sheet__handle" aria-hidden="true" />
 
-      <time
-        className="gd-tl-latest"
-        dateTime={latestActivity}
-        title={`最后活动时间 · ${formatFull(latestActivity)}`}
-      >
-        {relativeLatest}
-      </time>
+              <header className="gd-mobile-tl-sheet__head">
+                <div className="gd-mobile-tl-sheet__title-group">
+                  <strong>
+                    {activeFloor} / {total}
+                  </strong>
+                  <time dateTime={activeDate}>{formatMonthDay(activeDate)}</time>
+                </div>
 
-      <div className="gd-tl-actions">
-        <button
-          type="button"
-          className={`gd-tl-glass-btn gd-tl-hot-btn ${hotOnly ? 'is-active' : ''}`}
-          aria-pressed={hotOnly}
-          aria-label={hotOnly ? '查看全部回复' : '只看热门回复'}
-          title={hotOnly ? '查看全部回复' : '只看热门回复'}
-          onClick={onToggleHot}
-        >
-          <IconLayersFilled size={14} />
-          <span>熱門回覆</span>
-        </button>
+                <div className="gd-mobile-tl-sheet__head-right">
+                  <button
+                    type="button"
+                    className="gd-mobile-tl-top-jump"
+                    onClick={() => {
+                      onJump(1);
+                      setMobileSheetOpen(false);
+                    }}
+                  >
+                    <IconBookOpenFilled size={13} />
+                    <span>首楼</span>
+                  </button>
+                  <button
+                    type="button"
+                    className="gd-mobile-tl-close"
+                    aria-label="关闭楼层导航"
+                    onClick={() => setMobileSheetOpen(false)}
+                  >
+                    <IconCloseBold size={14} />
+                  </button>
+                </div>
+              </header>
 
-        <button
-          type="button"
-          className="gd-tl-glass-btn gd-tl-icon-btn"
-          aria-label="回复主贴"
-          title="回复主贴"
-          onClick={onQuickReply}
-        >
-          <IconReplyFilled size={15} />
-        </button>
+              <div className="gd-mobile-tl-sheet__body">
+                <div className="gd-mobile-tl-rail-col">
+                  <span className="gd-mobile-tl-edge-date">{formatMonthDay(floors[0]?.createdAt)}</span>
+                  <div
+                    className="gd-tl-track-wrap gd-mobile-tl-track-wrap"
+                    data-dragging={isDragging ? 'true' : 'false'}
+                    style={{ '--progress': `${percent}%` } as React.CSSProperties}
+                  >
+                    <div
+                      className="gd-tl-rail"
+                      tabIndex={0}
+                      role="slider"
+                      aria-label="拖拽跳转楼层"
+                      aria-valuemin={1}
+                      aria-valuemax={total}
+                      aria-valuenow={activeFloor}
+                      onPointerDown={handlePointerDown}
+                      onPointerMove={handlePointerMove}
+                      onPointerUp={(e) => finishDrag(e, true)}
+                      onPointerCancel={(e) => finishDrag(e, false)}
+                      onKeyDown={handleSliderKeyDown}
+                    >
+                      <span className="gd-tl-thumb" />
+                    </div>
+                  </div>
+                  <span className="gd-mobile-tl-edge-date">{relativeLatest}</span>
+                </div>
 
-        <button
-          type="button"
-          className={`gd-tl-glass-btn gd-tl-icon-btn ${subscribed ? 'is-active' : ''}`}
-          aria-pressed={subscribed}
-          aria-label={subscribed ? '已订阅讨论' : '订阅讨论'}
-          title={subscribed ? '已订阅讨论' : '订阅讨论'}
-          onClick={onToggleSubscribe}
-        >
-          <IconBellFilled size={15} />
-        </button>
-      </div>
-    </aside>
+                <form
+                  className="gd-mobile-tl-jump-form"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    const target = Number(floorInput);
+                    if (target >= 1 && target <= total) {
+                      setFloorInput('');
+                      setMobileSheetOpen(false);
+                      onJump(target);
+                    }
+                  }}
+                >
+                  <label htmlFor="gd-mobile-floor-input">直达指定楼层</label>
+                  <div className="gd-mobile-tl-jump-row">
+                    <input
+                      id="gd-mobile-floor-input"
+                      type="number"
+                      min={1}
+                      max={total}
+                      placeholder={`1 - ${total}`}
+                      value={floorInput}
+                      onChange={(e) => setFloorInput(e.target.value)}
+                    />
+                    <button type="submit">跳转</button>
+                  </div>
+                </form>
+              </div>
+
+              <div className="gd-mobile-tl-sheet__actions">
+                <button
+                  type="button"
+                  className={`gd-tl-glass-btn gd-mobile-sheet-btn ${hotOnly ? 'is-active' : ''}`}
+                  aria-pressed={hotOnly}
+                  onClick={() => {
+                    onToggleHot();
+                    setMobileSheetOpen(false);
+                  }}
+                >
+                  <IconLayersFilled size={14} />
+                  <span>熱門回覆</span>
+                </button>
+
+                <button
+                  type="button"
+                  className="gd-tl-glass-btn gd-mobile-sheet-btn"
+                  onClick={() => {
+                    setMobileSheetOpen(false);
+                    onQuickReply();
+                  }}
+                >
+                  <IconReplyFilled size={14} />
+                  <span>回复</span>
+                </button>
+
+                <button
+                  type="button"
+                  className={`gd-tl-glass-btn gd-mobile-sheet-btn gd-mobile-sheet-btn--icon ${subscribed ? 'is-active' : ''}`}
+                  aria-pressed={subscribed}
+                  aria-label={subscribed ? '已订阅讨论' : '订阅讨论'}
+                  onClick={onToggleSubscribe}
+                >
+                  <IconBellFilled size={15} />
+                </button>
+              </div>
+            </section>
+          </div>,
+          document.body,
+        )}
+    </>
   );
 }
