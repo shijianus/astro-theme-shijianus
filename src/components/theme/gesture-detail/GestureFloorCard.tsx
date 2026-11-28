@@ -227,7 +227,7 @@ export function GestureFloorCard({
           <GestureAvatar
             name={node.authorName}
             avatar={node.authorAvatar}
-            size={isOp ? 42 : 40}
+            size={isOp ? 42 : 36}
             isOwner={badges.isOwner}
           />
         </div>
@@ -249,11 +249,11 @@ export function GestureFloorCard({
                   title={parentExpanded ? '收起被回复楼层' : `原地展开 ${replyParentNode.authorName} 的楼层`}
                   aria-expanded={parentExpanded}
                 >
-                  <IconShareForwardFilled size={13} />
+                  <IconShareForwardFilled size={12} />
                   <GestureAvatar
                     name={replyParentNode.authorName}
                     avatar={replyParentNode.authorAvatar}
-                    size={18}
+                    size={16}
                     isOwner={replyParentNode.authorRole === 'admin'}
                   />
                   <span>{replyParentNode.authorName}</span>
@@ -374,7 +374,10 @@ export function GestureFloorCard({
               type="button"
               ref={directToggleRef}
               className={`gd-direct-replies-btn ${directRepliesExpanded ? 'is-expanded' : ''}`}
-              onClick={() => setDirectRepliesExpanded((prev) => !prev)}
+              onClick={(e) => {
+                setDirectRepliesExpanded((prev) => !prev);
+                if (e.detail > 0) e.currentTarget.blur();
+              }}
               aria-expanded={directRepliesExpanded}
             >
               <span>{directReplies.length} 条回复</span>

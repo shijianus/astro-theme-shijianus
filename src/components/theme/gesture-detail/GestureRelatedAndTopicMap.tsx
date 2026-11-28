@@ -178,7 +178,7 @@ export function GestureRelatedAndTopicMap({ relatedLinks, topicMap, gesture, sub
                 <GestureAvatar
                   name={p.authorName}
                   avatar={p.authorAvatar}
-                  size={28}
+                  size={26}
                   isOwner={p.authorRole === 'admin'}
                 />
               </span>

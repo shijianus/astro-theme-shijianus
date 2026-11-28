@@ -66,7 +66,7 @@ export function GestureReplyContext({
                 <GestureAvatar
                   name={node.authorName}
                   avatar={node.authorAvatar}
-                  size={isParent ? 36 : 38}
+                  size={32}
                   isOwner={node.authorRole === 'admin'}
                 />
                 {isParent && (
