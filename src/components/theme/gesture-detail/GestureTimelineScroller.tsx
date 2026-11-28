@@ -7,8 +7,8 @@ import {
   type GestureNode,
 } from '../../../lib/gesture-detail-client';
 import {
+  IconArrowUpToLine,
   IconBellFilled,
-  IconBookOpenFilled,
   IconCaretUpFilled,
   IconCloseBold,
   IconLayersFilled,
@@ -350,7 +350,7 @@ export function GestureTimelineScroller({
           title="回到主贴顶部"
           onClick={() => onJump(1)}
         >
-          <IconBookOpenFilled size={15} />
+          <IconArrowUpToLine size={15} />
         </button>
 
         <time
@@ -544,7 +544,7 @@ export function GestureTimelineScroller({
                       setMobileSheetOpen(false);
                     }}
                   >
-                    <IconBookOpenFilled size={13} />
+                    <IconArrowUpToLine size={13} />
                     <span>首楼</span>
                   </button>
                   <button

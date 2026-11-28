@@ -67,7 +67,26 @@ export function IconSparklesFilled({ size = 14, className, 'aria-label': ariaLab
   );
 }
 
-/** Solid open book icon (📖 回到顶部 / 阅读主贴) */
+/** Bold arrow-up-to-line icon (⤒ 回到主贴顶部 / 首楼) */
+export function IconArrowUpToLine({ size = 15, className, 'aria-label': ariaLabel }: GestureIconProps) {
+  return (
+    <svg
+      viewBox="0 0 20 20"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.3"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      {...svgBase(size, className, ariaLabel)}
+    >
+      <path d="M4.25 3.25H15.75" />
+      <path d="M5.5 11.25 10 6.75l4.5 4.5" />
+      <path d="M10 7.25v9.5" />
+    </svg>
+  );
+}
+
+/** Solid open book icon (📖 从主贴开始阅读) */
 export function IconBookOpenFilled({ size = 15, className, 'aria-label': ariaLabel }: GestureIconProps) {
   return (
     <svg viewBox="0 0 20 20" fill="currentColor" {...svgBase(size, className, ariaLabel)}>
@@ -244,8 +263,8 @@ export function IconArrowLeftBold({ size = 15, className, 'aria-label': ariaLabe
       strokeLinejoin="round"
       {...svgBase(size, className, ariaLabel)}
     >
-      <path d="M15.75 10H4.25" />
-      <path d="M9.25 5 4.25 10l5 5" />
+      <path d="M16.5 10H2.25" />
+      <path d="M7.75 4.5 2.25 10l5.5 5.5" />
     </svg>
   );
 }
