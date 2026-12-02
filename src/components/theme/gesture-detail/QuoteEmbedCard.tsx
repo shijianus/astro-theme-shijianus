@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
-import { ArrowUp, ChevronDown, ChevronUp } from 'lucide-react';
 import type { GestureNode, GestureQuote } from '../../../lib/gesture-detail-client';
 import { renderGestureMarkdown } from '../../../lib/gesture-markdown';
 import { GestureAvatar } from './GestureAvatar';
+import { IconArrowUpBold, IconCaretDownFilled, IconCaretUpFilled } from './GestureIcons';
 
 interface QuoteEmbedCardProps {
   quote: GestureQuote;
@@ -24,7 +24,7 @@ function cleanQuoteExcerpt(text?: string): string {
 /**
  * Orthogonal Content-Level Quote Block inside the body column.
  * - Left header: (20px avatar) Quoted Author:
- * - Right header: [⌄]/[^] expand full original post content & images, [↑] jump to quoted floor (with 1.5s highlight)
+ * - Right header: [▾]/[▴] expand full original post content & images, [↑] jump to quoted floor
  */
 export function QuoteEmbedCard({
   quote,
@@ -44,7 +44,12 @@ export function QuoteEmbedCard({
     <div className={`gd-quote-card ${expanded ? 'is-expanded' : ''}`}>
       <div className="gd-quote-card__head">
         <div className="gd-quote-card__author">
-          <GestureAvatar name={authorName} avatar={authorAvatar} size={18} isOwner={quotedNode?.authorRole === 'admin'} />
+          <GestureAvatar
+            name={authorName}
+            avatar={authorAvatar}
+            size={20}
+            isOwner={quotedNode?.authorRole === 'admin'}
+          />
           <span className="gd-quote-card__name">{authorName}:</span>
         </div>
 
@@ -57,18 +62,20 @@ export function QuoteEmbedCard({
             title={expanded ? '收起引用全文' : '展开被引用原贴全文'}
             aria-label={expanded ? '收起引用全文' : '展开被引用原贴全文'}
           >
-            {expanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+            {expanded ? <IconCaretUpFilled size={12} /> : <IconCaretDownFilled size={12} />}
           </button>
 
-          {targetFloor && <button
-            type="button"
-            className="gd-quote-action-btn"
-            onClick={() => onJumpToFloor(targetFloor, currentFloorIndex)}
-            title="跳至被引用楼层"
-            aria-label="跳至被引用楼层"
-          >
-            <ArrowUp className="w-3.5 h-3.5" />
-          </button>}
+          {targetFloor && (
+            <button
+              type="button"
+              className="gd-quote-action-btn"
+              onClick={() => onJumpToFloor(targetFloor, currentFloorIndex)}
+              title="跳至被引用楼层"
+              aria-label="跳至被引用楼层"
+            >
+              <IconArrowUpBold size={12} />
+            </button>
+          )}
         </div>
       </div>
 

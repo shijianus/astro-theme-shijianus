@@ -1,7 +1,13 @@
 import { sha256Hex } from '../_lib/hash.ts';
 import { fetchThreadBoosts } from '../_lib/gesture-detail-store.ts';
 import { collectGestureLinks, resolveGestureLinks } from '../_lib/gesture-links.ts';
-import { gestureTimestamp, normalizeBoostDisplay, stripLegacyFakeWelcomeRefs, validBoost } from '../../src/lib/gesture-text.ts';
+import {
+  gestureTimestamp,
+  normalizeBoostDisplay,
+  normalizeStarterMessage,
+  normalizeStarterQuoteSource,
+  validBoost,
+} from '../../src/lib/gesture-text.ts';
 import type { AppEnv } from '../_lib/types';
 import { jsonResponse, optionsResponse, safeReadJson } from '../_lib/http.ts';
 import { getUserBySessionToken } from '../_lib/auth-service.ts';
@@ -124,8 +130,13 @@ export async function onRequest(context: {
 
     const cleanOpRow: RawCommentRow = {
       ...opRow,
-      message: stripLegacyFakeWelcomeRefs(opRow.id, opRow.message),
+      message: normalizeStarterMessage(opRow.id, opRow.message),
     };
+    const cleanReplyRows: RawCommentRow[] = replyRows.map((row) => ({
+      ...row,
+      message: normalizeStarterMessage(row.id, row.message),
+      quote_source: normalizeStarterQuoteSource(row.id, row.quote_source),
+    }));
     const boostsGrouped = await fetchThreadBoosts(env.DB, rootId);
     const canManage = (row: RawCommentRow) => isAdmin || Boolean(authUser?.id && authUser.id === row.author_id) ||
       Boolean(candidateToken && row.session_token && candidateToken === row.session_token);
@@ -134,8 +145,8 @@ export async function onRequest(context: {
       canManage: canManage(row),
     });
     const opMapped = mapFloor(cleanOpRow, 1);
-    const subMapped = replyRows.map((row,i) => mapFloor(row,i+2));
-    const allIds = [cleanOpRow.id, ...replyRows.map(r => r.id)];
+    const subMapped = cleanReplyRows.map((row,i) => mapFloor(row,i+2));
+    const allIds = [cleanOpRow.id, ...cleanReplyRows.map(r => r.id)];
     const boostsByGestureId: Record<string, Array<{
       id: string;
       gestureId: string;
@@ -158,7 +169,7 @@ export async function onRequest(context: {
       }));
     }
 
-    const citations = collectGestureLinks([cleanOpRow, ...replyRows], url.origin);
+    const citations = collectGestureLinks([cleanOpRow, ...cleanReplyRows], url.origin);
     const ids = [...new Set(citations.flatMap(link => link.id ? [link.id] : []))];
     const targets: Array<Pick<RawCommentRow, 'id' | 'title' | 'message'> & { reply_count: number }> = [];
     for (let i = 0; i < ids.length; i += 80) {
@@ -353,7 +364,7 @@ export async function onRequest(context: {
     const rows = env.DB
       ? (await env.DB.prepare("SELECT * FROM comments WHERE (id=? OR parent_id=?) AND post_slug='guestbook' AND post_type!='boost' AND status IN ('published','pinned') ORDER BY julianday(created_at), id").bind(rootId, rootId).all<RawCommentRow>()).results || []
       : [...memoryFallbackStore.values()].filter(row => (row.id === rootId || row.parent_id === rootId) && row.post_slug === 'guestbook' && row.post_type !== 'boost' && ['published', 'pinned'].includes(row.status));
-    const normalizedRows = rows.map(row => row.id === rootId ? { ...row, message: stripLegacyFakeWelcomeRefs(row.id, row.message) } : row);
+    const normalizedRows = rows.map(row => row.id === rootId ? { ...row, message: normalizeStarterMessage(row.id, row.message) } : row);
     const root = normalizedRows.find(row => row.id === rootId && !row.parent_id);
     if (!root || !collectGestureLinks(normalizedRows, url.origin).some(link => link.key === linkKey)) {
       return jsonResponse(request, env, { ok: false, error: '引用链接不存在' }, { status: 404 });

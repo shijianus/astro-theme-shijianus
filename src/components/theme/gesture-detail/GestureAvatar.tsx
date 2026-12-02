@@ -15,7 +15,7 @@ function resolveAvatarTone(name: string): number {
 interface GestureAvatarProps {
   name: string;
   avatar?: string;
-  size?: 42 | 40 | 36 | 34 | 32 | 26 | 24 | 20 | 18 | 16;
+  size?: 42 | 40 | 38 | 36 | 34 | 32 | 28 | 26 | 24 | 22 | 20 | 18 | 16;
   isOwner?: boolean;
   className?: string;
 }
@@ -23,11 +23,11 @@ interface GestureAvatarProps {
 export function GestureAvatar({
   name,
   avatar,
-  size = 36,
+  size = 38,
   isOwner = false,
   className = '',
 }: GestureAvatarProps) {
-  const toneClass = avatar ? '' : `gd-avatar--tone-${resolveAvatarTone(name)}`;
+  const toneClass = avatar ? 'has-image' : `gd-avatar--tone-${resolveAvatarTone(name)}`;
 
   return (
     <span
@@ -38,7 +38,7 @@ export function GestureAvatar({
       {avatar ? (
         <img src={avatar} alt={name} loading="lazy" />
       ) : (
-        <span>{getCommentInitials(name || '访')}</span>
+        <span className="gd-avatar__initial">{getCommentInitials(name || '访')}</span>
       )}
     </span>
   );

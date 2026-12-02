@@ -1,18 +1,4 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import {
-  Bookmark,
-  Check,
-  ChevronDown,
-  ChevronUp,
-  CornerDownRight,
-  Flag,
-  Link2,
-  MoreHorizontal,
-  Pencil,
-  Reply,
-  Trash2,
-  Zap,
-} from 'lucide-react';
 import { gestureTimestamp } from '../../../lib/gesture-text';
 import {
   formatMonthDay,
@@ -22,6 +8,20 @@ import {
 } from '../../../lib/gesture-detail-client';
 import { renderGestureMarkdown } from '../../../lib/gesture-markdown';
 import { GestureAvatar } from './GestureAvatar';
+import {
+  IconBoltFilled,
+  IconBookmarkFilled,
+  IconCaretDownFilled,
+  IconCaretUpFilled,
+  IconCheckBold,
+  IconFlagFilled,
+  IconLinkBold,
+  IconMoreDotsFilled,
+  IconPencilFilled,
+  IconReplyFilled,
+  IconShareForwardFilled,
+  IconTrashFilled,
+} from './GestureIcons';
 import { EmojiReactionCluster } from './EmojiReactionCluster';
 import { GestureBoostSection } from './GestureBoostSection';
 import { QuoteEmbedCard } from './QuoteEmbedCard';
@@ -31,24 +31,28 @@ interface GestureFloorCardProps {
   node: GestureNode;
   rootId: string;
   previousFloorId?: string | null;
+  nextFloorId?: string | null;
   isOp: boolean;
   floorIndex: number;
   bodyMarkdown: string;
   boosts: GestureBoost[];
   directReplies: GestureNode[];
   childrenMap?: Map<string, GestureNode[]>;
+  byId?: Map<string, GestureNode>;
   replyParentNode: GestureNode | null;
   quotedNode: GestureNode | null;
   isHighlighted: boolean;
   isBookmarked: boolean;
   canManage: boolean;
   currentUserReaction?: string | null;
-  initialExpansion?: { parent: boolean; children: boolean };
-  onRememberExpansion: (state: { parent: boolean; children: boolean }) => void;
+  forceExpandChildrenSeq?: number;
+  initialExpansion?: { parent: boolean; parentDepth?: number; children: boolean };
+  onRememberExpansion: (state: { parent: boolean; parentDepth?: number; children: boolean }) => void;
   onReact: (nodeId: string, emoji: string) => void;
   onAddBoost: (gestureId: string, content: string) => Promise<boolean>;
   onReplyFloor: (node: GestureNode) => void;
   onJumpToFloor: (targetFloorIndex: number, originFloorIndex: number) => void;
+  onJumpAndExpandChildren?: (targetFloorIndex: number, targetNodeId: string, originFloorIndex: number) => void;
   onToggleBookmark: (nodeId: string) => void;
   onEditSave: (nodeId: string, newMessage: string, newTitle?: string) => Promise<boolean>;
   onDelete: (nodeId: string) => Promise<void>;
@@ -60,24 +64,28 @@ export function GestureFloorCard({
   node,
   rootId,
   previousFloorId = null,
+  nextFloorId = null,
   isOp,
   floorIndex,
   bodyMarkdown,
   boosts,
   directReplies,
   childrenMap,
+  byId,
   replyParentNode,
   quotedNode,
   isHighlighted,
   isBookmarked,
   canManage,
   currentUserReaction,
+  forceExpandChildrenSeq = 0,
   initialExpansion,
   onRememberExpansion,
   onReact,
   onAddBoost,
   onReplyFloor,
   onJumpToFloor,
+  onJumpAndExpandChildren,
   onToggleBookmark,
   onEditSave,
   onDelete,
@@ -85,7 +93,9 @@ export function GestureFloorCard({
   onZoomImage,
 }: GestureFloorCardProps) {
   const [boostComposerOpen, setBoostComposerOpen] = useState(false);
-  const [parentExpanded, setParentExpanded] = useState(initialExpansion?.parent || false);
+  const [parentChainDepth, setParentChainDepth] = useState(
+    initialExpansion?.parentDepth || (initialExpansion?.parent ? 1 : 0),
+  );
   const [directRepliesExpanded, setDirectRepliesExpanded] = useState(initialExpansion?.children || false);
   const [moreMenuOpen, setMoreMenuOpen] = useState(false);
   const [copiedJustNow, setCopiedJustNow] = useState(false);
@@ -107,6 +117,7 @@ export function GestureFloorCard({
   );
   const badges = resolveAuthorBadges(node);
   const editCount = Number(node.editCount || 0);
+  const parentExpanded = parentChainDepth > 0;
   // Strictly follow LinuxDo restraint: hide [↪] for direct OP replies or replies directly below their target floor.
   const isDirectReplyToOp =
     !replyParentNode || replyParentNode.id === rootId || replyParentNode.floorIndex === 1;
@@ -117,9 +128,56 @@ export function GestureFloorCard({
   const showReplyTargetBadge =
     !isOp && Boolean(replyParentNode) && !isDirectReplyToOp && !isImmediatelyBelowParent;
 
+  // Adjacent floor anti-duplication: suppress "1 条回复 ▾" when the sole reply sits immediately below in the stream.
+  const isSingleReplyDirectlyBelow =
+    directReplies.length === 1 &&
+    (directReplies[0].floorIndex === floorIndex + 1 ||
+      (Boolean(nextFloorId) && directReplies[0].id === nextFloorId));
+  const showDirectRepliesToggle = directReplies.length > 0 && !isSingleReplyDirectlyBelow;
+
+  const { parentChainNodes, nextAncestor } = useMemo(() => {
+    if (parentChainDepth <= 0) {
+      return { parentChainNodes: [] as GestureNode[], nextAncestor: null as GestureNode | null };
+    }
+    const chain: GestureNode[] = [];
+    const visited = new Set<string>([node.id]);
+    let cursor: GestureNode | null = replyParentNode;
+    while (cursor && chain.length < parentChainDepth && !visited.has(cursor.id)) {
+      visited.add(cursor.id);
+      chain.push(cursor);
+      if (cursor.id === rootId) {
+        cursor = null;
+        break;
+      }
+      const nextId = cursor.replyToId || cursor.parentId || '';
+      cursor = nextId && byId ? byId.get(nextId) || null : null;
+    }
+    const chronologicalChain = chain.reverse();
+    const oldest = chronologicalChain[0];
+    let candidateAncestor: GestureNode | null = null;
+    if (oldest && oldest.id !== rootId) {
+      const parentId = oldest.replyToId || oldest.parentId || '';
+      const maybe = parentId && byId ? byId.get(parentId) || null : null;
+      if (maybe && !visited.has(maybe.id)) {
+        candidateAncestor = maybe;
+      }
+    }
+    return { parentChainNodes: chronologicalChain, nextAncestor: candidateAncestor };
+  }, [parentChainDepth, node.id, replyParentNode, rootId, byId]);
+
   useEffect(() => {
-    onRememberExpansion({ parent: parentExpanded, children: directRepliesExpanded });
-  }, [parentExpanded, directRepliesExpanded, onRememberExpansion]);
+    onRememberExpansion({
+      parent: parentExpanded,
+      parentDepth: parentChainDepth,
+      children: directRepliesExpanded,
+    });
+  }, [parentExpanded, parentChainDepth, directRepliesExpanded, onRememberExpansion]);
+
+  useEffect(() => {
+    if (forceExpandChildrenSeq && showDirectRepliesToggle) {
+      setDirectRepliesExpanded(true);
+    }
+  }, [forceExpandChildrenSeq, showDirectRepliesToggle]);
 
   useEffect(() => {
     if (!moreMenuOpen) return;
@@ -143,7 +201,7 @@ export function GestureFloorCard({
 
   // Instant scroll compensation when nested 1-to-1 parent floor collapses
   useLayoutEffect(() => {
-    if (!parentExpanded && pendingBeforeTopRef.current !== null) {
+    if (parentChainDepth === 0 && pendingBeforeTopRef.current !== null) {
       const beforeTop = pendingBeforeTopRef.current;
       pendingBeforeTopRef.current = null;
       const anchor = replyBodyAnchorRef.current;
@@ -155,7 +213,7 @@ export function GestureFloorCard({
         }
       }
     }
-  }, [parentExpanded]);
+  }, [parentChainDepth]);
 
   useLayoutEffect(() => {
     if (!directRepliesExpanded && pendingDirectTopRef.current !== null) {
@@ -180,9 +238,9 @@ export function GestureFloorCard({
         const top = anchor.getBoundingClientRect().top;
         pendingBeforeTopRef.current = top >= 112 && top < window.innerHeight - 80 ? top : 120;
       }
-      setParentExpanded(false);
+      setParentChainDepth(0);
     } else {
-      setParentExpanded(true);
+      setParentChainDepth(1);
     }
   };
 
@@ -249,7 +307,7 @@ export function GestureFloorCard({
                   title={parentExpanded ? '收起被回复楼层' : `原地展开 ${replyParentNode.authorName} 的楼层`}
                   aria-expanded={parentExpanded}
                 >
-                  <CornerDownRight size={12} />
+                  <IconShareForwardFilled size={12} />
                   <GestureAvatar
                     name={replyParentNode.authorName}
                     avatar={replyParentNode.authorAvatar}
@@ -263,7 +321,7 @@ export function GestureFloorCard({
               {editCount > 0 && (
                 <span className="gd-edit-count-badge" title={`已编辑 ${editCount} 次`}>
                   <span>{editCount}</span>
-                  <Pencil size={12} />
+                  <IconPencilFilled size={11} />
                   <span className="gd-meta-dot" aria-hidden="true">·</span>
                 </span>
               )}
@@ -278,11 +336,13 @@ export function GestureFloorCard({
             </div>
           </div>
 
-          {parentExpanded && replyParentNode && (
+          {parentExpanded && parentChainNodes.length > 0 && (
             <GestureReplyContext
               variant="parent"
-              nodes={[replyParentNode]}
+              nodes={parentChainNodes}
               origin={floorIndex}
+              nextAncestor={nextAncestor}
+              onExpandAncestor={() => setParentChainDepth((d) => d + 1)}
               onJump={onJumpToFloor}
               onCollapse={toggleNestedParent}
             />
@@ -369,16 +429,19 @@ export function GestureFloorCard({
             onReact={(emoji) => onReact(node.id, emoji)}
           />
 
-          {directReplies.length > 0 && (
+          {showDirectRepliesToggle && (
             <button
               type="button"
               ref={directToggleRef}
               className={`gd-direct-replies-btn ${directRepliesExpanded ? 'is-expanded' : ''}`}
-              onClick={() => setDirectRepliesExpanded((prev) => !prev)}
+              onClick={(e) => {
+                setDirectRepliesExpanded((prev) => !prev);
+                if (e.detail > 0) e.currentTarget.blur();
+              }}
               aria-expanded={directRepliesExpanded}
             >
               <span>{directReplies.length} 条回复</span>
-              {directRepliesExpanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+              {directRepliesExpanded ? <IconCaretUpFilled size={12} /> : <IconCaretDownFilled size={12} />}
             </button>
           )}
         </div>
@@ -400,7 +463,7 @@ export function GestureFloorCard({
             title="发送 Boost 短评"
             aria-label="发送 Boost 短评"
           >
-            <Zap size={16} />
+            <IconBoltFilled size={15} />
           </button>
 
           <button
@@ -410,7 +473,7 @@ export function GestureFloorCard({
             title="复制贴文锚点链接"
             aria-label="复制贴文锚点链接"
           >
-            {copiedJustNow ? <Check size={16} /> : <Link2 size={16} />}
+            {copiedJustNow ? <IconCheckBold size={15} /> : <IconLinkBold size={15} />}
           </button>
 
           {(isOp || canManage) && (
@@ -431,7 +494,7 @@ export function GestureFloorCard({
                         title="举报与申诉"
                         aria-label="举报与申诉"
                       >
-                        <Flag size={15} />
+                        <IconFlagFilled size={14} />
                       </a>
                       <button
                         type="button"
@@ -444,7 +507,7 @@ export function GestureFloorCard({
                         title={isBookmarked ? '移出书签' : '加入书签'}
                         aria-label="书签"
                       >
-                        <Bookmark size={15} />
+                        <IconBookmarkFilled size={14} />
                       </button>
                     </>
                   )}
@@ -463,7 +526,7 @@ export function GestureFloorCard({
                         title="编辑贴文"
                         aria-label="编辑贴文"
                       >
-                        <Pencil size={15} />
+                        <IconPencilFilled size={14} />
                       </button>
                       <button
                         type="button"
@@ -476,7 +539,7 @@ export function GestureFloorCard({
                         title="删除贴文"
                         aria-label="删除贴文"
                       >
-                        <Trash2 size={15} />
+                        <IconTrashFilled size={14} />
                       </button>
                     </>
                   )}
@@ -491,7 +554,7 @@ export function GestureFloorCard({
                 aria-expanded={moreMenuOpen}
                 aria-label="更多操作"
               >
-                <MoreHorizontal size={16} />
+                <IconMoreDotsFilled size={16} />
               </button>
             </div>
           )}
@@ -503,7 +566,7 @@ export function GestureFloorCard({
             title={isOp ? '回复主贴' : '回复该楼层'}
             aria-label={isOp ? '回复主贴' : '回复该楼层'}
           >
-            <Reply size={16} />
+            <IconReplyFilled size={15} />
             <span>回复</span>
           </button>
         </div>
@@ -519,14 +582,15 @@ export function GestureFloorCard({
         onAddBoost={onAddBoost}
       />
 
-      {/* Chronological direct replies list (1-to-N) strictly on margin-left: 56px */}
-      {directReplies.length > 0 && directRepliesExpanded && (
+      {/* Chronological direct replies list (1-to-N) strictly locked to Depth = 1 on margin-left: 56px */}
+      {showDirectRepliesToggle && directRepliesExpanded && (
         <GestureReplyContext
           variant="children"
           nodes={directReplies}
           origin={floorIndex}
           childrenMap={childrenMap}
           onJump={onJumpToFloor}
+          onJumpAndExpandChildren={onJumpAndExpandChildren}
           onCollapse={() => {
             restoreDirectFocusRef.current = Boolean(
               document.activeElement instanceof HTMLElement &&

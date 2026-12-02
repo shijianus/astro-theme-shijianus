@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { Heart } from 'lucide-react';
 import type { ReactionDetailItem } from '../../../lib/gesture-detail-client';
+import { IconHeart } from './GestureIcons';
 import { GesturePopover } from './GesturePopover';
 
 const QUICK_EMOJIS = ['👍', '❤️', '🚀', '💡', '🔥', '🎉', '✨', '😂'] as const;
@@ -91,7 +91,7 @@ export function EmojiReactionCluster({
         }}
       >
         {isTrigger ? (
-          <Heart size={16} className="gd-agg-heart-icon" />
+          <IconHeart size={16} filled={Boolean(userReaction)} className="gd-agg-heart-icon" />
         ) : (
           <>
             {entries.length > 0 && (

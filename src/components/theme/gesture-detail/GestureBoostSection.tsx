@@ -1,5 +1,4 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Send, Zap } from 'lucide-react';
 import {
   BOOST_LIMIT,
   boostLength,
@@ -8,6 +7,7 @@ import {
 } from '../../../lib/gesture-text';
 import type { GestureBoost } from '../../../lib/gesture-detail-client';
 import { GestureAvatar } from './GestureAvatar';
+import { IconBoltFilled, IconSendFilled } from './GestureIcons';
 
 interface GestureBoostSectionProps {
   gestureId: string;
@@ -70,7 +70,7 @@ export function GestureBoostSection({
 
       {composerOpen && (
         <form className="gd-boost-inline-form is-slide-in" onSubmit={handleSubmit}>
-          <Zap size={13} className="gd-boost-form-icon" />
+          <IconBoltFilled size={14} className="gd-boost-form-icon" />
           <input
             ref={inputRef}
             autoFocus
@@ -99,7 +99,7 @@ export function GestureBoostSection({
             title="发送 Boost"
             aria-label="发送 Boost"
           >
-            <Send size={13} />
+            <IconSendFilled size={13} />
           </button>
         </form>
       )}
