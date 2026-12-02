@@ -8,6 +8,7 @@ import {
   IconArrowUpBold,
   IconCaretDownFilled,
   IconCaretUpFilled,
+  IconShareForwardFilled,
 } from './GestureIcons';
 
 interface Props {
@@ -15,27 +16,31 @@ interface Props {
   origin: number;
   variant?: 'parent' | 'children';
   childrenMap?: Map<string, GestureNode[]>;
-  depth?: number;
+  nextAncestor?: GestureNode | null;
+  onExpandAncestor?: () => void;
   onJump: (target: number, origin: number) => void;
+  onJumpAndExpandChildren?: (targetFloor: number, targetNodeId: string, origin: number) => void;
   onCollapse: () => void;
 }
 
 /**
- * Bidirectional reply context:
- * - variant="parent" (1-to-1 unique parent): sticky 36px avatar + solid matte [▾] collapse + crisp 1px vertical rail line │ + [↑ 跳至贴文]
- * - variant="children" (1-to-N chronological direct replies): confident 38px static avatars connected by continuous 1px vertical line │ down to bottom [▴] + [↓ 跳至贴文]
+ * Bidirectional reply context (permanently locked to Depth = 1, zero horizontal recursive staircase):
+ * - variant="parent" (1-to-1 ancestor trace): vertical flat stack [A, B, C] sharing one 1px vertical rail down to bottom [▾]
+ * - variant="children" (1-to-N direct replies): chronological replies sharing one 1px vertical rail down to bottom [▴];
+ *   follow-up replies jump to the target floor in the main stream instead of nesting inline.
  */
 export function GestureReplyContext({
   nodes,
   origin,
   variant = 'children',
   childrenMap,
-  depth = 0,
+  nextAncestor = null,
+  onExpandAncestor,
   onJump,
+  onJumpAndExpandChildren,
   onCollapse,
 }: Props) {
   const [limit, setLimit] = useState(8);
-  const [expandedIds, setExpandedIds] = useState<Record<string, boolean>>({});
 
   const chronological = useMemo(
     () =>
@@ -49,15 +54,15 @@ export function GestureReplyContext({
 
   const isParent = variant === 'parent';
   const JumpIcon = isParent ? IconArrowUpBold : IconArrowDownBold;
+  const visibleNodes = isParent ? nodes : chronological.slice(0, limit);
 
   return (
     <div
-      className={`gd-reply-context is-${variant} ${depth > 0 ? 'is-nested' : ''}`}
+      className={`gd-reply-context is-${variant}`}
       aria-label={isParent ? '被回复的原贴' : '直接回复列表'}
     >
-      {chronological.slice(0, isParent ? 1 : limit).map((node) => {
-        const nested = childrenMap && depth < 3 ? childrenMap.get(node.id) || [] : [];
-        const isNestedOpen = Boolean(expandedIds[node.id]);
+      {visibleNodes.map((node, idx) => {
+        const nestedCount = !isParent && childrenMap ? (childrenMap.get(node.id)?.length || 0) : 0;
 
         return (
           <section key={node.id} className="gd-context-entry">
@@ -69,17 +74,6 @@ export function GestureReplyContext({
                   size={32}
                   isOwner={node.authorRole === 'admin'}
                 />
-                {isParent && (
-                  <button
-                    type="button"
-                    className="gd-context-parent-collapse"
-                    onClick={onCollapse}
-                    aria-label="收起被回复楼层"
-                    title="收起被回复楼层"
-                  >
-                    <IconCaretDownFilled size={12} />
-                  </button>
-                )}
               </div>
             </div>
 
@@ -88,15 +82,35 @@ export function GestureReplyContext({
                 <strong>{node.authorName}</strong>
                 <time dateTime={node.createdAt}>{formatMonthDay(node.createdAt)}</time>
                 {isParent && (
-                  <button
-                    type="button"
-                    className="gd-context-jump-btn"
-                    onClick={() => onJump(node.floorIndex!, origin)}
-                    aria-label={`跳至第 ${node.floorIndex} 楼贴文`}
-                  >
-                    <JumpIcon size={12} />
-                    <span>跳至贴文</span>
-                  </button>
+                  <div className="gd-context-heading__actions">
+                    {idx === 0 && nextAncestor && onExpandAncestor && (
+                      <button
+                        type="button"
+                        className="gd-context-ancestor-btn"
+                        onClick={onExpandAncestor}
+                        aria-label={`继续展开上一级父楼 ${nextAncestor.authorName}`}
+                        title={`继续展开上一级父楼 ${nextAncestor.authorName}`}
+                      >
+                        <IconShareForwardFilled size={12} />
+                        <GestureAvatar
+                          name={nextAncestor.authorName}
+                          avatar={nextAncestor.authorAvatar}
+                          size={16}
+                          isOwner={nextAncestor.authorRole === 'admin'}
+                        />
+                        <span>{nextAncestor.authorName}</span>
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      className="gd-context-jump-btn"
+                      onClick={() => onJump(node.floorIndex!, origin)}
+                      aria-label={`跳至第 ${node.floorIndex} 楼贴文`}
+                    >
+                      <JumpIcon size={12} />
+                      <span>跳至贴文</span>
+                    </button>
+                  </div>
                 )}
               </div>
 
@@ -117,36 +131,35 @@ export function GestureReplyContext({
                     <span>跳至贴文</span>
                   </button>
 
-                  {nested.length > 0 && (
+                  {nestedCount > 0 && (
                     <button
                       type="button"
-                      className="gd-nested-replies-toggle"
-                      aria-expanded={isNestedOpen}
-                      onClick={() => setExpandedIds((prev) => ({ ...prev, [node.id]: !prev[node.id] }))}
+                      className="gd-context-followup-btn"
+                      aria-label={`跳至第 ${node.floorIndex} 楼并查看 ${nestedCount} 条后续回复`}
+                      onClick={() => onJumpAndExpandChildren?.(node.floorIndex!, node.id, origin)}
                     >
-                      <span>{nested.length} 条回复</span>
-                      {isNestedOpen ? <IconCaretUpFilled size={11} /> : <IconCaretDownFilled size={11} />}
+                      <span>{nestedCount} 条后续回复</span>
+                      <span aria-hidden="true">→</span>
                     </button>
                   )}
                 </div>
-              )}
-
-              {nested.length > 0 && isNestedOpen && (
-                <GestureReplyContext
-                  nodes={nested}
-                  origin={origin}
-                  childrenMap={childrenMap}
-                  depth={depth + 1}
-                  onJump={onJump}
-                  onCollapse={() => setExpandedIds((prev) => ({ ...prev, [node.id]: false }))}
-                />
               )}
             </div>
           </section>
         );
       })}
 
-      {!isParent && (
+      {isParent ? (
+        <button
+          type="button"
+          className="gd-context-parent-collapse"
+          onClick={onCollapse}
+          aria-label="收起被回复楼层"
+          title="收起被回复楼层"
+        >
+          <IconCaretDownFilled size={12} />
+        </button>
+      ) : (
         <>
           {nodes.length > limit && (
             <button

@@ -1,3 +1,9 @@
+import {
+  CLEAN_STARTER_BOOSTS,
+  CLEAN_STARTER_OP_MESSAGE,
+  CLEAN_STARTER_QUOTE_EXCERPT,
+  CLEAN_STARTER_REPLIES,
+} from '../../src/lib/gesture-text.ts';
 import type { AppEnv, D1DatabaseLike } from './types';
 
 export interface RawCommentRow {
@@ -398,9 +404,7 @@ export const STARTER_PINNED_GESTURE_ROW: RawCommentRow = {
   author_avatar: '/media/shijianus/avatar.jpg',
   author_website: 'https://blog.epocanvas.com',
   author_role: 'admin',
-  message: `欢迎在此留下你的足迹、想法与问候，探讨技术、交流灵感或随心闲聊，期待与你的每一次思想碰撞！✨
-
-在这里你可以自由开启话题（Gesture）、发送短评微语（Boost），或者通过右侧时间轴滑块快速穿梭于长篇讨论之中。`,
+  message: CLEAN_STARTER_OP_MESSAGE,
   likes_count: 18,
   reactions: JSON.stringify({
     summary: { '👍': 7, '❤️': 5, '🚀': 4, '💡': 2 },
@@ -441,7 +445,7 @@ export const STARTER_PINNED_REPLY_ROWS: RawCommentRow[] = [
     author_id: 'reader_alice',
     author_name: 'Alice',
     author_role: 'reader',
-    message: '体验了右侧的长条百分比楼层滑块，拖拽和点击跳转指定楼层非常灵敏，阅读长篇讨论毫无迷航感！',
+    message: CLEAN_STARTER_REPLIES.reply_floor_2_official,
     likes_count: 3,
     reactions: JSON.stringify({
       summary: { '👍': 2, '❤️': 1 },
@@ -468,7 +472,7 @@ export const STARTER_PINNED_REPLY_ROWS: RawCommentRow[] = [
     author_id: 'reader_bob',
     author_name: 'Bob_Dev',
     author_role: 'reader',
-    message: '分级 Boost 把即时短评和深度长帖彻底解耦，单层暗色毛玻璃在深空星空背景上的层次感很舒服。',
+    message: CLEAN_STARTER_REPLIES.reply_floor_3_official,
     likes_count: 4,
     reactions: JSON.stringify({
       summary: { '🚀': 2, '❤️': 2 },
@@ -495,7 +499,7 @@ export const STARTER_PINNED_REPLY_ROWS: RawCommentRow[] = [
     author_id: 'reader_lanfeng',
     author_name: 'lanfeng',
     author_role: 'reader',
-    message: '同感，这个滑块设计很实用，尤其是跨楼跳转之后还能通过返程刻度一键回到原位。',
+    message: CLEAN_STARTER_REPLIES.reply_floor_4_official,
     likes_count: 2,
     reactions: JSON.stringify({
       summary: { '👍': 2 },
@@ -520,10 +524,8 @@ export const STARTER_PINNED_REPLY_ROWS: RawCommentRow[] = [
       floorIndex: 1,
       authorName: 'shijianus',
       authorAvatar: '/media/shijianus/avatar.jpg',
-      excerpt: '期待与你的每一次思想碰撞！✨',
-      fullMessage: `欢迎在此留下你的足迹、想法与问候，探讨技术、交流灵感或随心闲聊，期待与你的每一次思想碰撞！✨
-
-在这里你可以自由开启话题（Gesture）、发送短评微语（Boost），或者通过右侧时间轴滑块快速穿梭于长篇讨论之中。`,
+      excerpt: CLEAN_STARTER_QUOTE_EXCERPT,
+      fullMessage: CLEAN_STARTER_OP_MESSAGE,
     }),
     post_type: 'gesture',
     tag: 'tech',
@@ -531,9 +533,7 @@ export const STARTER_PINNED_REPLY_ROWS: RawCommentRow[] = [
     author_id: 'reader_xiwang',
     author_name: 'Mr.XiWang',
     author_role: 'reader',
-    message: `## 补充测试数据
-
-期待开源这一块的交互细节！顺便把主楼的这句话引用出来打卡，验证回复关系与引用关系完全正交时的双粘性头像体验。`,
+    message: CLEAN_STARTER_REPLIES.reply_floor_5_official,
     likes_count: 5,
     reactions: JSON.stringify({
       summary: { '👍': 3, '💡': 2 },
@@ -556,7 +556,7 @@ export const STARTER_PINNED_BOOST_ROWS: RawBoostRow[] = [
     user_id: 'reader_alice',
     author_name: 'Alice',
     author_avatar: '',
-    content: '打卡报道！前排支持站长~',
+    content: CLEAN_STARTER_BOOSTS.boost_detail_op_1,
     created_at: '2026-08-03T08:30:00.000Z',
   },
   {
@@ -565,7 +565,7 @@ export const STARTER_PINNED_BOOST_ROWS: RawBoostRow[] = [
     user_id: 'reader_bob',
     author_name: 'Bob_Dev',
     author_avatar: '',
-    content: '星空背景太帅，毛玻璃质感绝佳！',
+    content: CLEAN_STARTER_BOOSTS.boost_detail_op_2,
     created_at: '2026-08-03T09:05:00.000Z',
   },
   {
@@ -574,7 +574,7 @@ export const STARTER_PINNED_BOOST_ROWS: RawBoostRow[] = [
     user_id: 'reader_carol',
     author_name: 'Carol_UI',
     author_avatar: '',
-    content: '赞同！层次感确实清晰',
+    content: CLEAN_STARTER_BOOSTS.boost_detail_sub_3,
     created_at: '2026-08-03T12:00:00.000Z',
   },
 ];
