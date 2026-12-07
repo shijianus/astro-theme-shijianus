@@ -62,10 +62,10 @@ export function GestureInlineReplyComposer({
 
   useEffect(() => {
     try {
-      if (message || images.length) sessionStorage.setItem(draftKey, JSON.stringify({ message, images }));
+      if (message || images.length) sessionStorage.setItem(draftKey, JSON.stringify({ message, images, replyToId: replyTarget?.id, quote: quoteTarget }));
       else sessionStorage.removeItem(draftKey);
     } catch { /* Drafts remain in component state if storage is unavailable. */ }
-  }, [draftKey, message, images]);
+  }, [draftKey, message, images, replyTarget, quoteTarget]);
 
   const insertMarkdown = (prefix: string, suffix = '') => {
     const el = textareaRef.current;

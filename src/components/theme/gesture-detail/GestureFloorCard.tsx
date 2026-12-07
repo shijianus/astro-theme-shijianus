@@ -181,6 +181,10 @@ export function GestureFloorCard({
 
   useEffect(() => {
     if (!moreMenuOpen) return;
+    const trigger = moreMenuRef.current?.querySelector<HTMLButtonElement>('[aria-label="更多操作"]');
+    if (trigger?.matches(':focus-visible')) {
+      moreMenuRef.current?.querySelector<HTMLElement>('.gd-more-drawer__items button, .gd-more-drawer__items a')?.focus({ preventScroll: true });
+    }
     const onPointerDown = (event: PointerEvent) => {
       if (!moreMenuRef.current?.contains(event.target as Node)) {
         setMoreMenuOpen(false);
@@ -189,6 +193,7 @@ export function GestureFloorCard({
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         setMoreMenuOpen(false);
+        trigger?.focus({ preventScroll: true });
       }
     };
     document.addEventListener('pointerdown', onPointerDown, true);

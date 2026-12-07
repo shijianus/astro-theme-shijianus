@@ -82,6 +82,7 @@ function GestureDetailThread({
   const expansionMemory = useRef(new Map<string, { parent: boolean; parentDepth?: number; children: boolean }>());
   const loadVersion = useRef(0);
   const viewed = useRef(false);
+  const draftTargetsRestored = useRef(false);
 
   // Keep the reader's sticky geometry in step with the existing site navigation.
   // All state lives on the reader; unmount/Astro swaps leave no document state behind.
@@ -123,6 +124,16 @@ function GestureDetailThread({
     }
     return { byId: idMap, children: childMap };
   }, [floors, replies]);
+
+  useLayoutEffect(() => {
+    if (!op || draftTargetsRestored.current) return;
+    draftTargetsRestored.current = true;
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(`gesture-reply-draft:${gestureId}`) || '{}');
+      if (saved.replyToId) setContact(byId.get(saved.replyToId) || null);
+      if (saved.quote?.id && byId.has(saved.quote.id)) setQuote(saved.quote);
+    } catch { /* An unavailable or invalid draft does not block reading. */ }
+  }, [op, byId, gestureId]);
 
   const filtered = useMemo(
     () => (hot ? replies.filter((n) => n.likesCount >= 3 || children.has(n.id)) : replies),

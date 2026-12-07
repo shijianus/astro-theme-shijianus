@@ -144,7 +144,6 @@ export function GestureTimelineScroller({
       if (isDraggingRef.current) return;
       if (elements.length === 0) return;
 
-      const isMobile = window.matchMedia('(max-width: 768px)').matches;
       const headerBottom = readingTop();
       const anchor = headerBottom + 48;
 
@@ -219,7 +218,6 @@ export function GestureTimelineScroller({
       const mounted = Array.from(main.querySelectorAll<HTMLElement>('[data-floor-index]'));
       if (mounted.length === 0) return false;
 
-      const isMobile = window.matchMedia('(max-width: 768px)').matches;
       const stickyOffset = readingTop();
       const maxDocScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
 

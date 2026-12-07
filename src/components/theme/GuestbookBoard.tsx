@@ -1378,6 +1378,7 @@ export function GuestbookBoard() {
                     className={`gb-gesture-row ${isPinned ? 'is-pinned-row' : ''} ${isRead ? 'is-read-row' : ''}`}
                     onClick={() => openGestureDetail(item)}
                     onKeyDown={(event) => {
+                      if (event.target !== event.currentTarget) return;
                       if (event.key === 'Enter' || event.key === ' ') {
                         event.preventDefault();
                         openGestureDetail(item);

@@ -7,7 +7,7 @@ import {
   type GestureTopicMap,
 } from '../../../lib/gesture-detail-client';
 import { GestureAvatar } from './GestureAvatar';
-import { IconBookOpenFilled, IconLinkBold, IconSparklesFilled } from './GestureIcons';
+import { IconBookOpenFilled, IconLinkBold } from './GestureIcons';
 import { readCitationTitle } from './related-titles';
 
 interface Props {
