@@ -119,8 +119,10 @@ await withGuestbook(async ({ db, page, ctx, base, add, errors }) => {
   await page.locator('#floor-1 [aria-label="Boost 短评"]').fill('本地草稿'); await shot('boost-draft-dark-1440');
   if(await page.locator('#floor-1 .gd-boost-more').count()) await page.locator('#floor-1 .gd-boost-more').click();
   await shot('boost-expanded-dark-1440');
-  await page.locator('.gd-summary-toggle').click(); await shot('digest-dark-1440');
-  await page.getByRole('button',{name:'只看热门回复',exact:true}).click(); await shot('hot-dark-1440');
+  await page.locator('.gd-summary-toggle').click();
+  await page.locator('.gd-digest').evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'})); await shot('digest-dark-1440');
+  await page.getByRole('button',{name:'只看热门回复',exact:true}).click();
+  await page.locator('.gd-reading-canvas > .is-sub-floor').first().evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'})); await shot('hot-dark-1440');
   await page.getByRole('button',{name:'查看全部回复',exact:true}).click();
   const rail=page.locator('.gd-timeline-aside .gd-tl-rail'); await rail.scrollIntoViewIfNeeded();
   const box=await rail.boundingBox(); await page.mouse.move(box.x+10,box.y+5); await page.mouse.down(); await page.mouse.move(box.x+10,box.y+box.height*.6,{steps:6}); await page.mouse.up(); await shot('timeline-jump-dark-1440');

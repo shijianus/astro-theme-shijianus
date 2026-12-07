@@ -33,7 +33,7 @@ await withGuestbook(async({page,base,db,add,ctx,errors})=>{
   await page.locator('.gd-return').click();
   await expect(floor).toBeInViewport();
   await expect.poll(()=>floor.evaluate((el,offset)=>Math.abs(el.getBoundingClientRect().top-offset),before)).toBeLessThanOrEqual(3);
-  await page.screenshot({path:out+'/pagination-return-dark-1440.png',animations:'disabled'});
+  await page.screenshot({path:out+'/pagination-return-light-1440.png',animations:'disabled'});
   result.checks.push('1001 replies: page 26, stable floor deep link, parent across pages and return within 3px');
 
   // Existing quote metadata and raw HTML safety are exercised against the real renderer/API.
@@ -148,6 +148,11 @@ await withGuestbook(async({page,base,db,add,ctx,errors})=>{
   assert.equal(await page.locator('.guestbook-board-container').evaluate(el=>getComputedStyle(el).getPropertyValue('--gd-text')),'');
   const storedBackground=await page.evaluate(()=>localStorage.getItem('shijianus-background'));
   assert.equal(storedBackground,'clean');
+  await db.prepare('UPDATE comments SET title=? WHERE id=?').bind(('中英混排 🌌 '+ 'UnbrokenEnglishTitle'.repeat(4)+' 讨论中的长标题').slice(0,100),'navigation_root').run();
+  await open('#gesture-navigation_root'); await page.setViewportSize({width:360,height:800});
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth),0);
+  await page.screenshot({path:out+'/long-title-light-360.png',animations:'disabled'});
+  result.checks.push('100-character mixed Chinese/English/Emoji title wraps at 360px without clipping or page overflow');
   await page.goto(base+'/');
   assert.equal(await page.locator('.gd-detail-root').count(),0);
   assert.equal(await page.evaluate(()=>document.body.style.overflow),'');
