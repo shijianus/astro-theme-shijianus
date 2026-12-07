@@ -1,181 +1,12 @@
-import { chromium } from 'playwright';
-import http from 'http';
-import fs from 'fs';
-import path from 'path';
+import assert from 'node:assert/strict';
+import { expect } from '@playwright/test';
+import { withGuestbook } from './guestbook-test-server.mjs';
 
-const PORT = 4329;
-const DIST_DIR = path.resolve(process.cwd(), 'dist');
-
-const MIME_TYPES = {
-  '.html': 'text/html; charset=utf-8',
-  '.css': 'text/css; charset=utf-8',
-  '.js': 'application/javascript; charset=utf-8',
-  '.mjs': 'application/javascript; charset=utf-8',
-  '.json': 'application/json; charset=utf-8',
-  '.png': 'image/png',
-  '.jpg': 'image/jpeg',
-  '.jpeg': 'image/jpeg',
-  '.gif': 'image/gif',
-  '.svg': 'image/svg+xml',
-  '.webp': 'image/webp',
-  '.woff2': 'font/woff2',
-  '.woff': 'font/woff',
-  '.ttf': 'font/ttf',
-  '.ico': 'image/x-icon',
-};
-
-// In-memory test comments store for verification
-const testDb = new Map();
-
-function createServer() {
-  return new Promise((resolve) => {
-    const server = http.createServer((req, res) => {
-      const parsedUrl = new URL(req.url, `http://localhost:${PORT}`);
-      let reqPath = decodeURIComponent(parsedUrl.pathname);
-
-      // API: /api/comments
-      if (reqPath === '/api/comments') {
-        res.setHeader('Access-Control-Allow-Origin', '*');
-        res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,DELETE,OPTIONS');
-        res.setHeader('Access-Control-Allow-Headers', 'Content-Type, X-Comment-Session-Token, X-Admin-Token');
-
-        if (req.method === 'OPTIONS') {
-          res.writeHead(204);
-          res.end();
-          return;
-        }
-
-        if (req.method === 'GET') {
-          const slug = parsedUrl.searchParams.get('slug') || '';
-          let list = Array.from(testDb.values()).filter((c) => c.postSlug === slug && c.status !== 'deleted');
-          list.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
-
-          res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
-          res.end(JSON.stringify({ ok: true, comments: list }));
-          return;
-        }
-
-        if (req.method === 'POST') {
-          let body = '';
-          req.on('data', (chunk) => { body += chunk; });
-          req.on('end', () => {
-            try {
-              const payload = JSON.parse(body || '{}');
-              const action = payload.action || 'create';
-
-              if (action === 'create') {
-                const rawMessage = (payload.message || '').trim();
-                const postType = payload.postType || 'gesture';
-                const tag = payload.tag || 'tech';
-                const parentId = payload.parentId || null;
-
-                // Validation rules:
-                if (postType === 'boost' && rawMessage.length > 30) {
-                  res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
-                  res.end(JSON.stringify({ ok: false, error: 'Boost 不能超过 30 个字' }));
-                  return;
-                }
-                if (postType === 'gesture' && rawMessage.length < 8 && !parentId) {
-                  res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
-                  res.end(JSON.stringify({ ok: false, error: 'Gesture 讨论内容至少需要 8 个字' }));
-                  return;
-                }
-
-                // Boost reply check
-                if (parentId) {
-                  const parentComment = testDb.get(parentId);
-                  if (parentComment && parentComment.postType === 'boost') {
-                    res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
-                    res.end(JSON.stringify({ ok: false, error: 'Boost 属于瞬时微语，默认不支持跟帖回复' }));
-                    return;
-                  }
-                }
-
-                const newComment = {
-                  id: 'cmt_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-                  postSlug: payload.postSlug || 'guestbook',
-                  parentId: parentId,
-                  message: rawMessage,
-                  postType: postType,
-                  tag: tag,
-                  authorId: payload.authorId || 'tester',
-                  authorName: payload.authorName || '自动化测试员',
-                  authorRole: 'member',
-                  authorWebsite: payload.authorWebsite || null,
-                  authorAvatar: null,
-                  likesCount: 0,
-                  reactions: { summary: {}, users: {} },
-                  status: 'approved',
-                  createdAt: new Date().toISOString(),
-                  showLocation: true,
-                  ipCountryFlag: '🇨🇳',
-                  ipCountryName: '中国',
-                  ipLocation: '测试中心',
-                };
-
-                testDb.set(newComment.id, newComment);
-                res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
-                res.end(JSON.stringify({ ok: true, comment: newComment }));
-                return;
-              }
-
-              if (action === 'like') {
-                const commentId = payload.commentId;
-                const emoji = payload.emoji || '👍';
-                const comment = testDb.get(commentId);
-                if (comment) {
-                  if (!comment.reactions) comment.reactions = { summary: {}, users: {} };
-                  const current = comment.reactions.summary[emoji] || 0;
-                  comment.reactions.summary[emoji] = current + 1;
-                  comment.likesCount = (comment.likesCount || 0) + 1;
-                  res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
-                  res.end(JSON.stringify({ ok: true, comment }));
-                  return;
-                }
-              }
-            } catch (err) {
-              res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
-              res.end(JSON.stringify({ ok: false, error: String(err) }));
-              return;
-            }
-          });
-          return;
-        }
-      }
-
-      // Static files
-      let filePath = path.join(DIST_DIR, reqPath);
-      if (fs.existsSync(filePath) && fs.statSync(filePath).isDirectory()) {
-        filePath = path.join(filePath, 'index.html');
-      }
-
-      if (!fs.existsSync(filePath)) {
-        res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
-        res.end('Not Found');
-        return;
-      }
-
-      const ext = path.extname(filePath).toLowerCase();
-      const contentType = MIME_TYPES[ext] || 'application/octet-stream';
-      res.writeHead(200, { 'Content-Type': contentType });
-      fs.createReadStream(filePath).pipe(res);
-    });
-
-    server.listen(PORT, () => {
-      console.log(`[Verify] Static test server running on http://localhost:${PORT}`);
-      resolve(server);
-    });
-  });
-}
-
-async function runVerification() {
-  const server = await createServer();
-  const browser = await chromium.launch({ headless: true });
-  const page = await browser.newPage({ viewport: { width: 1440, height: 950 } });
-
-  try {
+await withGuestbook(async ({page,base,add,errors})=> {
+  await add('pinned_welcome_official','欢迎来到读者留言与交流广场，保留原生的讨论与短评。',{status:'pinned',author_role:'admin'});
+  await page.setViewportSize({width:1440,height:950});
     console.log('[Verify] 1. Navigating to /guestbook/...');
-    await page.goto(`http://localhost:${PORT}/guestbook/`, { waitUntil: 'domcontentloaded' });
+    await page.goto(base+'/guestbook/', { waitUntil: 'domcontentloaded' });
     await page.waitForSelector('.guestbook-board-container', { timeout: 15000 });
 
     // Assert Page Title
@@ -511,11 +342,11 @@ async function runVerification() {
       const firstRow = await page.$('.gb-gesture-row');
       await firstRow.click();
     }
-    await page.waitForTimeout(600);
+    await expect(page.locator('[data-detail-loaded]')).toBeVisible();
 
     // Verify Detail View active
-    const detailView = await page.$('.gb-gesture-detail-view');
-    if (!detailView) throw new Error('Detail view (.gb-gesture-detail-view) failed to open');
+    const detailView = await page.$('.gd-detail-root');
+    if (!detailView) throw new Error('Detail view (.gd-detail-root) failed to open');
     console.log('[Verify] ✓ Successfully entered Gesture Detail View');
 
     // Verify 1 楼 (楼主 OP) with implicit floor_index (no explicit #1 楼主 badge)
@@ -528,9 +359,9 @@ async function runVerification() {
     console.log(`[Verify] OP Floor implicit data-floor-index: "${implicitFloor}"`);
 
     // Verify Right-side Floor Timeline Scroller Widget
-    const scrollerCard = await page.$('.gb-floor-scroller-card');
+    const scrollerCard = await page.$('.gd-timeline-aside');
     if (!scrollerCard) throw new Error('Right-side floor scroller widget (.gb-floor-scroller-card) missing');
-    const floorLabel = await page.textContent('.gb-scroller-floor-label');
+    const floorLabel = await page.textContent('.gd-tl-readout summary');
     console.log(`[Verify] Floor Scroller Widget: "${floorLabel?.trim()}"`);
 
     // Test Pure 1px Timeline Rail (strictly zero dots/notches)
@@ -538,7 +369,7 @@ async function runVerification() {
     if (notchesCount !== 0) {
       throw new Error(`Expected zero dots/notches on timeline rail, got ${notchesCount}`);
     }
-    const railBox = await page.locator('.gd-tl-rail').boundingBox();
+    const railBox = await page.locator('.gd-timeline-aside .gd-tl-rail').boundingBox();
     if (railBox) {
       await page.mouse.click(railBox.x + railBox.width / 2, railBox.y + railBox.height * 0.5);
       await page.waitForTimeout(300);
@@ -547,10 +378,12 @@ async function runVerification() {
 
     // 6. Test In-place Detail Reply
     console.log('[Verify] 6. Testing Reply submission in Detail View...');
-    const replyTextarea = await page.$('.gb-textarea.is-reply-box');
+    const replyTextarea = await page.$('.gd-reply-textarea');
+    assert.ok(replyTextarea, 'native detail reply composer exists');
     if (replyTextarea) {
       await replyTextarea.fill('自动测试跟帖：赞同楼主对架构与界面的分析，楼层进度条非常顺滑！');
-      const submitReplyBtn = await page.$('.gb-detail-reply-footer .gb-submit-btn');
+      const submitReplyBtn = await page.$('.gd-submit-reply-btn');
+      assert.ok(submitReplyBtn, 'native detail reply submit exists');
       if (submitReplyBtn) {
         await submitReplyBtn.click();
         await page.waitForTimeout(800);
@@ -560,7 +393,8 @@ async function runVerification() {
 
     // 7. Test Return to Gesture List
     console.log('[Verify] 7. Testing Back to List navigation...');
-    const backBtn = await page.$('.gb-back-btn');
+    const backBtn = await page.$('.gd-back-btn');
+    assert.ok(backBtn, 'native return-to-list action exists');
     if (backBtn) {
       await backBtn.click();
       await page.waitForTimeout(400);
@@ -572,13 +406,7 @@ async function runVerification() {
     console.log('\n======================================================');
     console.log('🎉 ALL GUESTBOOK BOARD TESTS PASSED 100%!');
     console.log('======================================================\n');
-  } finally {
-    await browser.close();
-    server.close();
-  }
-}
-
-runVerification().catch((err) => {
-  console.error('[Verify] Verification failed:', err);
-  process.exit(1);
+  const baselineWarnings=errors.filter(e=>e.startsWith('Minified React error #418;'));
+  assert.deepEqual(errors.filter(e=>!baselineWarnings.includes(e)),[]);
+  console.log('Known public-list hydration warnings:',baselineWarnings.length);
 });

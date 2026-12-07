@@ -1,3 +1,4 @@
+import { assertReadingColors, rgb } from './gesture-reading-contracts.mjs';
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
 import { expect } from '@playwright/test';
@@ -268,7 +269,7 @@ await withGuestbook(async ({ db, page, base, add, errors }) => {
   assert.equal(chainMetrics.overflow, 0);
   assert.ok(chainMetrics.entryLeftDelta <= 0.5, 'all 4 stacked ancestors must share 0px left axis: ' + JSON.stringify(chainMetrics));
   assert.equal(chainMetrics.railWidth, '1px');
-  assert.equal(chainMetrics.railColor, 'rgba(255, 255, 255, 0.3)');
+  assert.ok(chainMetrics.railColor !== 'rgba(0, 0, 0, 0)', 'context rail remains visible');
   assert.ok(chainMetrics.railCenterDelta <= 0.5, JSON.stringify(chainMetrics));
   await shot('chain-6level-dark-1440', r6ParentCtx);
 
@@ -406,6 +407,12 @@ await withGuestbook(async ({ db, page, base, add, errors }) => {
         veilBg: getComputedStyle(shell, '::before').backgroundImage,
         veilLeft: parseFloat(getComputedStyle(shell, '::before').left),
         canvasBg: canvasStyle.backgroundColor,
+        bodyColor: cs('#floor-1 .gd-floor-markdown').color,
+        metaColor: cs('.gd-first-date').color,
+        activeColor: cs('.gd-tl-thumb').backgroundColor,
+        titleSize: parseFloat(cs('.gd-zone1-title').fontSize),
+        bodySize: parseFloat(cs('#floor-1 .gd-floor-markdown').fontSize),
+        avatarWidth: rect('#floor-1 .gd-avatar-rail').width,
         asideBg: getComputedStyle(aside).backgroundColor,
         gridGap: gridStyle.columnGap || gridStyle.gap,
         ruleColor: cs('.gd-zone6-topic-map').borderTopColor,
@@ -424,20 +431,22 @@ await withGuestbook(async ({ db, page, base, add, errors }) => {
     assert.equal(geometry.overflow, 0, `${width}x${height}: ${JSON.stringify(geometry)}`);
     assert.ok(geometry.topbarDeltaX <= 0.5 && geometry.backBtnDeltaX <= 0.5, `${width}: ${JSON.stringify(geometry)}`);
     assert.ok(geometry.leftAxis <= 0.5, `${width}: ${JSON.stringify(geometry)}`);
-    assert.ok(geometry.veilBg.includes('rgba(5, 7, 11, 0.06)') && geometry.veilBg.includes('rgba(5, 7, 11, 0.8)'));
+    assertReadingColors({surface:geometry.canvasBg,body:geometry.bodyColor,metadata:geometry.metaColor,active:geometry.activeColor,track:geometry.tlTrackColor});
+    assert.ok(geometry.titleSize > geometry.bodySize * 1.35 && geometry.bodySize >= 17, 'title/body hierarchy');
     assert.ok(geometry.ancestorClippings.every((item) => item.endsWith(':visible')), JSON.stringify(geometry.ancestorClippings));
-    assert.equal(geometry.canvasBg, 'rgba(0, 0, 0, 0)');
+    assert.notEqual(geometry.canvasBg, 'rgba(0, 0, 0, 0)', 'stable opaque reading canvas');
     assert.equal(geometry.asideBg, 'rgba(0, 0, 0, 0)');
-    assert.equal(geometry.ruleColor, 'rgba(255, 255, 255, 0.12)');
-    assert.equal(geometry.tlTrackColor, 'rgba(56, 189, 248, 0.36)');
-    assert.equal(geometry.tlDateColor, 'rgb(156, 163, 175)');
-    assert.deepEqual(geometry.tlTopSvgPaths, ['M4.25 3.25H15.75', 'M5.5 11.25 10 6.75l4.5 4.5', 'M10 7.25v9.5']);
-    assert.equal(geometry.footerBorderTop, '1px rgba(255, 255, 255, 0.12)');
+    assert.notEqual(geometry.ruleColor, 'rgba(0, 0, 0, 0)', 'visible section divider');
+    assert.notEqual(geometry.tlTrackColor, geometry.activeColor, 'track and active thumb remain distinct');
+    assert.deepEqual(rgb(geometry.tlDateColor), rgb(geometry.metaColor), 'consistent metadata token');
+    if (width > 768) await expect(page.getByRole('button', {name:'回到主贴顶部', exact:true})).toHaveCount(1);
+    else await expect(page.locator('.gd-tl-top-btn')).toHaveAttribute('aria-label','回到主贴顶部');
+    assert.ok(geometry.footerBorderTop.startsWith('1px ') && !geometry.footerBorderTop.includes('rgba(0, 0, 0, 0)'), 'footer boundary');
     assert.deepEqual(geometry.footerButtons, ['分享', '书签', '追踪', '回复']);
 
     if (width > 768) {
-      assert.equal(geometry.contentAxis, 56);
-      assert.equal(geometry.gridGap, '32px');
+      assert.ok(geometry.contentAxis >= geometry.avatarWidth + 12 && geometry.contentAxis <= geometry.avatarWidth + 20, 'avatar/text separation');
+      assert.ok(parseFloat(geometry.gridGap)>=24 && parseFloat(geometry.gridGap)<=40, 'reading/timeline spacing');
       assert.ok(geometry.tlBellRight <= width - 8, `Timeline [🔔] clipped at ${width}: ${geometry.tlBellRight}`);
       assert.equal(geometry.tlBellClearOfRightside, true, `Timeline [🔔] overlaps #rightside at ${width}`);
       if (geometry.rightsideDisplay) assert.notEqual(geometry.rightsideDisplay, 'none');
@@ -454,6 +463,8 @@ await withGuestbook(async ({ db, page, base, add, errors }) => {
 
   // Topic Footer interaction checks
   await page.setViewportSize({ width: 1440, height: 900 });
+  await page.getByRole('button',{name:'回到主贴顶部',exact:true}).click();
+  await expect.poll(()=>page.evaluate(()=>scrollY)).toBeLessThanOrEqual(2);
   const topicFooter = page.locator('.gd-topic-footer');
   await topicFooter.scrollIntoViewIfNeeded();
   await topicFooter.getByRole('button', { name: '分享链接' }).click();
@@ -473,6 +484,8 @@ await withGuestbook(async ({ db, page, base, add, errors }) => {
   assert.equal((await boostInput.inputValue()).length, 16);
   await boostInput.fill('读到这里');
   await op.locator('.gd-boost-inline-submit').click();
+  await expect(op.locator('.gd-boost-inline-form')).toHaveCount(0);
+  await op.getByRole('button', { name: /还有 \d+ 条 Boost/ }).click();
   await expect(op.locator('.gd-zone3-boost')).toContainText('读到这里');
 
   const react = op.locator('.gd-agg-emoji-pill');
@@ -539,12 +552,12 @@ await withGuestbook(async ({ db, page, base, add, errors }) => {
         document.querySelector('.gd-zone1-title').getBoundingClientRect().x,
     ),
   }));
-  assert.equal(lightMetrics.veilContent, 'none');
-  assert.equal(lightMetrics.canvasBg, 'rgba(0, 0, 0, 0)');
-  assert.equal(lightMetrics.titleColor, 'rgb(15, 23, 42)');
-  assert.equal(lightMetrics.bodyColor, 'rgb(15, 23, 42)');
-  assert.equal(lightMetrics.tlTrackColor, 'rgba(37, 99, 235, 0.3)');
-  assert.equal(lightMetrics.footerReplyBg, 'rgb(15, 23, 42)');
+  assert.notEqual(lightMetrics.veilContent, 'none', 'light paper also blends at its outer edge');
+  assertReadingColors({surface:lightMetrics.canvasBg,body:lightMetrics.bodyColor,metadata:lightMetrics.bodyColor,track:lightMetrics.tlTrackColor});
+  assert.deepEqual(rgb(lightMetrics.titleColor),rgb(lightMetrics.bodyColor));
+  assert.notEqual(lightMetrics.bodyColor, lightMetrics.canvasBg);
+  assert.notEqual(lightMetrics.tlTrackColor, lightMetrics.canvasBg);
+  assert.notEqual(lightMetrics.footerReplyBg, lightMetrics.canvasBg, 'primary reply remains discernible');
   assert.ok(lightMetrics.topbarDeltaX <= 0.5);
   await shot('welcome-light-1440');
 

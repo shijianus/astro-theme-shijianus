@@ -81,6 +81,7 @@ export async function withGuestbook(test) {
     );
     const page = await ctx.newPage();
     page.setDefaultTimeout(7000);
+    page.setDefaultNavigationTimeout(30000);
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
     page.on('console', (entry) => {
