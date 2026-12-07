@@ -87,11 +87,11 @@ function splitMarkdown(rawContent) {
  */
 function computeContentPayloadHash(rawFrontmatter, body) {
   // Strip version: and updatedDate: lines from frontmatter
-  const strippedFrontmatter = rawFrontmatter
+  const strippedFrontmatter = rawFrontmatter.replace(/\r\n/g, '\n')
     .split('\n')
     .filter((line) => !/^\s*(version|updatedDate)\s*:/i.test(line))
     .join('\n');
-  const payload = `${strippedFrontmatter.trim()}\n---\n${body.trim()}`;
+  const payload = `${strippedFrontmatter.trim()}\n---\n${body.replace(/\r\n/g, '\n').trim()}`;
   return crypto.createHash('sha256').update(payload, 'utf8').digest('hex');
 }
 
@@ -99,7 +99,8 @@ function computeContentPayloadHash(rawFrontmatter, body) {
  * Updates or injects version and updatedDate in rawFrontmatter
  */
 function injectFrontmatterFields(rawFrontmatter, fields) {
-  let fm = rawFrontmatter;
+  // Match complete lines consistently on Windows checkouts as well as CI.
+  let fm = rawFrontmatter.replace(/\r\n/g, '\n');
 
   for (const [key, val] of Object.entries(fields)) {
     if (val === undefined || val === null) continue;
