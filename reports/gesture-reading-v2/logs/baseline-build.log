@@ -1,0 +1,1324 @@
+
+> shijianus-blog-v2@0.0.1 pages:build
+> npm run clean && npm run build:static
+
+
+> shijianus-blog-v2@0.0.1 clean
+> node scripts/clean.mjs
+
+removed dist
+removed .astro
+removed node_modules/.vite
+
+> shijianus-blog-v2@0.0.1 build:static
+> node scripts/sync-lab-sandbox-env.mjs && node scripts/sync-content-versions.mjs && node scripts/sync-broadcast.mjs && node scripts/sync-post-i18n.mjs && node scripts/sync-console-metrics.mjs && node scripts/sync-friends-moments.mjs && BLOG_BUILD_TARGET=static PUBLIC_STATIC_EXPORT=1 astro build
+
+[Version Sync] Starting content version synchronization (Build Date: 2026-12-08)...
+[Version Sync] docs/standards/activity-level.md content diff detected. Auto-bumping patch version: v1.2.1 -> v1.2.2
+[Version Sync] docs/standards/content-authoring.md content diff detected. Auto-bumping patch version: v1.0.0 -> v1.0.1
+[Version Sync] docs/standards/content-density.md content diff detected. Auto-bumping patch version: v1.1.1 -> v1.1.2
+[Version Sync] docs/standards/document-lifecycle.md content diff detected. Auto-bumping patch version: v1.0.0 -> v1.0.1
+[Version Sync] docs/standards/index.md content diff detected. Auto-bumping patch version: v2.7.1 -> v2.7.2
+[Version Sync] docs/standards/status.md content diff detected. Auto-bumping patch version: v3.1.0 -> v3.1.1
+[Version Sync] docs/standards/version.md content diff detected. Auto-bumping patch version: v1.0.1 -> v1.0.2
+[Version Sync] src/content/posts/access-control-lab-de.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/access-control-lab-en.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/access-control-lab-es.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/access-control-lab-fr.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/access-control-lab-zh-Hant.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/access-control-lab.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/anzhiyu-markdown-showcase-de.md content diff detected. Auto-bumping patch version: v0.0.2 -> v0.0.3
+[Version Sync] src/content/posts/anzhiyu-markdown-showcase-en.md content diff detected. Auto-bumping patch version: v0.0.2 -> v0.0.3
+[Version Sync] src/content/posts/anzhiyu-markdown-showcase-es.md content diff detected. Auto-bumping patch version: v0.0.2 -> v0.0.3
+[Version Sync] src/content/posts/anzhiyu-markdown-showcase-fr.md content diff detected. Auto-bumping patch version: v0.0.2 -> v0.0.3
+[Version Sync] src/content/posts/anzhiyu-markdown-showcase-zh-Hant.md content diff detected. Auto-bumping patch version: v0.0.2 -> v0.0.3
+[Version Sync] src/content/posts/anzhiyu-markdown-showcase.md content diff detected. Auto-bumping patch version: v0.0.2 -> v0.0.3
+[Version Sync] src/content/posts/api-ready-theme-contracts-de.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/api-ready-theme-contracts-en.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/api-ready-theme-contracts-es.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/api-ready-theme-contracts-fr.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/api-ready-theme-contracts-zh-Hant.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/api-ready-theme-contracts.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/badges-guide-de.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/badges-guide-en.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/badges-guide-es.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/badges-guide-fr.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/badges-guide-zh-Hant.md content diff detected. Auto-bumping patch version: v0.1.0 -> v0.1.1
+[Version Sync] src/content/posts/badges-guide.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/content-first-homepage-de.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/content-first-homepage-en.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/content-first-homepage-es.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/content-first-homepage-fr.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/content-first-homepage-zh-Hant.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/content-first-homepage.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/content-formats-and-markup-mastery-de.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/content-formats-and-markup-mastery-en.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/content-formats-and-markup-mastery-es.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/content-formats-and-markup-mastery-fr.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/content-formats-and-markup-mastery-zh-Hant.md content diff detected. Auto-bumping patch version: v0.2.0 -> v0.2.1
+[Version Sync] src/content/posts/content-formats-and-markup-mastery.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/example-all-special-formats-de.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/example-all-special-formats-en.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/example-all-special-formats-es.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/example-all-special-formats-fr.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/example-all-special-formats-zh-Hant.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/example-all-special-formats.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/example-callouts-de.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/example-callouts-en.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/example-callouts-es.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/example-callouts-fr.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/example-callouts-zh-Hant.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/example-callouts.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/example-code-enhancements-de.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/example-code-enhancements-en.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/example-code-enhancements-es.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/example-code-enhancements-fr.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/example-code-enhancements-zh-Hant.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/example-code-enhancements.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/example-details-collapse-de.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/example-details-collapse-en.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/example-details-collapse-es.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/example-details-collapse-fr.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/example-details-collapse-zh-Hant.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/example-details-collapse.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/example-embeds-de.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/example-embeds-en.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/example-embeds-es.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/example-embeds-fr.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/example-embeds-zh-Hant.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/example-embeds.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/example-frontmatter-fields-de.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/example-frontmatter-fields-en.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/example-frontmatter-fields-es.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/example-frontmatter-fields-fr.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/example-frontmatter-fields-zh-Hant.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/example-frontmatter-fields.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/example-gallery-figure-de.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/example-gallery-figure-en.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/example-gallery-figure-es.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/example-gallery-figure-fr.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/example-gallery-figure-zh-Hant.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/example-gallery-figure.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/example-math-de.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/example-math-en.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/example-math-es.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/example-math-fr.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/example-math-zh-Hant.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/example-math.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/example-mermaid-de.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/example-mermaid-en.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/example-mermaid-es.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/example-mermaid-fr.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/example-mermaid-zh-Hant.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/example-mermaid.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/example-mindmap-de.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/example-mindmap-en.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/example-mindmap-es.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/example-mindmap-fr.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/example-mindmap-zh-Hant.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/example-mindmap.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/example-tabs-de.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/example-tabs-en.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/example-tabs-es.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/example-tabs-fr.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/example-tabs-zh-Hant.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/example-tabs.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/hello-world-de.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/hello-world-en.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/hello-world-es.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/hello-world-fr.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/hello-world-zh-Hant.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/hello-world.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/learning-through-rebuilds-de.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/learning-through-rebuilds-en.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/learning-through-rebuilds-es.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/learning-through-rebuilds-fr.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/learning-through-rebuilds-zh-Hant.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/learning-through-rebuilds.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/markdown-scan-showcase-de.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/markdown-scan-showcase-en.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/markdown-scan-showcase-es.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/markdown-scan-showcase-fr.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/markdown-scan-showcase-zh-Hant.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/markdown-scan-showcase.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/markdown-syntax-mastery-de.md content diff detected. Auto-bumping patch version: v0.0.2 -> v0.0.3
+[Version Sync] src/content/posts/markdown-syntax-mastery-en.md content diff detected. Auto-bumping patch version: v0.0.2 -> v0.0.3
+[Version Sync] src/content/posts/markdown-syntax-mastery-es.md content diff detected. Auto-bumping patch version: v0.0.2 -> v0.0.3
+[Version Sync] src/content/posts/markdown-syntax-mastery-fr.md content diff detected. Auto-bumping patch version: v0.0.2 -> v0.0.3
+[Version Sync] src/content/posts/markdown-syntax-mastery-zh-Hant.md content diff detected. Auto-bumping patch version: v0.0.2 -> v0.0.3
+[Version Sync] src/content/posts/markdown-syntax-mastery.md content diff detected. Auto-bumping patch version: v0.0.2 -> v0.0.3
+[Version Sync] src/content/posts/media-capability-lab-de.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/media-capability-lab-en.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/media-capability-lab-es.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/media-capability-lab-fr.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/media-capability-lab-zh-Hant.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/media-capability-lab.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/readable-geek-interfaces-de.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/readable-geek-interfaces-en.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/readable-geek-interfaces-es.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/readable-geek-interfaces-fr.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/readable-geek-interfaces-zh-Hant.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/readable-geek-interfaces.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/test-audit-dot-casing.en.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/test-audit-dot-casing.zh-CN.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/test-audit-monolingual-single.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/test-audit-polyglot-matrix-de.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/test-audit-polyglot-matrix-en.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/test-audit-polyglot-matrix-es.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/test-audit-polyglot-matrix-fr.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/test-audit-polyglot-matrix-it.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/test-audit-polyglot-matrix-ja.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/test-audit-polyglot-matrix-ko.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/test-audit-polyglot-matrix-ru.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/test-audit-polyglot-matrix-zh-Hant.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/test-audit-polyglot-matrix.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/test-i18n-resilience-en.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/test-i18n-resilience.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/test-matrix-casing-en.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/test-matrix-casing.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/test-matrix-native-en-zh-CN.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/test-matrix-native-en.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/test-native-english-clean-zh-CN.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] src/content/posts/test-native-english-clean.md content diff detected. Auto-bumping patch version: v0.0.1 -> v0.0.2
+[Version Sync] Complete. Initialized: 0, Bumped/Updated: 166. Manifest saved to src\data\content-version-manifest.json.
+[Broadcast] ℹ️ AI auto-generation is disabled (ENABLE_AI_BROADCAST=false). Using manual src/content/broadcast.md.
+[Broadcast] 📦 Compiled broadcast payload ready: "📢 读者中心全面升级与评论区常驻优化" (4 highlights).
+[Article-i18n] Inspecting article i18n build matrix...
+[Article-i18n] Failed to parse YAML frontmatter in access-control-lab-de.md: duplicated mapping key (20:1)
+
+ 17 | lang: "de"
+ 18 | aiTranslatedFrom: "zh-CN"
+ 19 | version: "v0.0.2"
+ 20 | updatedDate: 2026-12-08
+------^
+[Article-i18n] Failed to parse YAML frontmatter in access-control-lab-en.md: duplicated mapping key (20:1)
+
+ 17 | lang: "en"
+ 18 | aiTranslatedFrom: "zh-CN"
+ 19 | version: "v0.0.2"
+ 20 | updatedDate: 2026-12-08
+------^
+[Article-i18n] Failed to parse YAML frontmatter in access-control-lab-es.md: duplicated mapping key (20:1)
+
+ 17 | lang: "es"
+ 18 | aiTranslatedFrom: "zh-CN"
+ 19 | version: "v0.0.2"
+ 20 | updatedDate: 2026-12-08
+------^
+[Article-i18n] Failed to parse YAML frontmatter in access-control-lab-fr.md: duplicated mapping key (20:1)
+
+ 17 | lang: "fr"
+ 18 | aiTranslatedFrom: "zh-CN"
+ 19 | version: "v0.0.2"
+ 20 | updatedDate: 2026-12-08
+------^
+[Article-i18n] Failed to parse YAML frontmatter in access-control-lab-zh-Hant.md: duplicated mapping key (20:1)
+
+ 17 | lang: "zh-Hant"
+ 18 | aiTranslatedFrom: "zh-CN"
+ 19 | version: "v0.0.2"
+ 20 | updatedDate: 2026-12-08
+------^
+[Article-i18n] Failed to parse YAML frontmatter in access-control-lab.md: duplicated mapping key (19:1)
+
+ 16 | i18nKey: "access-control-lab"
+ 17 | lang: "zh-CN"
+ 18 | version: "v0.0.2"
+ 19 | updatedDate: 2026-12-08
+------^
+[Article-i18n] Failed to parse YAML frontmatter in anzhiyu-markdown-showcase-de.md: duplicated mapping key (17:1)
+
+ 14 | lang: "de"
+ 15 | aiTranslatedFrom: "zh-CN"
+ 16 | version: "v0.0.3"
+ 17 | updatedDate: 2026-12-08
+------^
+[Article-i18n] Failed to parse YAML frontmatter in anzhiyu-markdown-showcase-en.md: duplicated mapping key (17:1)
+
+ 14 | lang: "en"
+ 15 | aiTranslatedFrom: "zh-CN"
+ 16 | version: "v0.0.3"
+ 17 | updatedDate: 2026-12-08
+------^
+[Article-i18n] Failed to parse YAML frontmatter in anzhiyu-markdown-showcase-es.md: duplicated mapping key (17:1)
+
+ 14 | lang: "es"
+ 15 | aiTranslatedFrom: "zh-CN"
+ 16 | version: "v0.0.3"
+ 17 | updatedDate: 2026-12-08
+------^
+[Article-i18n] Failed to parse YAML frontmatter in anzhiyu-markdown-showcase-fr.md: duplicated mapping key (17:1)
+
+ 14 | lang: "fr"
+ 15 | aiTranslatedFrom: "zh-CN"
+ 16 | version: "v0.0.3"
+ 17 | updatedDate: 2026-12-08
+------^
+[Article-i18n] Failed to parse YAML frontmatter in anzhiyu-markdown-showcase-zh-Hant.md: duplicated mapping key (17:1)
+
+ 14 | lang: "zh-Hant"
+ 15 | aiTranslatedFrom: "zh-CN"
+ 16 | version: "v0.0.3"
+ 17 | updatedDate: 2026-12-08
+------^
+[Article-i18n] Failed to parse YAML frontmatter in anzhiyu-markdown-showcase.md: duplicated mapping key (14:1)
+
+ 11 | sticky: 4
+ 12 | tags: ["Astro", "Markdown", "主题 ...
+ 13 | version: "v0.0.3"
+ 14 | updatedDate: 2026-12-08
+------^
+[Article-i18n] Failed to parse YAML frontmatter in api-ready-theme-contracts-de.md: duplicated mapping key (17:1)
+
+ 14 | aiTranslatedFrom: "zh-CN"
+ 15 | version: "v0.0.1"
+ 16 | updatedDate: 2026-12-08
+ 17 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in api-ready-theme-contracts-en.md: duplicated mapping key (17:1)
+
+ 14 | aiTranslatedFrom: "zh-CN"
+ 15 | version: "v0.0.1"
+ 16 | updatedDate: 2026-12-08
+ 17 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in api-ready-theme-contracts-es.md: duplicated mapping key (17:1)
+
+ 14 | aiTranslatedFrom: "zh-CN"
+ 15 | version: "v0.0.1"
+ 16 | updatedDate: 2026-12-08
+ 17 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in api-ready-theme-contracts-fr.md: duplicated mapping key (17:1)
+
+ 14 | aiTranslatedFrom: "zh-CN"
+ 15 | version: "v0.0.1"
+ 16 | updatedDate: 2026-12-08
+ 17 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in api-ready-theme-contracts-zh-Hant.md: duplicated mapping key (17:1)
+
+ 14 | aiTranslatedFrom: "zh-CN"
+ 15 | version: "v0.0.1"
+ 16 | updatedDate: 2026-12-08
+ 17 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in api-ready-theme-contracts.md: duplicated mapping key (16:1)
+
+ 13 | lang: "zh-CN"
+ 14 | version: "v0.0.1"
+ 15 | updatedDate: 2026-12-08
+ 16 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in badges-guide-de.md: duplicated mapping key (18:1)
+
+ 15 | aiTranslatedFrom: "zh-CN"
+ 16 | version: "v0.0.1"
+ 17 | updatedDate: 2026-12-08
+ 18 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in badges-guide-en.md: duplicated mapping key (18:1)
+
+ 15 | aiTranslatedFrom: "zh-CN"
+ 16 | version: "v0.0.1"
+ 17 | updatedDate: 2026-12-08
+ 18 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in badges-guide-es.md: duplicated mapping key (18:1)
+
+ 15 | aiTranslatedFrom: "zh-CN"
+ 16 | version: "v0.0.1"
+ 17 | updatedDate: 2026-12-08
+ 18 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in badges-guide-fr.md: duplicated mapping key (18:1)
+
+ 15 | aiTranslatedFrom: "zh-CN"
+ 16 | version: "v0.0.1"
+ 17 | updatedDate: 2026-12-08
+ 18 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in badges-guide-zh-Hant.md: duplicated mapping key (17:1)
+
+ 14 | i18nKey: "badges-guide"
+ 15 | lang: "zh-Hant"
+ 16 | version: "v0.1.1"
+ 17 | updatedDate: 2026-12-08
+------^
+[Article-i18n] Failed to parse YAML frontmatter in badges-guide.md: duplicated mapping key (17:1)
+
+ 14 | lang: "zh-CN"
+ 15 | version: "v0.0.1"
+ 16 | updatedDate: 2026-12-08
+ 17 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in content-first-homepage-de.md: duplicated mapping key (15:1)
+
+ 12 | aiTranslatedFrom: "zh-CN"
+ 13 | version: "v0.0.1"
+ 14 | updatedDate: 2026-12-08
+ 15 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in content-first-homepage-en.md: duplicated mapping key (15:1)
+
+ 12 | aiTranslatedFrom: "zh-CN"
+ 13 | version: "v0.0.1"
+ 14 | updatedDate: 2026-12-08
+ 15 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in content-first-homepage-es.md: duplicated mapping key (15:1)
+
+ 12 | aiTranslatedFrom: "zh-CN"
+ 13 | version: "v0.0.1"
+ 14 | updatedDate: 2026-12-08
+ 15 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in content-first-homepage-fr.md: duplicated mapping key (15:1)
+
+ 12 | aiTranslatedFrom: "zh-CN"
+ 13 | version: "v0.0.1"
+ 14 | updatedDate: 2026-12-08
+ 15 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in content-first-homepage-zh-Hant.md: duplicated mapping key (15:1)
+
+ 12 | aiTranslatedFrom: "zh-CN"
+ 13 | version: "v0.0.1"
+ 14 | updatedDate: 2026-12-08
+ 15 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in content-first-homepage.md: duplicated mapping key (12:1)
+
+  9 | tags: ["Homepage", "Content Str ...
+ 10 | version: "v0.0.1"
+ 11 | updatedDate: 2026-12-08
+ 12 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in content-formats-and-markup-mastery-de.md: duplicated mapping key (19:1)
+
+ 16 | lang: "de"
+ 17 | aiTranslatedFrom: "zh-CN"
+ 18 | version: "v0.0.2"
+ 19 | updatedDate: 2026-12-08
+------^
+[Article-i18n] Failed to parse YAML frontmatter in content-formats-and-markup-mastery-en.md: duplicated mapping key (22:1)
+
+ 19 | lang: "en"
+ 20 | aiTranslatedFrom: "zh-CN"
+ 21 | version: "v0.0.2"
+ 22 | updatedDate: 2026-12-08
+------^
+[Article-i18n] Failed to parse YAML frontmatter in content-formats-and-markup-mastery-es.md: duplicated mapping key (22:1)
+
+ 19 | lang: "es"
+ 20 | aiTranslatedFrom: "zh-CN"
+ 21 | version: "v0.0.2"
+ 22 | updatedDate: 2026-12-08
+------^
+[Article-i18n] Failed to parse YAML frontmatter in content-formats-and-markup-mastery-fr.md: duplicated mapping key (22:1)
+
+ 19 | lang: "fr"
+ 20 | aiTranslatedFrom: "zh-CN"
+ 21 | version: "v0.0.2"
+ 22 | updatedDate: 2026-12-08
+------^
+[Article-i18n] Failed to parse YAML frontmatter in content-formats-and-markup-mastery-zh-Hant.md: duplicated mapping key (22:1)
+
+ 19 | i18nKey: "content-formats-and-m ...
+ 20 | lang: "zh-Hant"
+ 21 | version: "v0.2.1"
+ 22 | updatedDate: 2026-12-08
+------^
+[Article-i18n] Failed to parse YAML frontmatter in content-formats-and-markup-mastery.md: duplicated mapping key (51:1)
+
+ 48 |     showButton: false
+ 49 |     title: "SSG 秘密附录（独立 URL）"
+ 50 | version: "v0.0.2"
+ 51 | updatedDate: 2026-12-08
+------^
+[Article-i18n] Failed to parse YAML frontmatter in example-all-special-formats-de.md: duplicated mapping key (17:1)
+
+ 14 | aiTranslatedFrom: "zh-CN"
+ 15 | version: "v0.0.1"
+ 16 | updatedDate: 2026-12-08
+ 17 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in example-all-special-formats-en.md: duplicated mapping key (17:1)
+
+ 14 | aiTranslatedFrom: "zh-CN"
+ 15 | version: "v0.0.1"
+ 16 | updatedDate: 2026-12-08
+ 17 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in example-all-special-formats-es.md: duplicated mapping key (17:1)
+
+ 14 | aiTranslatedFrom: "zh-CN"
+ 15 | version: "v0.0.1"
+ 16 | updatedDate: 2026-12-08
+ 17 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in example-all-special-formats-fr.md: duplicated mapping key (17:1)
+
+ 14 | aiTranslatedFrom: "zh-CN"
+ 15 | version: "v0.0.1"
+ 16 | updatedDate: 2026-12-08
+ 17 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in example-all-special-formats-zh-Hant.md: duplicated mapping key (17:1)
+
+ 14 | aiTranslatedFrom: "zh-CN"
+ 15 | version: "v0.0.1"
+ 16 | updatedDate: 2026-12-08
+ 17 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in example-all-special-formats.md: duplicated mapping key (16:1)
+
+ 13 | lang: "zh-CN"
+ 14 | version: "v0.0.1"
+ 15 | updatedDate: 2026-12-08
+ 16 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in example-callouts-de.md: duplicated mapping key (16:1)
+
+ 13 | aiTranslatedFrom: "zh-CN"
+ 14 | version: "v0.0.1"
+ 15 | updatedDate: 2026-12-08
+ 16 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in example-callouts-en.md: duplicated mapping key (16:1)
+
+ 13 | aiTranslatedFrom: "zh-CN"
+ 14 | version: "v0.0.1"
+ 15 | updatedDate: 2026-12-08
+ 16 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in example-callouts-es.md: duplicated mapping key (16:1)
+
+ 13 | aiTranslatedFrom: "zh-CN"
+ 14 | version: "v0.0.1"
+ 15 | updatedDate: 2026-12-08
+ 16 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in example-callouts-fr.md: duplicated mapping key (16:1)
+
+ 13 | aiTranslatedFrom: "zh-CN"
+ 14 | version: "v0.0.1"
+ 15 | updatedDate: 2026-12-08
+ 16 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in example-callouts-zh-Hant.md: duplicated mapping key (16:1)
+
+ 13 | aiTranslatedFrom: "zh-CN"
+ 14 | version: "v0.0.1"
+ 15 | updatedDate: 2026-12-08
+ 16 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in example-callouts.md: duplicated mapping key (13:1)
+
+ 10 | mermaid: false
+ 11 | version: "v0.0.1"
+ 12 | updatedDate: 2026-12-08
+ 13 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in example-code-enhancements-de.md: duplicated mapping key (16:1)
+
+ 13 | aiTranslatedFrom: "zh-CN"
+ 14 | version: "v0.0.1"
+ 15 | updatedDate: 2026-12-08
+ 16 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in example-code-enhancements-en.md: duplicated mapping key (16:1)
+
+ 13 | aiTranslatedFrom: "zh-CN"
+ 14 | version: "v0.0.1"
+ 15 | updatedDate: 2026-12-08
+ 16 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in example-code-enhancements-es.md: duplicated mapping key (16:1)
+
+ 13 | aiTranslatedFrom: "zh-CN"
+ 14 | version: "v0.0.1"
+ 15 | updatedDate: 2026-12-08
+ 16 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in example-code-enhancements-fr.md: duplicated mapping key (16:1)
+
+ 13 | aiTranslatedFrom: "zh-CN"
+ 14 | version: "v0.0.1"
+ 15 | updatedDate: 2026-12-08
+ 16 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in example-code-enhancements-zh-Hant.md: duplicated mapping key (16:1)
+
+ 13 | aiTranslatedFrom: "zh-CN"
+ 14 | version: "v0.0.1"
+ 15 | updatedDate: 2026-12-08
+ 16 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in example-code-enhancements.md: duplicated mapping key (15:1)
+
+ 12 | lang: "zh-CN"
+ 13 | version: "v0.0.1"
+ 14 | updatedDate: 2026-12-08
+ 15 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in example-details-collapse-de.md: duplicated mapping key (16:1)
+
+ 13 | aiTranslatedFrom: "zh-CN"
+ 14 | version: "v0.0.1"
+ 15 | updatedDate: 2026-12-08
+ 16 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in example-details-collapse-en.md: duplicated mapping key (16:1)
+
+ 13 | aiTranslatedFrom: "zh-CN"
+ 14 | version: "v0.0.1"
+ 15 | updatedDate: 2026-12-08
+ 16 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in example-details-collapse-es.md: duplicated mapping key (16:1)
+
+ 13 | aiTranslatedFrom: "zh-CN"
+ 14 | version: "v0.0.1"
+ 15 | updatedDate: 2026-12-08
+ 16 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in example-details-collapse-fr.md: duplicated mapping key (16:1)
+
+ 13 | aiTranslatedFrom: "zh-CN"
+ 14 | version: "v0.0.1"
+ 15 | updatedDate: 2026-12-08
+ 16 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in example-details-collapse-zh-Hant.md: duplicated mapping key (16:1)
+
+ 13 | aiTranslatedFrom: "zh-CN"
+ 14 | version: "v0.0.1"
+ 15 | updatedDate: 2026-12-08
+ 16 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in example-details-collapse.md: duplicated mapping key (15:1)
+
+ 12 | lang: "zh-CN"
+ 13 | version: "v0.0.1"
+ 14 | updatedDate: 2026-12-08
+ 15 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in example-embeds-de.md: duplicated mapping key (16:1)
+
+ 13 | aiTranslatedFrom: "zh-CN"
+ 14 | version: "v0.0.1"
+ 15 | updatedDate: 2026-12-08
+ 16 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in example-embeds-en.md: duplicated mapping key (16:1)
+
+ 13 | aiTranslatedFrom: "zh-CN"
+ 14 | version: "v0.0.1"
+ 15 | updatedDate: 2026-12-08
+ 16 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in example-embeds-es.md: duplicated mapping key (16:1)
+
+ 13 | aiTranslatedFrom: "zh-CN"
+ 14 | version: "v0.0.1"
+ 15 | updatedDate: 2026-12-08
+ 16 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in example-embeds-fr.md: duplicated mapping key (16:1)
+
+ 13 | aiTranslatedFrom: "zh-CN"
+ 14 | version: "v0.0.1"
+ 15 | updatedDate: 2026-12-08
+ 16 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in example-embeds-zh-Hant.md: duplicated mapping key (16:1)
+
+ 13 | aiTranslatedFrom: "zh-CN"
+ 14 | version: "v0.0.1"
+ 15 | updatedDate: 2026-12-08
+ 16 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in example-embeds.md: duplicated mapping key (15:1)
+
+ 12 | lang: "zh-CN"
+ 13 | version: "v0.0.1"
+ 14 | updatedDate: 2026-12-08
+ 15 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in example-frontmatter-fields-de.md: duplicated mapping key (16:1)
+
+ 13 | aiTranslatedFrom: "zh-CN"
+ 14 | version: "v0.0.1"
+ 15 | updatedDate: 2026-12-08
+ 16 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in example-frontmatter-fields-en.md: duplicated mapping key (16:1)
+
+ 13 | aiTranslatedFrom: "zh-CN"
+ 14 | version: "v0.0.1"
+ 15 | updatedDate: 2026-12-08
+ 16 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in example-frontmatter-fields-es.md: duplicated mapping key (16:1)
+
+ 13 | aiTranslatedFrom: "zh-CN"
+ 14 | version: "v0.0.1"
+ 15 | updatedDate: 2026-12-08
+ 16 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in example-frontmatter-fields-fr.md: duplicated mapping key (16:1)
+
+ 13 | aiTranslatedFrom: "zh-CN"
+ 14 | version: "v0.0.1"
+ 15 | updatedDate: 2026-12-08
+ 16 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in example-frontmatter-fields-zh-Hant.md: duplicated mapping key (16:1)
+
+ 13 | aiTranslatedFrom: "zh-CN"
+ 14 | version: "v0.0.1"
+ 15 | updatedDate: 2026-12-08
+ 16 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in example-frontmatter-fields.md: duplicated mapping key (13:1)
+
+ 10 | mermaid: false
+ 11 | version: "v0.0.1"
+ 12 | updatedDate: 2026-12-08
+ 13 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in example-gallery-figure-de.md: duplicated mapping key (16:1)
+
+ 13 | aiTranslatedFrom: "zh-CN"
+ 14 | version: "v0.0.1"
+ 15 | updatedDate: 2026-12-08
+ 16 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in example-gallery-figure-en.md: duplicated mapping key (16:1)
+
+ 13 | aiTranslatedFrom: "zh-CN"
+ 14 | version: "v0.0.1"
+ 15 | updatedDate: 2026-12-08
+ 16 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in example-gallery-figure-es.md: duplicated mapping key (17:1)
+
+ 14 | aiTranslatedFrom: "zh-CN"
+ 15 | version: "v0.0.1"
+ 16 | updatedDate: 2026-12-08
+ 17 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in example-gallery-figure-fr.md: duplicated mapping key (16:1)
+
+ 13 | aiTranslatedFrom: "zh-CN"
+ 14 | version: "v0.0.1"
+ 15 | updatedDate: 2026-12-08
+ 16 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in example-gallery-figure-zh-Hant.md: duplicated mapping key (17:1)
+
+ 14 | aiTranslatedFrom: "zh-CN"
+ 15 | version: "v0.0.1"
+ 16 | updatedDate: 2026-12-08
+ 17 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in example-gallery-figure.md: duplicated mapping key (13:1)
+
+ 10 | mermaid: false
+ 11 | version: "v0.0.1"
+ 12 | updatedDate: 2026-12-08
+ 13 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in example-math-de.md: duplicated mapping key (16:1)
+
+ 13 | aiTranslatedFrom: "zh-CN"
+ 14 | version: "v0.0.1"
+ 15 | updatedDate: 2026-12-08
+ 16 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in example-math-en.md: duplicated mapping key (16:1)
+
+ 13 | aiTranslatedFrom: "zh-CN"
+ 14 | version: "v0.0.1"
+ 15 | updatedDate: 2026-12-08
+ 16 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in example-math-es.md: duplicated mapping key (16:1)
+
+ 13 | aiTranslatedFrom: "zh-CN"
+ 14 | version: "v0.0.1"
+ 15 | updatedDate: 2026-12-08
+ 16 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in example-math-fr.md: duplicated mapping key (16:1)
+
+ 13 | aiTranslatedFrom: "zh-CN"
+ 14 | version: "v0.0.1"
+ 15 | updatedDate: 2026-12-08
+ 16 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in example-math-zh-Hant.md: duplicated mapping key (16:1)
+
+ 13 | aiTranslatedFrom: "zh-CN"
+ 14 | version: "v0.0.1"
+ 15 | updatedDate: 2026-12-08
+ 16 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in example-math.md: duplicated mapping key (13:1)
+
+ 10 | mermaid: false
+ 11 | version: "v0.0.1"
+ 12 | updatedDate: 2026-12-08
+ 13 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in example-mermaid-de.md: duplicated mapping key (16:1)
+
+ 13 | aiTranslatedFrom: "zh-CN"
+ 14 | version: "v0.0.1"
+ 15 | updatedDate: 2026-12-08
+ 16 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in example-mermaid-en.md: duplicated mapping key (16:1)
+
+ 13 | aiTranslatedFrom: "zh-CN"
+ 14 | version: "v0.0.1"
+ 15 | updatedDate: 2026-12-08
+ 16 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in example-mermaid-es.md: duplicated mapping key (16:1)
+
+ 13 | aiTranslatedFrom: "zh-CN"
+ 14 | version: "v0.0.1"
+ 15 | updatedDate: 2026-12-08
+ 16 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in example-mermaid-fr.md: duplicated mapping key (16:1)
+
+ 13 | aiTranslatedFrom: "zh-CN"
+ 14 | version: "v0.0.1"
+ 15 | updatedDate: 2026-12-08
+ 16 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in example-mermaid-zh-Hant.md: duplicated mapping key (16:1)
+
+ 13 | aiTranslatedFrom: "zh-CN"
+ 14 | version: "v0.0.1"
+ 15 | updatedDate: 2026-12-08
+ 16 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in example-mermaid.md: duplicated mapping key (13:1)
+
+ 10 | mermaid: true
+ 11 | version: "v0.0.1"
+ 12 | updatedDate: 2026-12-08
+ 13 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in example-mindmap-de.md: duplicated mapping key (17:1)
+
+ 14 | aiTranslatedFrom: "zh-CN"
+ 15 | version: "v0.0.1"
+ 16 | updatedDate: 2026-12-08
+ 17 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in example-mindmap-en.md: duplicated mapping key (17:1)
+
+ 14 | aiTranslatedFrom: "zh-CN"
+ 15 | version: "v0.0.1"
+ 16 | updatedDate: 2026-12-08
+ 17 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in example-mindmap-es.md: duplicated mapping key (17:1)
+
+ 14 | aiTranslatedFrom: "zh-CN"
+ 15 | version: "v0.0.1"
+ 16 | updatedDate: 2026-12-08
+ 17 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in example-mindmap-fr.md: duplicated mapping key (17:1)
+
+ 14 | aiTranslatedFrom: "zh-CN"
+ 15 | version: "v0.0.1"
+ 16 | updatedDate: 2026-12-08
+ 17 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in example-mindmap-zh-Hant.md: duplicated mapping key (17:1)
+
+ 14 | aiTranslatedFrom: "zh-CN"
+ 15 | version: "v0.0.1"
+ 16 | updatedDate: 2026-12-08
+ 17 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in example-mindmap.md: duplicated mapping key (14:1)
+
+ 11 | mindmap: true
+ 12 | version: "v0.0.1"
+ 13 | updatedDate: 2026-12-08
+ 14 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in example-tabs-de.md: duplicated mapping key (16:1)
+
+ 13 | aiTranslatedFrom: "zh-CN"
+ 14 | version: "v0.0.1"
+ 15 | updatedDate: 2026-12-08
+ 16 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in example-tabs-en.md: duplicated mapping key (16:1)
+
+ 13 | aiTranslatedFrom: "zh-CN"
+ 14 | version: "v0.0.1"
+ 15 | updatedDate: 2026-12-08
+ 16 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in example-tabs-es.md: duplicated mapping key (16:1)
+
+ 13 | aiTranslatedFrom: "zh-CN"
+ 14 | version: "v0.0.1"
+ 15 | updatedDate: 2026-12-08
+ 16 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in example-tabs-fr.md: duplicated mapping key (16:1)
+
+ 13 | aiTranslatedFrom: "zh-CN"
+ 14 | version: "v0.0.1"
+ 15 | updatedDate: 2026-12-08
+ 16 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in example-tabs-zh-Hant.md: duplicated mapping key (16:1)
+
+ 13 | aiTranslatedFrom: "zh-CN"
+ 14 | version: "v0.0.1"
+ 15 | updatedDate: 2026-12-08
+ 16 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in example-tabs.md: duplicated mapping key (15:1)
+
+ 12 | lang: "zh-CN"
+ 13 | version: "v0.0.1"
+ 14 | updatedDate: 2026-12-08
+ 15 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in hello-world-de.md: duplicated mapping key (17:1)
+
+ 14 | aiTranslatedFrom: "zh-CN"
+ 15 | version: "v0.0.1"
+ 16 | updatedDate: 2026-12-08
+ 17 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in hello-world-en.md: duplicated mapping key (17:1)
+
+ 14 | aiTranslatedFrom: "zh-CN"
+ 15 | version: "v0.0.1"
+ 16 | updatedDate: 2026-12-08
+ 17 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in hello-world-es.md: duplicated mapping key (17:1)
+
+ 14 | aiTranslatedFrom: "zh-CN"
+ 15 | version: "v0.0.1"
+ 16 | updatedDate: 2026-12-08
+ 17 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in hello-world-fr.md: duplicated mapping key (17:1)
+
+ 14 | aiTranslatedFrom: "zh-CN"
+ 15 | version: "v0.0.1"
+ 16 | updatedDate: 2026-12-08
+ 17 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in hello-world-zh-Hant.md: duplicated mapping key (17:1)
+
+ 14 | aiTranslatedFrom: "zh-CN"
+ 15 | version: "v0.0.1"
+ 16 | updatedDate: 2026-12-08
+ 17 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in hello-world.md: duplicated mapping key (16:1)
+
+ 13 | lang: "zh-CN"
+ 14 | version: "v0.0.1"
+ 15 | updatedDate: 2026-12-08
+ 16 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in learning-through-rebuilds-de.md: duplicated mapping key (15:1)
+
+ 12 | aiTranslatedFrom: "zh-CN"
+ 13 | version: "v0.0.1"
+ 14 | updatedDate: 2026-12-08
+ 15 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in learning-through-rebuilds-en.md: duplicated mapping key (15:1)
+
+ 12 | aiTranslatedFrom: "zh-CN"
+ 13 | version: "v0.0.1"
+ 14 | updatedDate: 2026-12-08
+ 15 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in learning-through-rebuilds-es.md: duplicated mapping key (15:1)
+
+ 12 | aiTranslatedFrom: "zh-CN"
+ 13 | version: "v0.0.1"
+ 14 | updatedDate: 2026-12-08
+ 15 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in learning-through-rebuilds-fr.md: duplicated mapping key (15:1)
+
+ 12 | aiTranslatedFrom: "zh-CN"
+ 13 | version: "v0.0.1"
+ 14 | updatedDate: 2026-12-08
+ 15 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in learning-through-rebuilds-zh-Hant.md: duplicated mapping key (15:1)
+
+ 12 | aiTranslatedFrom: "zh-CN"
+ 13 | version: "v0.0.1"
+ 14 | updatedDate: 2026-12-08
+ 15 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in learning-through-rebuilds.md: duplicated mapping key (12:1)
+
+  9 | tags: ["Study", "Refactor", "As ...
+ 10 | version: "v0.0.1"
+ 11 | updatedDate: 2026-12-08
+ 12 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in markdown-scan-showcase-de.md: duplicated mapping key (17:1)
+
+ 14 | aiTranslatedFrom: "zh-CN"
+ 15 | version: "v0.0.1"
+ 16 | updatedDate: 2026-12-08
+ 17 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in markdown-scan-showcase-en.md: duplicated mapping key (17:1)
+
+ 14 | aiTranslatedFrom: "zh-CN"
+ 15 | version: "v0.0.1"
+ 16 | updatedDate: 2026-12-08
+ 17 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in markdown-scan-showcase-es.md: duplicated mapping key (17:1)
+
+ 14 | aiTranslatedFrom: "zh-CN"
+ 15 | version: "v0.0.1"
+ 16 | updatedDate: 2026-12-08
+ 17 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in markdown-scan-showcase-fr.md: duplicated mapping key (17:1)
+
+ 14 | aiTranslatedFrom: "zh-CN"
+ 15 | version: "v0.0.1"
+ 16 | updatedDate: 2026-12-08
+ 17 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in markdown-scan-showcase-zh-Hant.md: duplicated mapping key (17:1)
+
+ 14 | aiTranslatedFrom: "zh-CN"
+ 15 | version: "v0.0.1"
+ 16 | updatedDate: 2026-12-08
+ 17 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in markdown-scan-showcase.md: duplicated mapping key (14:1)
+
+ 11 | sticky: 4
+ 12 | version: "v0.0.1"
+ 13 | updatedDate: 2026-12-08
+ 14 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in markdown-syntax-mastery-de.md: duplicated mapping key (17:1)
+
+ 14 | lang: "de"
+ 15 | aiTranslatedFrom: "zh-CN"
+ 16 | version: "v0.0.3"
+ 17 | updatedDate: 2026-12-08
+------^
+[Article-i18n] Failed to parse YAML frontmatter in markdown-syntax-mastery-en.md: duplicated mapping key (17:1)
+
+ 14 | lang: "en"
+ 15 | aiTranslatedFrom: "zh-CN"
+ 16 | version: "v0.0.3"
+ 17 | updatedDate: 2026-12-08
+------^
+[Article-i18n] Failed to parse YAML frontmatter in markdown-syntax-mastery-es.md: duplicated mapping key (17:1)
+
+ 14 | lang: "es"
+ 15 | aiTranslatedFrom: "zh-CN"
+ 16 | version: "v0.0.3"
+ 17 | updatedDate: 2026-12-08
+------^
+[Article-i18n] Failed to parse YAML frontmatter in markdown-syntax-mastery-fr.md: duplicated mapping key (17:1)
+
+ 14 | lang: "fr"
+ 15 | aiTranslatedFrom: "zh-CN"
+ 16 | version: "v0.0.3"
+ 17 | updatedDate: 2026-12-08
+------^
+[Article-i18n] Failed to parse YAML frontmatter in markdown-syntax-mastery-zh-Hant.md: duplicated mapping key (17:1)
+
+ 14 | lang: "zh-Hant"
+ 15 | aiTranslatedFrom: "zh-CN"
+ 16 | version: "v0.0.3"
+ 17 | updatedDate: 2026-12-08
+------^
+[Article-i18n] Failed to parse YAML frontmatter in markdown-syntax-mastery.md: duplicated mapping key (14:1)
+
+ 11 | sticky: 5
+ 12 | tags: ["Astro", "Markdown", "主题 ...
+ 13 | version: "v0.0.3"
+ 14 | updatedDate: 2026-12-08
+------^
+[Article-i18n] Failed to parse YAML frontmatter in media-capability-lab-de.md: duplicated mapping key (18:1)
+
+ 15 | lang: "de"
+ 16 | aiTranslatedFrom: "zh-CN"
+ 17 | version: "v0.0.2"
+ 18 | updatedDate: 2026-12-08
+------^
+[Article-i18n] Failed to parse YAML frontmatter in media-capability-lab-en.md: duplicated mapping key (18:1)
+
+ 15 | lang: "en"
+ 16 | aiTranslatedFrom: "zh-CN"
+ 17 | version: "v0.0.2"
+ 18 | updatedDate: 2026-12-08
+------^
+[Article-i18n] Failed to parse YAML frontmatter in media-capability-lab-es.md: duplicated mapping key (18:1)
+
+ 15 | lang: "es"
+ 16 | aiTranslatedFrom: "zh-CN"
+ 17 | version: "v0.0.2"
+ 18 | updatedDate: 2026-12-08
+------^
+[Article-i18n] Failed to parse YAML frontmatter in media-capability-lab-fr.md: duplicated mapping key (18:1)
+
+ 15 | lang: "fr"
+ 16 | aiTranslatedFrom: "zh-CN"
+ 17 | version: "v0.0.2"
+ 18 | updatedDate: 2026-12-08
+------^
+[Article-i18n] Failed to parse YAML frontmatter in media-capability-lab-zh-Hant.md: duplicated mapping key (18:1)
+
+ 15 | lang: "zh-Hant"
+ 16 | aiTranslatedFrom: "zh-CN"
+ 17 | version: "v0.0.2"
+ 18 | updatedDate: 2026-12-08
+------^
+[Article-i18n] Failed to parse YAML frontmatter in media-capability-lab.md: duplicated mapping key (15:1)
+
+ 12 | sticky: 2
+ 13 | tags: ["媒体适配", "Markdown", "主题重 ...
+ 14 | version: "v0.0.2"
+ 15 | updatedDate: 2026-12-08
+------^
+[Article-i18n] Failed to parse YAML frontmatter in readable-geek-interfaces-de.md: duplicated mapping key (17:1)
+
+ 14 | aiTranslatedFrom: "zh-CN"
+ 15 | version: "v0.0.1"
+ 16 | updatedDate: 2026-12-08
+ 17 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in readable-geek-interfaces-en.md: duplicated mapping key (17:1)
+
+ 14 | aiTranslatedFrom: "zh-CN"
+ 15 | version: "v0.0.1"
+ 16 | updatedDate: 2026-12-08
+ 17 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in readable-geek-interfaces-es.md: duplicated mapping key (17:1)
+
+ 14 | aiTranslatedFrom: "zh-CN"
+ 15 | version: "v0.0.1"
+ 16 | updatedDate: 2026-12-08
+ 17 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in readable-geek-interfaces-fr.md: duplicated mapping key (17:1)
+
+ 14 | aiTranslatedFrom: "zh-CN"
+ 15 | version: "v0.0.1"
+ 16 | updatedDate: 2026-12-08
+ 17 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in readable-geek-interfaces-zh-Hant.md: duplicated mapping key (17:1)
+
+ 14 | aiTranslatedFrom: "zh-CN"
+ 15 | version: "v0.0.1"
+ 16 | updatedDate: 2026-12-08
+ 17 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in readable-geek-interfaces.md: duplicated mapping key (14:1)
+
+ 11 | tags: ["UX", "Blog Theme", "Vis ...
+ 12 | version: "v0.0.1"
+ 13 | updatedDate: 2026-12-08
+ 14 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in test-audit-dot-casing.en.md: duplicated mapping key (11:1)
+
+  8 | i18nKey: "test-audit-dot-casing"
+  9 | version: "v0.0.1"
+ 10 | updatedDate: 2026-12-08
+ 11 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in test-audit-dot-casing.zh-CN.md: duplicated mapping key (11:1)
+
+  8 | i18nKey: "test-audit-dot-casing"
+  9 | version: "v0.0.1"
+ 10 | updatedDate: 2026-12-08
+ 11 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in test-audit-monolingual-single.md: duplicated mapping key (10:1)
+
+  7 | lang: "zh-CN"
+  8 | version: "v0.0.1"
+  9 | updatedDate: 2026-12-08
+ 10 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in test-audit-polyglot-matrix-de.md: duplicated mapping key (11:1)
+
+  8 | i18nKey: "test-audit-polyglot-m ...
+  9 | version: "v0.0.1"
+ 10 | updatedDate: 2026-12-08
+ 11 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in test-audit-polyglot-matrix-en.md: duplicated mapping key (11:1)
+
+  8 | i18nKey: "test-audit-polyglot-m ...
+  9 | version: "v0.0.1"
+ 10 | updatedDate: 2026-12-08
+ 11 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in test-audit-polyglot-matrix-es.md: duplicated mapping key (11:1)
+
+  8 | i18nKey: "test-audit-polyglot-m ...
+  9 | version: "v0.0.1"
+ 10 | updatedDate: 2026-12-08
+ 11 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in test-audit-polyglot-matrix-fr.md: duplicated mapping key (11:1)
+
+  8 | i18nKey: "test-audit-polyglot-m ...
+  9 | version: "v0.0.1"
+ 10 | updatedDate: 2026-12-08
+ 11 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in test-audit-polyglot-matrix-it.md: duplicated mapping key (11:1)
+
+  8 | i18nKey: "test-audit-polyglot-m ...
+  9 | version: "v0.0.1"
+ 10 | updatedDate: 2026-12-08
+ 11 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in test-audit-polyglot-matrix-ja.md: duplicated mapping key (11:1)
+
+  8 | i18nKey: "test-audit-polyglot-m ...
+  9 | version: "v0.0.1"
+ 10 | updatedDate: 2026-12-08
+ 11 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in test-audit-polyglot-matrix-ko.md: duplicated mapping key (11:1)
+
+  8 | i18nKey: "test-audit-polyglot-m ...
+  9 | version: "v0.0.1"
+ 10 | updatedDate: 2026-12-08
+ 11 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in test-audit-polyglot-matrix-ru.md: duplicated mapping key (11:1)
+
+  8 | i18nKey: "test-audit-polyglot-m ...
+  9 | version: "v0.0.1"
+ 10 | updatedDate: 2026-12-08
+ 11 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in test-audit-polyglot-matrix-zh-Hant.md: duplicated mapping key (11:1)
+
+  8 | i18nKey: "test-audit-polyglot-m ...
+  9 | version: "v0.0.1"
+ 10 | updatedDate: 2026-12-08
+ 11 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in test-audit-polyglot-matrix.md: duplicated mapping key (11:1)
+
+  8 | i18nKey: "test-audit-polyglot-m ...
+  9 | version: "v0.0.1"
+ 10 | updatedDate: 2026-12-08
+[Article-i18n] AI article translation is DISABLED by default (ENABLE_ARTICLE_AI_I18N=false).
+ 11 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in test-i18n-resilience-en.md: duplicated mapping key (12:1)
+
+  9 | tags: ["Test", "i18n", "Fallback"]
+ 10 | lang: "en"
+ 11 | version: "v0.0.2"
+ 12 | updatedDate: 2026-12-08
+------^
+[Article-i18n] Failed to parse YAML frontmatter in test-i18n-resilience.md: duplicated mapping key (13:1)
+
+ 10 | i18nKey: "custom-resilient-key- ...
+ 11 | lang: "zh-CN"
+ 12 | version: "v0.0.2"
+ 13 | updatedDate: 2026-12-08
+------^
+[Article-i18n] Failed to parse YAML frontmatter in test-matrix-casing-en.md: duplicated mapping key (11:1)
+
+  8 | i18nKey: "test-matrix-casing"
+  9 | version: "v0.0.1"
+ 10 | updatedDate: 2026-12-08
+ 11 | version: "v0.0.2"
+------^
+[Article-i18n]    -> Safe zero-lag build mode active (0 network requests).
+[Article-i18n]    -> To translate articles on-demand locally, run: npm run i18n:translate -- --post <slug>
+[Article-i18n]    -> Indexed 30 article groups across 159 posts.
+[Article-i18n] Failed to parse YAML frontmatter in test-matrix-casing.md: duplicated mapping key (11:1)
+
+  8 | i18nKey: "test-matrix-casing"
+  9 | version: "v0.0.1"
+ 10 | updatedDate: 2026-12-08
+ 11 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in test-matrix-native-en-zh-CN.md: duplicated mapping key (11:1)
+
+  8 | i18nKey: "test-matrix-native-en"
+  9 | version: "v0.0.1"
+ 10 | updatedDate: 2026-12-08
+ 11 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in test-matrix-native-en.md: duplicated mapping key (11:1)
+
+  8 | i18nKey: "test-matrix-native-en"
+  9 | version: "v0.0.1"
+ 10 | updatedDate: 2026-12-08
+ 11 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in test-native-english-clean-zh-CN.md: duplicated mapping key (10:1)
+
+  7 | lang: "zh-CN"
+  8 | version: "v0.0.1"
+  9 | updatedDate: 2026-12-08
+ 10 | version: "v0.0.2"
+------^
+[Article-i18n] Failed to parse YAML frontmatter in test-native-english-clean.md: duplicated mapping key (10:1)
+
+  7 | lang: "en"
+  8 | version: "v0.0.1"
+  9 | updatedDate: 2026-12-08
+ 10 | version: "v0.0.2"
+------^
+[sync-console-metrics] Generated metrics payload to D:\Users\Smart Kevin\OneDrive\Desktop\astro-shijianus-theme\repo\public\data\console-metrics.json
+[sync-console-metrics] Total Posts: 0, Words: 0, Active: Status 0, Density: Level 1 (Low)
+[Friends Moments Sync] 启动主题联盟与去中心化朋友圈同步流水线...
+  -> 成功从 src/content/moments/ 载入 3 篇站长原生说说
+  -> 已生成标准主题生态清单: D:\Users\Smart Kevin\OneDrive\Desktop\astro-shijianus-theme\repo\public\shijianus-moments.json
+[Friends Moments Sync] 同步完成！共聚合 6 条说说（站长原生: 3，友邻动态: 3），已落盘至 D:\Users\Smart Kevin\OneDrive\Desktop\astro-shijianus-theme\repo\public\data\friends-moments.json
+
+00:58:53 [content] Syncing content
+00:58:53 [content] Astro config changed
+00:58:53 [content] Content config changed
+00:58:53 [content] Clearing content store
+duplicated mapping key
+  Location:
+    D:\Users\Smart Kevin\OneDrive\Desktop\astro-shijianus-theme\repo\src\content\posts\access-control-lab-es.md:20:0
+  Stack trace:
+    at generateError (file:///D:/Users/Smart%20Kevin/OneDrive/Desktop/astro-shijianus-theme/repo/node_modules/js-yaml/dist/js-yaml.mjs:1289:10)
+    at storeMappingPair (file:///D:/Users/Smart%20Kevin/OneDrive/Desktop/astro-shijianus-theme/repo/node_modules/js-yaml/dist/js-yaml.mjs:1464:7)
+    at composeNode (file:///D:/Users/Smart%20Kevin/OneDrive/Desktop/astro-shijianus-theme/repo/node_modules/js-yaml/dist/js-yaml.mjs:2537:12)
+    at loadDocuments (file:///D:/Users/Smart%20Kevin/OneDrive/Desktop/astro-shijianus-theme/repo/node_modules/js-yaml/dist/js-yaml.mjs:2784:5)
+    at parseFrontmatter (file:///D:/Users/Smart%20Kevin/OneDrive/Desktop/astro-shijianus-theme/repo/node_modules/@astrojs/markdown-remark/dist/frontmatter.js:25:18)
+Assertion failed: !(handle->flags & UV_HANDLE_CLOSING), file src\win\async.c, line 76

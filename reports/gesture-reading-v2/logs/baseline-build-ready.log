@@ -1,0 +1,5 @@
+The requested module 'vite' does not provide an export named 'transformWithOxc'
+  Stack trace:
+    at #asyncInstantiate (node:internal/modules/esm/module_job:319:21)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:661:26)
+    at async cli (file:///D:/Users/Smart%20Kevin/OneDrive/Desktop/astro-shijianus-theme/repo/node_modules/astro/dist/cli/index.js:214:3)

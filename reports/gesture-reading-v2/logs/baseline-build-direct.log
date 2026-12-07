@@ -1,0 +1,27 @@
+00:59:51 [content] Syncing content
+00:59:51 [content] Astro config changed
+00:59:51 [content] Content config changed
+00:59:51 [content] Clearing content store
+00:59:56 [content] Synced content
+00:59:56 [types] Generated 6.58s
+00:59:56 [build] output: "static"
+00:59:56 [build] mode: "static"
+00:59:56 [build] directory: D:\Users\Smart Kevin\OneDrive\Desktop\astro-shijianus-theme\repo\dist\
+00:59:56 [build] Collecting build info...
+00:59:56 [build] ✓ Completed in 6.78s.
+00:59:56 [build] Building static entrypoints...
+Browserslist: browsers data (caniuse-lite) is 8 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+01:00:04 [ERROR] [vite] ✗ Build failed in 7.98s
+[vite]: Rollup failed to resolve import "quickjs-emscripten" from "D:/Users/Smart Kevin/OneDrive/Desktop/astro-shijianus-theme/repo/src/lib/lab/runtimes/quickjs/quickjs-loader.ts".
+This is most likely unintended because it can break your application at runtime.
+If you do want to externalize this module explicitly add it to
+`build.rollupOptions.external`
+  Stack trace:
+    at viteLog (file:///D:/Users/Smart%20Kevin/OneDrive/Desktop/astro-shijianus-theme/repo/node_modules/vite/dist/node/chunks/config.js:33635:57)
+    at onwarn (file:///D:/Users/Smart%20Kevin/OneDrive/Desktop/astro-shijianus-theme/repo/node_modules/@vitejs/plugin-react/dist/index.js:76:7)
+    at onRollupLog (file:///D:/Users/Smart%20Kevin/OneDrive/Desktop/astro-shijianus-theme/repo/node_modules/vite/dist/node/chunks/config.js:33664:63)
+    at file:///D:/Users/Smart%20Kevin/OneDrive/Desktop/astro-shijianus-theme/repo/node_modules/rollup/dist/es/shared/node-entry.js:21369:32
+    at ModuleLoader.handleInvalidResolvedId (file:///D:/Users/Smart%20Kevin/OneDrive/Desktop/astro-shijianus-theme/repo/node_modules/rollup/dist/es/shared/node-entry.js:22108:26)
+Assertion failed: !(handle->flags & UV_HANDLE_CLOSING), file src\win\async.c, line 76

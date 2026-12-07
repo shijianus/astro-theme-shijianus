@@ -1,0 +1,405 @@
+{
+  "ok": true,
+  "gesture": {
+    "id": "pinned_welcome_official",
+    "postSlug": "guestbook",
+    "parentId": null,
+    "replyToId": null,
+    "quoteId": null,
+    "quote": null,
+    "postType": "gesture",
+    "tag": "chat",
+    "title": "🌟 欢迎来到读者留言与交流广场",
+    "tags": [
+      "官方置顶",
+      "随心闲聊"
+    ],
+    "editCount": 2,
+    "viewsCount": 1327,
+    "floorIndex": 1,
+    "authorId": "admin",
+    "authorName": "shijianus",
+    "authorAvatar": "/media/shijianus/avatar.jpg",
+    "authorWebsite": "https://blog.epocanvas.com",
+    "authorRole": "admin",
+    "message": "欢迎来到这里的公共讨论区，无论是记录阅读随笔、分享技术折腾心得，还是随便打个招呼，都可以直接留下一串对话。\n\n平时在本地调试静态站点和边缘接口时，我习惯先用一条命令把构建产物和 D1 沙盒一起跑起来，再顺手把踩坑记录贴到这里备忘：\n\n```bash\nnpm run pages:build && npx wrangler pages dev dist\n```\n\n探讨技术、交流灵感或记录日常折腾，期待与你的每一次认真交流。",
+    "likesCount": 19,
+    "reactions": {
+      "summary": {
+        "👍": 7,
+        "❤️": 6,
+        "🚀": 4,
+        "💡": 2
+      },
+      "users": {},
+      "details": [
+        {
+          "emoji": "👍",
+          "count": 7,
+          "users": [
+            {
+              "name": "Alice"
+            },
+            {
+              "name": "lanfeng"
+            }
+          ]
+        },
+        {
+          "emoji": "❤️",
+          "count": 6,
+          "users": [
+            {
+              "name": "Mr.XiWang"
+            },
+            {
+              "name": "访客"
+            }
+          ]
+        },
+        {
+          "emoji": "🚀",
+          "count": 4,
+          "users": [
+            {
+              "name": "Bob_Dev"
+            }
+          ]
+        },
+        {
+          "emoji": "💡",
+          "count": 2,
+          "users": [
+            {
+              "name": "Carol_UI"
+            }
+          ]
+        }
+      ]
+    },
+    "status": "pinned",
+    "createdAt": "2026-08-03T08:15:00.000Z",
+    "updatedAt": "2026-08-04T10:30:00.000Z",
+    "showLocation": true,
+    "ipCountry": "CN",
+    "ipCountryName": "中国大陆",
+    "ipCountryFlag": "🇨🇳",
+    "ipLocation": "浙江 · 杭州",
+    "canManage": false
+  },
+  "subGestures": [
+    {
+      "id": "reply_floor_2_official",
+      "postSlug": "guestbook",
+      "parentId": "pinned_welcome_official",
+      "replyToId": "pinned_welcome_official",
+      "quoteId": null,
+      "quote": null,
+      "postType": "gesture",
+      "tag": "tech",
+      "title": null,
+      "tags": [],
+      "editCount": 0,
+      "viewsCount": 0,
+      "floorIndex": 2,
+      "authorId": "reader_alice",
+      "authorName": "Alice",
+      "authorAvatar": "",
+      "authorWebsite": "",
+      "authorRole": "reader",
+      "message": "刚刚把旧博客的 Markdown 笔记迁移过来，静下心写长文时还是纯文字流最耐看，代码片段和公式排版也很利落。",
+      "likesCount": 3,
+      "reactions": {
+        "summary": {
+          "👍": 2,
+          "❤️": 1
+        },
+        "users": {},
+        "details": [
+          {
+            "emoji": "👍",
+            "count": 2,
+            "users": [
+              {
+                "name": "lanfeng"
+              }
+            ]
+          },
+          {
+            "emoji": "❤️",
+            "count": 1,
+            "users": [
+              {
+                "name": "Mr.XiWang"
+              }
+            ]
+          }
+        ]
+      },
+      "status": "published",
+      "createdAt": "2026-08-03T09:20:00.000Z",
+      "updatedAt": "2026-08-03T09:20:00.000Z",
+      "showLocation": true,
+      "ipCountry": "CN",
+      "ipCountryName": "中国大陆",
+      "ipCountryFlag": "🇨🇳",
+      "ipLocation": "北京",
+      "canManage": false
+    },
+    {
+      "id": "reply_floor_3_official",
+      "postSlug": "guestbook",
+      "parentId": "pinned_welcome_official",
+      "replyToId": "pinned_welcome_official",
+      "quoteId": null,
+      "quote": null,
+      "postType": "gesture",
+      "tag": "tech",
+      "title": null,
+      "tags": [],
+      "editCount": 0,
+      "viewsCount": 0,
+      "floorIndex": 3,
+      "authorId": "reader_bob",
+      "authorName": "Bob_Dev",
+      "authorAvatar": "",
+      "authorWebsite": "",
+      "authorRole": "reader",
+      "message": "补充一个 `wrangler` 本地开发小技巧：把 `.dev.vars` 放在根目录后，本地模拟 D1 和加密环境变量都能直接跑通，不用每次推到云端才测得到。",
+      "likesCount": 4,
+      "reactions": {
+        "summary": {
+          "🚀": 2,
+          "❤️": 2
+        },
+        "users": {},
+        "details": [
+          {
+            "emoji": "🚀",
+            "count": 2,
+            "users": [
+              {
+                "name": "Alice"
+              }
+            ]
+          },
+          {
+            "emoji": "❤️",
+            "count": 2,
+            "users": [
+              {
+                "name": "Carol_UI"
+              }
+            ]
+          }
+        ]
+      },
+      "status": "published",
+      "createdAt": "2026-08-03T11:45:00.000Z",
+      "updatedAt": "2026-08-03T11:45:00.000Z",
+      "showLocation": true,
+      "ipCountry": "US",
+      "ipCountryName": "美国",
+      "ipCountryFlag": "🇺🇸",
+      "ipLocation": "San Jose",
+      "canManage": false
+    },
+    {
+      "id": "reply_floor_4_official",
+      "postSlug": "guestbook",
+      "parentId": "pinned_welcome_official",
+      "replyToId": "reply_floor_2_official",
+      "quoteId": null,
+      "quote": null,
+      "postType": "gesture",
+      "tag": "tech",
+      "title": null,
+      "tags": [],
+      "editCount": 0,
+      "viewsCount": 0,
+      "floorIndex": 4,
+      "authorId": "reader_lanfeng",
+      "authorName": "lanfeng",
+      "authorAvatar": "",
+      "authorWebsite": "",
+      "authorRole": "reader",
+      "message": "同感，尤其是把草稿先在本地沙盒跑一遍构建检查，能提前拦住不少静态导出路径问题。",
+      "likesCount": 2,
+      "reactions": {
+        "summary": {
+          "👍": 2
+        },
+        "users": {},
+        "details": [
+          {
+            "emoji": "👍",
+            "count": 2,
+            "users": [
+              {
+                "name": "Alice"
+              }
+            ]
+          }
+        ]
+      },
+      "status": "published",
+      "createdAt": "2026-08-03T14:10:00.000Z",
+      "updatedAt": "2026-08-03T14:10:00.000Z",
+      "showLocation": true,
+      "ipCountry": "CN",
+      "ipCountryName": "中国大陆",
+      "ipCountryFlag": "🇨🇳",
+      "ipLocation": "上海",
+      "canManage": false
+    },
+    {
+      "id": "reply_floor_5_official",
+      "postSlug": "guestbook",
+      "parentId": "pinned_welcome_official",
+      "replyToId": "reply_floor_2_official",
+      "quoteId": "pinned_welcome_official",
+      "quote": {
+        "id": "pinned_welcome_official",
+        "floorIndex": 1,
+        "authorName": "shijianus",
+        "authorAvatar": "/media/shijianus/avatar.jpg",
+        "excerpt": "探讨技术、交流灵感或记录日常折腾，期待与你的每一次认真交流。",
+        "fullMessage": "欢迎来到这里的公共讨论区，无论是记录阅读随笔、分享技术折腾心得，还是随便打个招呼，都可以直接留下一串对话。\n\n平时在本地调试静态站点和边缘接口时，我习惯先用一条命令把构建产物和 D1 沙盒一起跑起来，再顺手把踩坑记录贴到这里备忘：\n\n```bash\nnpm run pages:build && npx wrangler pages dev dist\n```\n\n探讨技术、交流灵感或记录日常折腾，期待与你的每一次认真交流。"
+      },
+      "postType": "gesture",
+      "tag": "tech",
+      "title": null,
+      "tags": [],
+      "editCount": 1,
+      "viewsCount": 0,
+      "floorIndex": 5,
+      "authorId": "reader_xiwang",
+      "authorName": "Mr.XiWang",
+      "authorAvatar": "",
+      "authorWebsite": "",
+      "authorRole": "reader",
+      "message": "> 先把边缘场景写成最小复现，再动手拆组件。\n\n非常认同主楼这句话。之前修过一轮跨页状态同步的 Bug，最后也是靠先写一条最小复现用例才定位到根因。",
+      "likesCount": 5,
+      "reactions": {
+        "summary": {
+          "👍": 3,
+          "💡": 2
+        },
+        "users": {},
+        "details": [
+          {
+            "emoji": "👍",
+            "count": 3,
+            "users": [
+              {
+                "name": "Alice"
+              }
+            ]
+          },
+          {
+            "emoji": "💡",
+            "count": 2,
+            "users": [
+              {
+                "name": "shijianus",
+                "avatar": "/media/shijianus/avatar.jpg"
+              }
+            ]
+          }
+        ]
+      },
+      "status": "published",
+      "createdAt": "2026-08-04T09:30:00.000Z",
+      "updatedAt": "2026-08-04T10:00:00.000Z",
+      "showLocation": true,
+      "ipCountry": "CN",
+      "ipCountryName": "中国大陆",
+      "ipCountryFlag": "🇨🇳",
+      "ipLocation": "深圳",
+      "canManage": false
+    }
+  ],
+  "boostsByGestureId": {
+    "pinned_welcome_official": [
+      {
+        "id": "boost_detail_op_1",
+        "gestureId": "pinned_welcome_official",
+        "userId": "reader_alice",
+        "authorName": "Alice",
+        "authorAvatar": "",
+        "content": "路过打卡，欢迎常来串门",
+        "createdAt": "2026-08-03T08:30:00.000Z"
+      },
+      {
+        "id": "boost_detail_op_2",
+        "gestureId": "pinned_welcome_official",
+        "userId": "reader_bob",
+        "authorName": "Bob_Dev",
+        "authorAvatar": "",
+        "content": "刚迁完静态站，同感很深",
+        "createdAt": "2026-08-03T09:05:00.000Z"
+      }
+    ],
+    "reply_floor_2_official": [],
+    "reply_floor_3_official": [
+      {
+        "id": "boost_detail_sub_3",
+        "gestureId": "reply_floor_3_official",
+        "userId": "reader_carol",
+        "authorName": "Carol_UI",
+        "authorAvatar": "",
+        "content": "本地 D1 联调确实省心",
+        "createdAt": "2026-08-03T12:00:00.000Z"
+      }
+    ],
+    "reply_floor_4_official": [],
+    "reply_floor_5_official": []
+  },
+  "relatedLinks": [],
+  "topicMap": {
+    "viewsCount": 1327,
+    "likesCount": 33,
+    "linksCount": 0,
+    "usersCount": 6,
+    "participants": [
+      {
+        "authorId": "admin",
+        "authorName": "shijianus",
+        "authorAvatar": "/media/shijianus/avatar.jpg",
+        "authorRole": "admin",
+        "count": 1
+      },
+      {
+        "authorId": "reader_alice",
+        "authorName": "Alice",
+        "authorAvatar": "",
+        "authorRole": "reader",
+        "count": 2
+      },
+      {
+        "authorId": "reader_bob",
+        "authorName": "Bob_Dev",
+        "authorAvatar": "",
+        "authorRole": "reader",
+        "count": 2
+      },
+      {
+        "authorId": "reader_lanfeng",
+        "authorName": "lanfeng",
+        "authorAvatar": "",
+        "authorRole": "reader",
+        "count": 1
+      },
+      {
+        "authorId": "reader_xiwang",
+        "authorName": "Mr.XiWang",
+        "authorAvatar": "",
+        "authorRole": "reader",
+        "count": 1
+      }
+    ],
+    "estimatedReadMinutes": 2,
+    "latestReplyAt": "2026-08-04T10:30:00.000Z"
+  },
+  "subscribed": false
+}
