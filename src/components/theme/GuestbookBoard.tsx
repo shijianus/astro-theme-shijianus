@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useMemo, useRef, useCallback } from 'react';
 import {
   Rocket,
   MessageSquare,
@@ -362,6 +362,21 @@ export function GuestbookBoard() {
   // Navigation & View state
   const [activeView, setActiveView] = useState<'list' | 'detail'>('list');
   const [activeGestureId, setActiveGestureId] = useState<string | null>(null);
+  // The Board stays mounted: filters, search, ordering and composer UI retain state.
+  const listReadingContext = useRef<{ y: number; id: string; key: string; step: number } | null>(null);
+
+  useLayoutEffect(() => {
+    if (activeView !== 'list' || !listReadingContext.current) return;
+    let frame = 0;
+    const restore = () => {
+      const saved = listReadingContext.current!;
+      document.getElementById(`gb-topic-${saved.id}`)?.focus({ preventScroll: true });
+      window.scrollTo({ top: saved.y, behavior: 'instant' });
+    };
+    restore();
+    frame = requestAnimationFrame(restore);
+    return () => cancelAnimationFrame(frame);
+  }, [activeView]);
   const [categoryFilter, setCategoryFilter] = useState<NavCategoryId>('latest');
   const [selectedDimension, setSelectedDimension] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -568,6 +583,12 @@ export function GuestbookBoard() {
       if (hash.startsWith('#gesture-')) {
         const raw = hash.replace('#gesture-', '');
         const targetId = raw.replace(/-floor-\d+(?:~[\w-]+)?$/, '');
+        const saved = listReadingContext.current;
+        if (saved) {
+          const entry = history.state?.gestureReading;
+          saved.step = entry?.key === saved.key ? entry.step : saved.step + 1;
+          history.replaceState({ ...history.state, gestureReading: { key: saved.key, step: saved.step } }, '');
+        }
         setActiveGestureId(targetId);
         setActiveView('detail');
         markAsRead(targetId);
@@ -837,19 +858,26 @@ export function GuestbookBoard() {
 
   // Enter Gesture Detail View
   const openGestureDetail = (item: BlogComment) => {
+    listReadingContext.current = { y: window.scrollY, id: item.id, key: `${Date.now()}-${item.id}`, step: 0 };
     setActiveGestureId(item.id);
     setActiveView('detail');
     markAsRead(item.id);
     window.location.hash = `#gesture-${item.id}`;
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: 'instant' });
   };
 
   // Exit Gesture Detail View
   const closeGestureDetail = () => {
+    const saved = listReadingContext.current;
+    if (saved?.step) {
+      history.go(-saved.step);
+      return;
+    }
+    // Direct deep links have no prior list entry in this chat's history.
+    history.replaceState(history.state, '', location.pathname + location.search);
     setActiveView('list');
     setActiveGestureId(null);
-    window.location.hash = '';
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: 'instant' });
   };
 
   // Open Floating Dock Composer
@@ -1344,8 +1372,17 @@ export function GuestbookBoard() {
                 return (
                   <article
                     key={item.id}
+                    id={`gb-topic-${item.id}`}
+                    tabIndex={0}
+                    role="link"
                     className={`gb-gesture-row ${isPinned ? 'is-pinned-row' : ''} ${isRead ? 'is-read-row' : ''}`}
                     onClick={() => openGestureDetail(item)}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault();
+                        openGestureDetail(item);
+                      }
+                    }}
                   >
                     {/* Left: Author Avatar & Channel Icon */}
                     <div className="gb-gesture-row__avatar-wrap">
