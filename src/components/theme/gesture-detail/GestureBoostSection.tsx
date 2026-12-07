@@ -28,6 +28,7 @@ export function GestureBoostSection({
 }: GestureBoostSectionProps) {
   const [draft, setDraft] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [expanded, setExpanded] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -58,7 +59,7 @@ export function GestureBoostSection({
 
   return (
     <div className="gd-zone3-boost" aria-label="Boost 短评列表">
-      {boosts.map((b) => {
+      {(expanded ? boosts : boosts.slice(0, 3)).map((b) => {
         const displayText = normalizeBoostDisplay(b.content, b.id);
         return (
           <span key={b.id} className="gd-boost-pill" title={`${b.authorName}: ${displayText}`}>
@@ -67,6 +68,13 @@ export function GestureBoostSection({
           </span>
         );
       })}
+
+      {boosts.length > 3 && (
+        <button type="button" className="gd-boost-more" aria-expanded={expanded}
+          onClick={() => setExpanded((value) => !value)}>
+          {expanded ? '收起 Boost' : `还有 ${boosts.length - 3} 条 Boost`}
+        </button>
+      )}
 
       {composerOpen && (
         <form className="gd-boost-inline-form is-slide-in" onSubmit={handleSubmit}>

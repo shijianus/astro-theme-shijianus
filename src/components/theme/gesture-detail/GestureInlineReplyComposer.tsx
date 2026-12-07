@@ -1,5 +1,5 @@
 import { GesturePopover } from './GesturePopover';
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Bold,
   Code,
@@ -21,6 +21,7 @@ const COMPACT_EMOJI_LIST = [
 ];
 
 interface GestureInlineReplyComposerProps {
+  draftKey: string;
   replyTarget: GestureNode | null;
   quoteTarget: GestureQuote | null;
   onClearReplyTarget: () => void;
@@ -36,6 +37,7 @@ interface GestureInlineReplyComposerProps {
 }
 
 export function GestureInlineReplyComposer({
+  draftKey,
   replyTarget,
   quoteTarget,
   onClearReplyTarget,
@@ -44,14 +46,26 @@ export function GestureInlineReplyComposer({
   onToast,
   textareaRef,
 }: GestureInlineReplyComposerProps) {
-  const [message, setMessage] = useState('');
-  const [images, setImages] = useState<string[]>([]);
+  const [savedDraft] = useState(() => {
+    try { return JSON.parse(sessionStorage.getItem(draftKey) || '{}'); } catch { return {}; }
+  });
+  const [message, setMessage] = useState(typeof savedDraft.message === 'string' ? savedDraft.message : '');
+  const [images, setImages] = useState<string[]>(Array.isArray(savedDraft.images) ? savedDraft.images.filter((v: unknown) => typeof v === 'string') : []);
   const [uploading, setUploading] = useState(false);
   const [previewTab, setPreviewTab] = useState<'write' | 'preview'>('write');
   const [showEmoji, setShowEmoji] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState('');
+  const inFlight = useRef(false);
   const emojiButton = useRef<HTMLButtonElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    try {
+      if (message || images.length) sessionStorage.setItem(draftKey, JSON.stringify({ message, images }));
+      else sessionStorage.removeItem(draftKey);
+    } catch { /* Drafts remain in component state if storage is unavailable. */ }
+  }, [draftKey, message, images]);
 
   const insertMarkdown = (prefix: string, suffix = '') => {
     const el = textareaRef.current;
@@ -90,6 +104,7 @@ export function GestureInlineReplyComposer({
 
   const handleFormSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (inFlight.current || uploading) return;
     let body = message.trim();
     if (!body) {
       onToast('⚠️ 请输入回复内容');
@@ -98,19 +113,23 @@ export function GestureInlineReplyComposer({
     if (images.length > 0) {
       body += images.map((src) => `\n![image](${src})`).join('');
     }
+    inFlight.current = true;
     setSubmitting(true);
-    const ok = await onSubmit({
+    setSubmitError('');
+    try {
+      const ok = await onSubmit({
       message: body,
       replyToId: replyTarget?.id || null,
       quoteId: quoteTarget?.id || null,
       quote: quoteTarget || null,
     });
-    setSubmitting(false);
-    if (ok) {
-      setMessage('');
-      setImages([]);
-      setPreviewTab('write');
-    }
+      if (ok) {
+        setMessage('');
+        setImages([]);
+        setPreviewTab('write');
+      } else setSubmitError('回复未发送，内容已保留，请重试。');
+    } catch { setSubmitError('网络异常，内容已保留，请重试。'); }
+    finally { inFlight.current = false; setSubmitting(false); }
   };
 
   return (
@@ -222,6 +241,7 @@ export function GestureInlineReplyComposer({
         {previewTab === 'write' ? (
           <textarea
             ref={textareaRef}
+            aria-label="回复内容"
             rows={3}
             value={message}
             onChange={(e) => setMessage(e.target.value)}
@@ -261,11 +281,12 @@ export function GestureInlineReplyComposer({
           </div>
         )}
 
+        {submitError && <p className="gd-error-banner" role="alert">{submitError}</p>}
         <div className="gd-reply-composer__foot">
           <span className="gd-char-count">字数: {message.length}</span>
           <button
             type="submit"
-            disabled={submitting || !message.trim()}
+            disabled={submitting || uploading || !message.trim()}
             className="gd-submit-reply-btn"
           >
             <IconSendFilled size={13} />

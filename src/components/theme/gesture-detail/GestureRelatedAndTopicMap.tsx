@@ -111,8 +111,9 @@ export function GestureRelatedAndTopicMap({ relatedLinks, topicMap, gesture, sub
     return () => controller.abort();
   }, [visibleLinks]);
 
-  // Adaptive Topic Map: replies < 15 degrades to minimal single-row bar.
-  const isHotTopic = subGestures.length >= 15 && topicMap.viewsCount >= 500;
+  // Presentation follows reading complexity, independent of view-count popularity.
+  // The API's statistics and semantics remain unchanged.
+  const isHotTopic = subGestures.length >= 15 || topicMap.estimatedReadMinutes >= 5;
 
   const participants = useMemo(
     () => [...topicMap.participants].sort((a, b) => b.count - a.count).slice(0, 5),
@@ -202,12 +203,12 @@ export function GestureRelatedAndTopicMap({ relatedLinks, topicMap, gesture, sub
             <button
               type="button"
               className="gd-summary-toggle"
-              aria-label="讨论总结"
+              aria-label="讨论速览"
               aria-expanded={summaryOpen}
               onClick={() => setSummaryOpen((v) => !v)}
             >
-              <IconSparklesFilled size={14} />
-              <span>總結</span>
+              <IconBookOpenFilled size={14} />
+              <span>讨论速览</span>
             </button>
           </span>
         </div>
@@ -215,7 +216,8 @@ export function GestureRelatedAndTopicMap({ relatedLinks, topicMap, gesture, sub
 
       {summaryOpen && (
         <section className="gd-digest" aria-label="讨论摘录">
-          <h2>讨论摘录 · {subGestures.length} 条回复</h2>
+          <h2>讨论速览 · {subGestures.length} 条回复</h2>
+          <p className="gd-digest-source">摘自主贴与表态较多的回复，按原文节选。</p>
           {[gesture, ...highlights].map((node) => {
             const plain = stripDigestMarkdown(node.message);
             return (

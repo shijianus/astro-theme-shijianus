@@ -68,6 +68,7 @@ export function GestureTimelineScroller({
   const pendingRatioRef = useRef<number | null>(null);
 
   const total = Math.max(1, floors.length);
+  const readingTop = () => (document.getElementById('nav')?.getBoundingClientRect().height || 60) + 20;
 
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 60_000);
@@ -78,8 +79,19 @@ export function GestureTimelineScroller({
 
   useEffect(() => {
     if (!mobileSheetOpen) return;
+    const overflow = document.body.style.overflow;
+    const previousFocus = document.activeElement as HTMLElement | null;
+    document.body.style.overflow = 'hidden';
+    const sheet = document.querySelector<HTMLElement>('.gd-mobile-tl-sheet');
+    sheet?.querySelector<HTMLElement>('button')?.focus({ preventScroll: true });
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setMobileSheetOpen(false);
+      if (e.key === 'Tab' && sheet) {
+        const controls = [...sheet.querySelectorAll<HTMLElement>('button:not(:disabled), input, [tabindex="0"]')];
+        const first = controls[0], last = controls[controls.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last?.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first?.focus(); }
+      }
     };
     const onResize = () => {
       if (window.innerWidth > 768) setMobileSheetOpen(false);
@@ -87,6 +99,8 @@ export function GestureTimelineScroller({
     document.addEventListener('keydown', onKeyDown);
     window.addEventListener('resize', onResize);
     return () => {
+      document.body.style.overflow = overflow;
+      previousFocus?.focus({ preventScroll: true });
       document.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('resize', onResize);
     };
@@ -131,8 +145,8 @@ export function GestureTimelineScroller({
       if (elements.length === 0) return;
 
       const isMobile = window.matchMedia('(max-width: 768px)').matches;
-      const anchor = isMobile ? 132 : 140;
-      const headerBottom = isMobile ? 68 : 72;
+      const headerBottom = readingTop();
+      const anchor = headerBottom + 48;
 
       let lo = 0;
       let hi = elements.length;
@@ -206,7 +220,7 @@ export function GestureTimelineScroller({
       if (mounted.length === 0) return false;
 
       const isMobile = window.matchMedia('(max-width: 768px)').matches;
-      const stickyOffset = isMobile ? 76 : 96;
+      const stickyOffset = readingTop();
       const maxDocScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
 
       if (mounted.length === total && !hotOnly) {

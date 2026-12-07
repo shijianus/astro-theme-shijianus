@@ -285,7 +285,7 @@ export function GestureFloorCard({
           <GestureAvatar
             name={node.authorName}
             avatar={node.authorAvatar}
-            size={isOp ? 42 : 36}
+            size={isOp ? 48 : 44}
             isOwner={badges.isOwner}
           />
         </div>
@@ -417,7 +417,7 @@ export function GestureFloorCard({
         </div>
       </div>
 
-      {/* Action bar locked on right content axis (margin-left: 56px) */}
+      {/* Actions share the author's content axis; mobile uses the full text width. */}
       <div className="gd-zone4-action-bar">
         <div className="gd-zone4-left">
           <EmojiReactionCluster

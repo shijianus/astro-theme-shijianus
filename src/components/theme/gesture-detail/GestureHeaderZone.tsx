@@ -34,7 +34,7 @@ export function GestureHeaderZone({
                   ·
                 </span>
               )}
-              <span className="gd-zone1-tag">{item}</span>
+              <span className={`gd-zone1-tag ${isPinned && item === '官方置顶' ? 'is-pinned' : ''}`}>{item}</span>
             </React.Fragment>
           ))}
         </div>

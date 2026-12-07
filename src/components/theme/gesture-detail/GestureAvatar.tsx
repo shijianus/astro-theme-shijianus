@@ -15,7 +15,7 @@ function resolveAvatarTone(name: string): number {
 interface GestureAvatarProps {
   name: string;
   avatar?: string;
-  size?: 42 | 40 | 38 | 36 | 34 | 32 | 28 | 26 | 24 | 22 | 20 | 18 | 16;
+  size?: 48 | 44 | 42 | 40 | 38 | 36 | 34 | 32 | 28 | 26 | 24 | 22 | 20 | 18 | 16;
   isOwner?: boolean;
   className?: string;
 }

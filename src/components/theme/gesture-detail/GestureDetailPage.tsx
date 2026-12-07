@@ -76,11 +76,26 @@ function GestureDetailThread({
   const [footerCopied, setFooterCopied] = useState(false);
 
   const textarea = useRef<HTMLTextAreaElement>(null);
+  const reader = useRef<HTMLDivElement>(null);
   const content = useRef<HTMLElement>(null);
   const restoreFrame = useRef(0);
   const expansionMemory = useRef(new Map<string, { parent: boolean; parentDepth?: number; children: boolean }>());
   const loadVersion = useRef(0);
   const viewed = useRef(false);
+
+  // Keep the reader's sticky geometry in step with the existing site navigation.
+  // All state lives on the reader; unmount/Astro swaps leave no document state behind.
+  useLayoutEffect(() => {
+    const nav = document.getElementById('nav');
+    const measure = () => reader.current?.style.setProperty(
+      '--gd-nav-height', `${nav?.getBoundingClientRect().height || 60}px`,
+    );
+    measure();
+    const observer = new ResizeObserver(measure);
+    if (nav) observer.observe(nav);
+    window.addEventListener('resize', measure);
+    return () => { observer.disconnect(); window.removeEventListener('resize', measure); };
+  }, []);
 
   const rawOp = thread?.gesture;
   const op = useMemo(
@@ -400,7 +415,7 @@ function GestureDetailThread({
 
   if (!op || !thread) {
     return (
-      <div className="gd-detail-root">
+      <div className="gd-detail-root" ref={reader} data-gesture-reading="true">
         <div className="gd-detail-shell">
           <div className="gd-topbar">{backButton}</div>
           <div className="gd-detail-grid">
@@ -423,7 +438,7 @@ function GestureDetailThread({
   const title = extractOpTitle(op);
 
   return (
-    <div className="gd-detail-root">
+    <div className="gd-detail-root" ref={reader} data-gesture-reading="true">
       <div className="gd-detail-shell">
         <div className="gd-topbar">{backButton}</div>
 
@@ -543,6 +558,7 @@ function GestureDetailThread({
             </footer>
 
             <GestureInlineReplyComposer
+              draftKey={`gesture-reply-draft:${gestureId}`}
               replyTarget={contact}
               quoteTarget={quote}
               textareaRef={textarea}
