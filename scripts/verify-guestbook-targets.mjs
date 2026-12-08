@@ -62,7 +62,7 @@ await withGuestbook(async ({ page, ctx, base, add, errors }) => {
     '[aria-label="发送 Boost 短评"]',
     '.is-reply-primary',
   ];
-  for (const width of [320, 360, 390, 768, 769, 920, 1024, 1440]) {
+  for (const width of [320, 360, 390, 768, 769, 920, 1024, 1180, 1181, 1440, 1920]) {
     await page.setViewportSize({ width, height: 900 });
     const count = await assertTargets(page.locator('.gd-detail-root :is(button, summary, [role="slider"])'), String(width));
     await expect(reaction).toHaveCSS('width', '44px');
@@ -85,8 +85,34 @@ await withGuestbook(async ({ page, ctx, base, add, errors }) => {
       assert.equal(row[3].x - row[2].x, 88);
     }
     assert.deepEqual(columns[0].map(({ x, width }) => [x, width]), columns[1].map(({ x, width }) => [x, width]));
-    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
-    console.log(width + 'px: ' + count + ' detail controls at least 44 × 44, with matching columns on both floors');
+    const layout = await page.evaluate(() => {
+      const viewport = document.documentElement.clientWidth;
+      const bounds = (selector) => document.querySelector(selector).getBoundingClientRect();
+      const prose = bounds('.gd-reading-canvas');
+      const topbar = bounds('.gd-topbar');
+      const title = bounds('.gd-zone1-title');
+      const timeline = bounds('.gd-timeline-aside');
+      return {
+        viewport,
+        left: prose.left,
+        right: viewport - prose.right,
+        titleLeft: title.left,
+        topbarLeft: topbar.left,
+        timelineLeft: timeline.left,
+        timelineRight: timeline.right,
+        timelineVisible: timeline.width > 0,
+        overflow: document.documentElement.scrollWidth - viewport,
+      };
+    });
+    assert.ok(Math.abs(layout.left - layout.right) <= 1, JSON.stringify(layout));
+    assert.equal(layout.topbarLeft, layout.titleLeft);
+    assert.equal(layout.timelineVisible, width > 768);
+    if (layout.timelineVisible) {
+      assert.ok(layout.timelineLeft > layout.viewport - layout.right);
+      assert.ok(layout.timelineRight < layout.viewport);
+    }
+    assert.equal(layout.overflow, 0);
+    console.log(width + 'px: centered reader with aligned floor columns and ' + count + ' touch targets at least 44 × 44');
   }
 
   for (const theme of ['light', 'dark']) {
