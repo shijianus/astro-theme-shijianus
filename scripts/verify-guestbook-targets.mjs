@@ -19,7 +19,7 @@ async function assertTargets(scope, viewport) {
       return { control: element.getAttribute('aria-label') || element.className, width, height };
     }));
   assert.ok(sizes.length, 'The control group is visible');
-  assert.deepEqual(sizes.filter(({ width, height }) => width < 43.99 || height < 43.99), [], viewport);
+  assert.deepEqual(sizes.filter(({ width, height }) => width < 47.99 || height < 47.99), [], viewport);
   return sizes.length;
 }
 
@@ -53,11 +53,21 @@ await withGuestbook(async ({ page, ctx, base, add, errors }) => {
   await expect(page.locator('[data-detail-loaded]')).toBeVisible();
   await expect(page.locator('.gd-quote-card').first()).toBeVisible();
 
-  for (const width of [320, 360, 390, 768, 769, 1024, 1440]) {
+  const reaction = page.locator('#floor-1 .gd-heart-trigger-btn');
+  const reply = page.locator('#floor-1 .gd-icon-btn.is-reply-primary');
+  const directReplies = page.locator('#floor-1 .gd-direct-replies-btn');
+  for (const width of [320, 360, 390, 768, 769, 920, 1024, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     const count = await assertTargets(page.locator('.gd-detail-root :is(button, summary, [role="slider"])'), String(width));
+    await expect(reaction).toHaveCSS('width', width <= 768 ? '48px' : '52px');
+    await expect(reaction.locator('svg')).toHaveCSS('width', '23px');
+    await expect(reaction).toHaveCSS('border-top-style', 'solid');
+    await expect(reaction).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    await expect(reply.locator('svg')).toHaveCSS('width', '24px');
+    await expect(reply).toHaveCSS('font-size', width <= 345 ? '16px' : '17px');
+    await expect(directReplies).toHaveCSS('font-size', '16px');
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
-    console.log(width + 'px: ' + count + ' detail controls at least 44 × 44');
+    console.log(width + 'px: ' + count + ' detail controls at least 48 × 48, including visible icons and button surfaces');
   }
 
   for (const theme of ['light', 'dark']) {
@@ -77,7 +87,6 @@ await withGuestbook(async ({ page, ctx, base, add, errors }) => {
   await expect(page.getByRole('spinbutton', { name: '目标楼层' })).toBeVisible();
   await clickNearEdge(progress);
 
-  const reaction = page.locator('#floor-1 .gd-heart-trigger-btn');
   await reaction.focus();
   await page.keyboard.press('Enter');
   const picker = page.locator('.gd-popover-panel');
