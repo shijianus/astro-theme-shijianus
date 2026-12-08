@@ -376,12 +376,12 @@ export function GestureTimelineScroller({
         <div
           className="gd-tl-track-wrap"
           data-dragging={isDragging ? 'true' : 'false'}
-          data-return-near={origin !== null && Math.abs(originPercent - percent) < 16 ? 'true' : 'false'}
+          data-return-near={origin !== null && Math.abs(originPercent - percent) < 22 ? 'true' : 'false'}
           style={
             {
               '--progress': `${percent}%`,
               '--origin-progress': `${originPercent}%`,
-              '--readout-shift': percent < 50 ? '28px' : '-28px',
+              '--readout-shift': percent < 50 ? '48px' : '-48px',
             } as React.CSSProperties
           }
         >

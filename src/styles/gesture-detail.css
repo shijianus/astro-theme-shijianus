@@ -11,7 +11,8 @@
   --gd-interactive-surface: #edf1f8;
   --gd-brand-accent: var(--theme-main, #425aef);
   --gd-focus-ring: var(--gd-brand-accent);
-  --gd-action-icon-size: 18px;
+  --gd-control-size: 44px;
+  --gd-action-icon-size: 19px;
   --gd-primary-icon-size: 20px;
   --gd-disclosure-icon-size: 16px;
   --gd-quote-surface: #edf1f7;
@@ -139,6 +140,12 @@ body:has(.gd-detail-root) :is(#theme-snow-mid, #theme-snow-foreground) {
 .gd-popover-panel button:not(:disabled),
 .gd-mobile-tl-portal button:not(:disabled) {
   cursor: pointer;
+}
+
+:is(.gd-detail-root, .gd-popover-panel, .gd-mobile-tl-portal) :where(button, summary) {
+  min-inline-size: var(--gd-control-size);
+  min-block-size: var(--gd-control-size);
+  box-sizing: border-box;
 }
 
 /* Never leave harsh focus rectangles after mouse/pointer clicks */
@@ -693,7 +700,9 @@ body:has(.gd-detail-root) :is(#theme-snow-mid, #theme-snow-foreground) {
 
 .gd-zone4-right {
   margin-left: auto;
-  gap: 12px;
+  justify-content: flex-end;
+  min-width: 0;
+  gap: 4px;
 }
 
 .gd-icon-btn,
@@ -704,19 +713,17 @@ body:has(.gd-detail-root) :is(#theme-snow-mid, #theme-snow-foreground) {
   align-items: center;
   justify-content: center;
   gap: 5px;
-  min-height: 28px;
   padding: 2px 5px;
   background: transparent;
   border: none;
-  color: var(--gd-muted);
-  font-size: 12.5px;
+  color: var(--gd-meta);
+  font-size: 13px;
   font-weight: 500;
   line-height: 1;
   transition: color 0.15s ease, background-color 0.15s ease;
 }
 
 .gd-reply-target-pill {
-  min-height: 24px;
   padding: 2px 6px;
   gap: 5px;
   border: none;
@@ -740,7 +747,7 @@ body:has(.gd-detail-root) :is(#theme-snow-mid, #theme-snow-foreground) {
 .gd-direct-replies-btn[aria-expanded='true'],
 .gd-direct-replies-btn[aria-expanded='false'],
 .gd-direct-replies-btn.is-expanded {
-  padding: 2px 0;
+  padding: 2px 6px;
   border: none !important;
   outline: none !important;
   box-shadow: none !important;
@@ -769,13 +776,11 @@ body:has(.gd-detail-root) :is(#theme-snow-mid, #theme-snow-foreground) {
 }
 
 .gd-icon-btn {
-  min-width: 26px;
-  height: 28px;
   padding: 0 4px;
-  border-radius: 6px;
+  border-radius: 8px;
 }
 
-.gd-icon-btn:hover {
+.gd-icon-btn:is(:hover, :active, [aria-expanded='true']) {
   color: var(--gd-icon-hover);
   background: var(--gd-emoji-hover-bg);
 }
@@ -784,6 +789,7 @@ body:has(.gd-detail-root) :is(#theme-snow-mid, #theme-snow-foreground) {
   width: auto;
   gap: 7px;
   padding: 0 12px;
+  white-space: nowrap;
   font-size: 14px;
   font-weight: 700;
   color: var(--gd-brand-accent);
@@ -907,8 +913,6 @@ body:has(.gd-detail-root) :is(#theme-snow-mid, #theme-snow-foreground) {
 }
 
 .gd-popover-panel button {
-  min-width: 32px;
-  min-height: 32px;
   border: none;
   background: transparent;
   border-radius: 6px;
@@ -1003,6 +1007,7 @@ body:has(.gd-detail-root) :is(#theme-snow-mid, #theme-snow-foreground) {
 
 .gd-boost-inline-input {
   min-width: 0;
+  min-block-size: var(--gd-control-size);
   flex: 1;
   border: 1px solid var(--gd-input-border);
   border-radius: 8px;
@@ -1117,6 +1122,7 @@ body:has(.gd-detail-root) :is(#theme-snow-mid, #theme-snow-foreground) {
 
 .gd-context-parent-collapse,
 .gd-context-collapse {
+  justify-self: center;
   position: relative;
   z-index: 1;
   display: flex;
@@ -1204,11 +1210,10 @@ body:has(.gd-detail-root) :is(#theme-snow-mid, #theme-snow-foreground) {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  border: none !important;
-  outline: none !important;
-  box-shadow: none !important;
-  background: transparent !important;
-  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  padding: 0 6px;
   font-size: 12px;
   color: var(--gd-muted);
   text-decoration: none;
@@ -1225,6 +1230,7 @@ body:has(.gd-detail-root) :is(#theme-snow-mid, #theme-snow-foreground) {
 .gd-nested-replies-toggle:hover,
 .gd-context-more-btn:hover {
   color: var(--gd-icon-hover);
+  background: var(--gd-surface-hover);
 }
 
 .gd-context-followup-btn {
@@ -1285,7 +1291,6 @@ body:has(.gd-detail-root) :is(#theme-snow-mid, #theme-snow-foreground) {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  min-height: 22px;
   padding: 1px 6px;
   border: none;
   border-radius: 6px;
@@ -1306,7 +1311,7 @@ body:has(.gd-detail-root) :is(#theme-snow-mid, #theme-snow-foreground) {
   gap: 3px;
   border: none;
   background: transparent;
-  padding: 0;
+  padding: 0 6px;
   font-size: 12px;
   color: var(--gd-muted);
   transition: color 0.15s ease;
@@ -1315,6 +1320,7 @@ body:has(.gd-detail-root) :is(#theme-snow-mid, #theme-snow-foreground) {
 .gd-context-heading .gd-context-jump-btn:hover,
 .gd-quote-action-btn:hover {
   color: var(--gd-icon-hover);
+  background: var(--gd-surface-hover);
 }
 
 /* Quote block: dark etched matte / light rgba(255,255,255,0.48) + 2.5px slate rail */
@@ -1337,8 +1343,9 @@ body:has(.gd-detail-root) :is(#theme-snow-mid, #theme-snow-foreground) {
   color: var(--gd-muted);
   display: inline-flex;
   align-items: center;
-  border-radius: 4px;
-  transition: color 0.15s ease;
+  justify-content: center;
+  border-radius: 6px;
+  transition: color 0.15s ease, background-color 0.15s ease;
 }
 
 .gd-quote-excerpt {
@@ -1722,6 +1729,8 @@ body:has(.gd-detail-root) :is(#theme-snow-mid, #theme-snow-foreground) {
   color: inherit;
   padding: 0;
   display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .gd-md-toolbar {
@@ -1737,8 +1746,6 @@ body:has(.gd-detail-root) :is(#theme-snow-mid, #theme-snow-foreground) {
 }
 
 .gd-md-toolbar > button {
-  width: 26px;
-  height: 26px;
   border-radius: 5px;
   border: none;
   background: transparent;
@@ -1889,7 +1896,6 @@ body:has(.gd-detail-root) :is(#theme-snow-mid, #theme-snow-foreground) {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: 40px;
   padding: 7px 16px;
   border-radius: 6px;
   border: none;
@@ -2043,7 +2049,7 @@ body:has(.gd-detail-root) :is(#theme-snow-mid, #theme-snow-foreground) {
 
 .gd-tl-rail {
   position: relative;
-  width: 20px;
+  width: var(--gd-control-size);
   height: 100%;
   touch-action: none;
   user-select: none;
@@ -2054,7 +2060,7 @@ body:has(.gd-detail-root) :is(#theme-snow-mid, #theme-snow-foreground) {
 .gd-tl-rail::before {
   content: '';
   position: absolute;
-  inset: 0 auto 0 8px;
+  inset: 0 auto 0 calc(50% - 1px);
   width: 2px;
   background: var(--gd-tl-track);
   border-radius: 1px;
@@ -2062,9 +2068,9 @@ body:has(.gd-detail-root) :is(#theme-snow-mid, #theme-snow-foreground) {
 
 .gd-tl-thumb {
   position: absolute;
-  inset-inline-start: 7.5px;
+  inset-inline-start: calc(50% - 2px);
   top: clamp(0px, calc(var(--progress) - 16px), calc(100% - 32px));
-  width: 3px;
+  width: 4px;
   height: 32px;
   border-radius: 1.5px;
   background: var(--gd-tl-thumb-bg);
@@ -2074,9 +2080,9 @@ body:has(.gd-detail-root) :is(#theme-snow-mid, #theme-snow-foreground) {
 
 .gd-tl-readout {
   position: absolute;
-  left: 22px;
+  left: calc(var(--gd-control-size) + 4px);
   right: 0;
-  top: clamp(0px, calc(var(--progress) - 19px), calc(100% - 38px));
+  top: clamp(0px, calc(var(--progress) - 22px), calc(100% - 44px));
   line-height: 1.3;
   transition: top 0.08s linear;
 }
@@ -2087,6 +2093,10 @@ body:has(.gd-detail-root) :is(#theme-snow-mid, #theme-snow-foreground) {
 }
 
 .gd-tl-readout summary {
+  display: flex;
+  align-items: center;
+  padding-inline: 6px;
+  border-radius: 6px;
   cursor: pointer;
   list-style: none;
   color: var(--gd-heading);
@@ -2095,6 +2105,11 @@ body:has(.gd-detail-root) :is(#theme-snow-mid, #theme-snow-foreground) {
   letter-spacing: -0.01em;
   line-height: 1.25;
   white-space: nowrap;
+}
+
+.gd-tl-readout summary:hover,
+.gd-tl-readout details[open] summary {
+  background: var(--gd-interactive-surface);
 }
 
 .gd-tl-readout summary::-webkit-details-marker {
@@ -2118,6 +2133,7 @@ body:has(.gd-detail-root) :is(#theme-snow-mid, #theme-snow-foreground) {
 
 .gd-tl-readout input {
   width: 64px;
+  min-block-size: var(--gd-control-size);
   padding: 4px 6px;
   border: 1px solid var(--gd-input-border);
   border-radius: 6px;
@@ -2159,8 +2175,8 @@ body:has(.gd-detail-root) :is(#theme-snow-mid, #theme-snow-foreground) {
 
 .gd-return {
   position: absolute;
-  left: 9px;
-  top: clamp(0px, calc(var(--origin-progress) - 12px), calc(100% - 24px));
+  left: calc(var(--gd-control-size) / 2);
+  top: clamp(0px, calc(var(--origin-progress) - 22px), calc(100% - 44px));
   display: inline-flex;
   align-items: center;
   height: 24px;
@@ -2214,11 +2230,9 @@ body:has(.gd-detail-root) :is(#theme-snow-mid, #theme-snow-foreground) {
 }
 
 .gd-tl-actions {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  flex-wrap: nowrap;
-  gap: 4px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(var(--gd-control-size), 1fr));
+  gap: 6px;
   margin-top: 4px;
 }
 
@@ -2239,6 +2253,7 @@ body:has(.gd-detail-root) :is(#theme-snow-mid, #theme-snow-foreground) {
 }
 
 .gd-tl-hot-btn {
+  grid-column: 1 / -1;
   gap: 5px;
   padding: 0 8px;
   font-size: 12px;
@@ -2246,7 +2261,6 @@ body:has(.gd-detail-root) :is(#theme-snow-mid, #theme-snow-foreground) {
 }
 
 .gd-tl-icon-btn {
-  width: 34px;
   padding: 0;
 }
 
@@ -2292,24 +2306,6 @@ body:has(.gd-detail-root) :is(#theme-snow-mid, #theme-snow-foreground) {
 
   .gd-timeline-aside {
     width: 164px;
-  }
-
-  .gd-tl-actions {
-    gap: 5px;
-  }
-
-  .gd-tl-glass-btn {
-    height: 32px;
-  }
-
-  .gd-tl-hot-btn {
-    padding: 0 8px;
-    gap: 5px;
-    font-size: 12px;
-  }
-
-  .gd-tl-icon-btn {
-    width: 30px;
   }
 }
 
@@ -2472,25 +2468,14 @@ body:has(.gd-detail-root) :is(#theme-snow-mid, #theme-snow-foreground) {
     margin-left: 0 !important;
   }
 
-  /* 3. Single-row compact action bar aligned flush with body right edge */
+  /* Allow both groups to reflow when reactions and post actions share a narrow floor. */
   .gd-zone4-action-bar {
     box-sizing: border-box;
-    flex-wrap: nowrap;
-    gap: 8px;
-    padding-right: 0;
-  }
-
-  .gd-zone4-left {
-    flex-wrap: nowrap;
-    gap: 10px;
-    min-width: 0;
-    flex-shrink: 0;
+    gap: 4px 8px;
   }
 
   .gd-zone4-right {
-    flex-wrap: nowrap;
-    gap: 6px;
-    flex-shrink: 0;
+    gap: 4px;
   }
 
   .gd-zone3-boost {
@@ -2742,21 +2727,11 @@ body:has(.gd-detail-root) :is(#theme-snow-mid, #theme-snow-foreground) {
 }
 
 .gd-mobile-tl-track-wrap {
-  width: 24px;
+  width: var(--gd-control-size);
   height: 140px;
 }
 
-.gd-mobile-tl-track-wrap .gd-tl-rail {
-  width: 24px;
-}
-
-.gd-mobile-tl-track-wrap .gd-tl-rail::before {
-  left: 11px;
-}
-
 .gd-mobile-tl-track-wrap .gd-tl-thumb {
-  inset-inline-start: 10px;
-  width: 4px;
   height: 28px;
   top: clamp(0px, calc(var(--progress) - 14px), calc(100% - 28px));
 }
@@ -2782,7 +2757,7 @@ body:has(.gd-detail-root) :is(#theme-snow-mid, #theme-snow-foreground) {
 .gd-mobile-tl-jump-row input {
   flex: 1;
   min-width: 0;
-  height: 36px;
+  min-block-size: var(--gd-control-size);
   box-sizing: border-box;
   padding: 0 10px;
   border-radius: 7px;
@@ -2832,9 +2807,6 @@ body:has(.gd-detail-root) :is(#theme-snow-mid, #theme-snow-foreground) {
 .is-sub-floor .gd-avatar-rail { padding-left: 2px; }
 .gd-role-badge, .gd-level-badge, .gd-author-meta-right { font-size: 13px; }
 .gd-zone1-tag.is-pinned { color: var(--gd-brand-accent); font-weight: 600; }
-.gd-icon-btn { min-width: 36px; height: 36px; }
-.gd-zone4-right { gap: 4px; }
-.gd-direct-replies-btn, .gd-agg-emoji-pill { min-height: 36px; }
 
 /* Size action glyphs separately from their hit areas, including the drawer portal. */
 :is(.gd-icon-btn, .gd-back-btn, .gd-tl-top-btn, .gd-tl-glass-btn, .gd-topic-footer-btn,
@@ -2858,34 +2830,23 @@ body:has(.gd-detail-root) :is(#theme-snow-mid, #theme-snow-foreground) {
   height: var(--gd-disclosure-icon-size);
 }
 
-.gd-tl-thumb { width: 4px; inset-inline-start: 7px; }
 .gd-detail-root :is(a, button, summary, input, textarea, [tabindex]):focus-visible,
-.gd-popover-panel :is(button, [tabindex]):focus-visible { outline: 2px solid var(--gd-focus-ring); outline-offset: 3px; }
+.gd-popover-panel :is(button, [tabindex]):focus-visible,
+.gd-mobile-tl-portal :is(button, input, [tabindex]):focus-visible { outline: 2px solid var(--gd-focus-ring); outline-offset: 2px; }
 .gd-markdown-body blockquote { background: var(--gd-quote-surface); padding: 10px 16px; }
 .gd-markdown-body table { display: block; width: max-content; max-width: 100%; overflow-x: auto; }
 .gd-markdown-body img { display: block; max-width: 100%; }
 .gd-markdown-body pre code { overflow-wrap: normal; word-break: normal; }
-.gd-boost-more { min-height: 32px; padding-inline: 8px; border: 0; border-radius: 5px; color: var(--gd-meta); background: var(--gd-interactive-surface); font-size: 12px; }
+.gd-boost-more { padding-inline: 8px; border: 0; border-radius: 5px; color: var(--gd-meta); background: var(--gd-interactive-surface); font-size: 12px; }
 .gd-digest-source { color: var(--gd-metadata); }
 .gd-reply-composer { scroll-margin-block: var(--gd-sticky-top) 80px; }
 .gd-reply-textarea { min-height: 144px; font-size: 16px; line-height: 1.7; }
-.gd-md-toolbar > button { width: 34px; height: 34px; }
 .gd-mobile-tl-sheet { max-height: min(70dvh, 580px); overflow: auto; padding-bottom: max(20px, env(safe-area-inset-bottom)); }
 body:has(.gd-detail-root) .gd-mobile-tl-dock { bottom: calc(16px + env(safe-area-inset-bottom)); }
 .gd-detail-root:has(.gd-reply-textarea:focus) .gd-mobile-tl-dock { visibility: hidden; }
 @media (max-width: 768px) {
   .is-sub-floor .gd-avatar-rail { padding-left: 0; }
-  .gd-zone4-action-bar { flex-wrap: wrap; row-gap: 2px; }
-  .gd-zone4-left { flex-wrap: wrap; gap: 10px; }
-  .gd-zone4-right { gap: 2px; }
-  .gd-icon-btn { min-width: 44px; height: 44px; }
-  .gd-direct-replies-btn, .gd-agg-emoji-pill { min-height: 44px; }
-  .gd-topic-footer-btn, .gd-topic-footer-reply-btn, .gd-mobile-tl-pill { min-height: 44px; }
-  .gd-reply-composer .gd-submit-reply-btn { min-height: 44px; }
-  .gd-mobile-tl-close, .gd-mobile-sheet-btn--icon { min-width: 44px; }
-  .gd-md-toolbar > button { width: 36px; height: 36px; }
   .gd-tm-avatars > span:nth-child(n + 4) { display: inline; }
-  .gd-mobile-tl-sheet button { min-height: 44px; }
 }
 
 /* Keep the existing mobile masthead controls beside the brand while reading. */

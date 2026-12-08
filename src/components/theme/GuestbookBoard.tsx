@@ -1064,7 +1064,7 @@ export function GuestbookBoard() {
       {/* Lightbox Zoom */}
       {zoomedImage && (
         <div className="gb-lightbox" onClick={() => setZoomedImage(null)}>
-          <button className="gb-lightbox__close" onClick={() => setZoomedImage(null)}>
+          <button type="button" className="gb-lightbox__close" aria-label="关闭图片预览" onClick={() => setZoomedImage(null)}>
             <X className="w-5 h-5" />
           </button>
           <img src={zoomedImage} alt="Zoomed view" className="gb-lightbox__img" />
@@ -1255,6 +1255,7 @@ export function GuestbookBoard() {
                 type="button"
                 data-cat-id={cat.id}
                 className={`gb-cat-tab-btn ${isActive ? 'is-active' : ''}`}
+                aria-pressed={isActive}
                 onClick={() => setCategoryFilter(cat.id)}
               >
                 <Icon className="w-3.5 h-3.5 mr-1.5 flex-shrink-0" />
@@ -1280,6 +1281,7 @@ export function GuestbookBoard() {
               <button
                 type="button"
                 className="gb-search-clear"
+                aria-label="清除留言搜索"
                 onClick={() => setSearchQuery('')}
               >
                 <X className="w-3 h-3" />
@@ -1460,6 +1462,7 @@ export function GuestbookBoard() {
                         type="button"
                         className={`gb-bookmark-toggle ${isBookmarked ? 'is-bookmarked' : ''}`}
                         title={isBookmarked ? '移出书签' : '加入书签'}
+                        aria-pressed={isBookmarked}
                         onClick={(e) => toggleBookmark(item.id, e)}
                       >
                         <Bookmark className="w-4 h-4" />
@@ -1887,6 +1890,7 @@ export function GuestbookBoard() {
                       <button
                         type="button"
                         className="gb-thumb-del"
+                        aria-label={`移除第 ${idx + 1} 张图片`}
                         onClick={() =>
                           setComposerImages((prev) => prev.filter((_, i) => i !== idx))
                         }

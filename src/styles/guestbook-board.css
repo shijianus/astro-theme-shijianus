@@ -7,6 +7,7 @@
    ======================================================== */
 
 .guestbook-board-container {
+  --gb-control-size: 44px;
   width: 100%;
   max-width: 1320px;
   margin: 0 auto;
@@ -14,6 +15,17 @@
   box-sizing: border-box;
   color: var(--font-color, #1e293b);
   font-family: var(--font-family-base, system-ui, -apple-system, sans-serif);
+}
+
+.guestbook-board-container :where(button:not(.gd-detail-root *)) {
+  min-inline-size: var(--gb-control-size);
+  min-block-size: var(--gb-control-size);
+  box-sizing: border-box;
+}
+
+.guestbook-board-container :where(button:not(.gd-detail-root *)):focus-visible {
+  outline: 2px solid var(--theme-main, #425aef);
+  outline-offset: 2px;
 }
 
 /* Toast Notification */
@@ -539,7 +551,7 @@
   box-shadow: 0 12px 36px rgba(0, 0, 0, 0.15);
   padding: 6px;
   width: 175px;
-  max-height: 176px; /* Exactly caps at at most 4 visible items */
+  max-height: calc(4 * var(--gb-control-size) + 20px);
   overflow-y: auto;
   scrollbar-width: thin;
   display: flex;
@@ -574,7 +586,7 @@
   font-size: 13px;
   font-weight: 500;
   box-sizing: border-box;
-  min-height: 38px;
+  flex-shrink: 0;
 }
 
 .gb-scrollable-dropdown__item:hover {
@@ -630,7 +642,8 @@
   background: rgba(241, 245, 249, 0.7);
   border: 1px solid rgba(226, 232, 240, 0.8);
   border-radius: 8px;
-  padding: 4px 10px;
+  min-width: 0;
+  padding: 0 2px 0 10px;
   gap: 6px;
   width: 170px;
   transition: all 0.2s ease;
@@ -657,7 +670,9 @@
   border: none;
   background: transparent;
   outline: none;
-  font-size: 12.5px;
+  min-width: 0;
+  min-block-size: var(--gb-control-size);
+  font-size: 14px;
   color: inherit;
   width: 100%;
 }
@@ -670,6 +685,14 @@
   padding: 0;
   display: flex;
   align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: 6px;
+}
+
+.gb-search-clear:hover {
+  background: rgb(100 116 139 / 12%);
+  color: var(--font-color, #475569);
 }
 
 .gb-new-gesture-btn {
@@ -1039,21 +1062,28 @@
 .gb-bookmark-toggle {
   border: none;
   background: transparent;
-  color: #cbd5e1;
+  color: #64748b;
   cursor: pointer;
   padding: 4px;
   border-radius: 6px;
   transition: all 0.15s ease;
   display: flex;
   align-items: center;
+  justify-content: center;
 }
 
-.gb-bookmark-toggle:hover {
+:root[data-theme='dark'] .gb-bookmark-toggle {
+  color: #cbd5e1;
+}
+
+.gb-bookmark-toggle:hover,
+:root[data-theme='dark'] .gb-bookmark-toggle:hover {
   color: #f59e0b;
   background: rgba(245, 158, 11, 0.08);
 }
 
-.gb-bookmark-toggle.is-bookmarked {
+.gb-bookmark-toggle.is-bookmarked,
+:root[data-theme='dark'] .gb-bookmark-toggle.is-bookmarked {
   color: #f59e0b;
 }
 
@@ -1710,6 +1740,7 @@
   cursor: pointer;
   transition: all 0.15s ease;
   width: 100%;
+  flex-shrink: 0;
 }
 
 .gb-composer-channel-option:hover {
@@ -2124,15 +2155,6 @@
 
   .gb-nav-bar__categories {
     width: 100%;
-    overflow-x: auto;
-    scrollbar-width: none;
-    flex-wrap: nowrap;
-    padding-bottom: 4px;
-    -webkit-overflow-scrolling: touch;
-  }
-
-  .gb-nav-bar__categories::-webkit-scrollbar {
-    display: none;
   }
 
   .gb-nav-bar__tools {
@@ -2146,6 +2168,26 @@
 
   .gb-nav-search:focus-within {
     width: auto;
+  }
+
+  .gb-search-input {
+    font-size: 16px;
+  }
+
+  .gb-floating-composer:not(.is-dragged),
+  .gb-floating-composer.is-maximized {
+    right: 16px;
+    bottom: max(16px, env(safe-area-inset-bottom));
+    max-height: calc(100dvh - 32px - env(safe-area-inset-bottom));
+  }
+
+  .gb-composer-header {
+    padding: 8px 10px;
+    gap: 6px;
+  }
+
+  .gb-composer-header-left {
+    gap: 6px;
   }
 
   .gb-gesture-row {
