@@ -74,3 +74,16 @@
 | `node scripts/verify-gesture-scope.mjs` | 0 | `obsidian-final-verify-gesture-scope.log` |
 | `node scripts/verify-gesture-reading-interactions.mjs`（单独运行） | 0 | `obsidian-serial-verify-gesture-reading-interactions.log` |
 | `node scripts/verify-gesture-detail.mjs` | 1（父楼引导线对齐断言在改动前后的构建均失败） | `obsidian-verify-gesture-detail.log`、`obsidian-detail-baseline.log` |
+
+## 留言详情阅读栏居中
+
+- [x] 对称网格将返回入口、标题和阅读栏对齐到同一列，时间轴位于右侧独立列。移动端沿用单栏和底部楼层导航，左右安全边距取同一值。修复提交为 `b729e0d` / `b729e0d900d03130538b53101135e0bce5c5e82c`。
+- [本机欢迎帖](http://127.0.0.1:55833/guestbook/?preview=centered#gesture-pinned_welcome_official) 已更新。920 像素窗口的阅读栏左右各留 182 像素，实测时间轴滚动吸附及输入跳转至第 3 楼。
+
+| 实际命令 | 退出码 | 日志 |
+| --- | --- | --- |
+| `.\node_modules\.bin\astro.cmd build --outDir dist-centered`（隔离副本，静态构建） | 0（330 个页面） | `centered-build.log` |
+| `node scripts/verify-guestbook-targets.mjs`（`GESTURE_DIST` 指向 `site/dist-centered`） | 0（320–1920 像素的 11 种宽度） | `centered-verify-guestbook-targets.log` |
+| `node scripts/verify-gesture-reading-v2.mjs`（同一构建） | 0（32 张截图） | `centered-verify-gesture-reading-v2.log` |
+| `node scripts/verify-gesture-reading-interactions.mjs`（同一构建） | 0 | `centered-verify-gesture-reading-interactions.log` |
+| `node --input-type=module`（本机预览几何和楼层跳转验证） | 0 | `centered-local-preview.log` |
