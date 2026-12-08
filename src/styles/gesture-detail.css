@@ -11,12 +11,12 @@
   --gd-interactive-surface: #edf1f8;
   --gd-brand-accent: var(--theme-main, #425aef);
   --gd-focus-ring: var(--gd-brand-accent);
-  --gd-control-size: 52px;
-  --gd-control-text: 16px;
-  --gd-control-radius: 10px;
-  --gd-action-icon-size: 23px;
-  --gd-primary-icon-size: 24px;
-  --gd-disclosure-icon-size: 20px;
+  --gd-control-size: 44px;
+  --gd-control-text: 15px;
+  --gd-control-radius: 6px;
+  --gd-action-icon-size: 17px;
+  --gd-primary-icon-size: 18px;
+  --gd-disclosure-icon-size: 16px;
   --gd-control-outline: #bdc8da;
   --gd-quote-surface: #edf1f7;
   --gd-timeline-track: #7e8bb3;
@@ -229,9 +229,9 @@ body:has(.gd-detail-root) :is(#theme-snow-mid, #theme-snow-foreground) {
   align-items: center;
   gap: 7px;
   margin: 0;
-  padding: 0 14px;
-  background: var(--gd-ctrl-bg);
-  border: var(--gd-ctrl-border);
+  padding: 0 8px;
+  background: transparent;
+  border: 0;
   border-radius: var(--gd-control-radius);
   color: var(--gd-topbar-color);
   font-size: var(--gd-control-text);
@@ -682,27 +682,28 @@ body:has(.gd-detail-root) :is(#theme-snow-mid, #theme-snow-foreground) {
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-block-start: 6px;
+  gap: 0 8px;
+  margin-block-start: 8px;
   color: var(--gd-muted);
 }
 
-.gd-zone4-left,
-.gd-zone4-right {
+.gd-zone4-left {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-}
-
-.gd-zone4-left {
-  gap: 8px;
+  gap: 4px;
 }
 
 .gd-zone4-right {
+  display: grid;
+  grid-template-columns: repeat(4, var(--gd-control-size)) minmax(72px, max-content);
+  align-items: center;
   margin-left: auto;
-  justify-content: flex-end;
-  min-width: 0;
-  gap: 6px;
+}
+
+.gd-zone4-right .gd-more-drawer {
+  grid-column: 4;
+  grid-row: 1;
 }
 
 .gd-icon-btn,
@@ -712,17 +713,17 @@ body:has(.gd-detail-root) :is(#theme-snow-mid, #theme-snow-foreground) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
-  padding: 0 10px;
-  background: var(--gd-ctrl-bg);
-  border: var(--gd-ctrl-border);
+  gap: 6px;
+  padding: 0 8px;
+  background: transparent;
+  border: 0;
   border-radius: var(--gd-control-radius);
   color: var(--gd-meta);
   font-size: var(--gd-control-text);
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1;
   text-decoration: none;
-  transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+  transition: color 0.15s ease, background-color 0.15s ease;
 }
 
 .gd-icon-btn {
@@ -739,26 +740,24 @@ body:has(.gd-detail-root) :is(#theme-snow-mid, #theme-snow-foreground) {
 
 :is(.gd-reply-target-pill, .gd-direct-replies-btn, .gd-icon-btn):is([aria-expanded='true'], .is-active) {
   color: var(--gd-accent);
-  border-color: var(--gd-accent);
   background: var(--gd-ctrl-active-bg);
 }
 
 .gd-icon-btn.is-reply-primary {
-  padding: 0 16px;
+  grid-column: 5;
+  grid-row: 1;
+  padding: 0 8px;
   white-space: nowrap;
-  font-size: 17px;
-  font-weight: 700;
+  font-weight: 600;
+}
+
+.gd-icon-btn.is-reply-primary > svg {
+  width: var(--gd-action-icon-size);
+  height: var(--gd-action-icon-size);
+}
+
+.gd-icon-btn.is-reply-primary:is(:hover, :focus-visible) {
   color: var(--gd-brand-accent);
-}
-
-.is-op-floor .gd-icon-btn.is-reply-primary {
-  border-color: transparent;
-  color: var(--gd-submit-ink);
-  background: var(--gd-submit-bg);
-}
-
-.is-op-floor .gd-icon-btn.is-reply-primary:hover {
-  background: color-mix(in srgb, var(--gd-submit-bg) 92%, var(--gd-submit-ink));
 }
 
 .gd-icon-btn.is-active,
@@ -785,7 +784,7 @@ body:has(.gd-detail-root) :is(#theme-snow-mid, #theme-snow-foreground) {
   display: inline-flex;
   align-items: center;
   gap: 2px;
-  font-size: 19px;
+  font-size: 16px;
   line-height: 1;
 }
 
@@ -1270,8 +1269,8 @@ body:has(.gd-detail-root) :is(#theme-snow-mid, #theme-snow-foreground) {
 
 .gd-quote-action-btn {
   padding: 4px;
-  background: var(--gd-ctrl-bg);
-  border: var(--gd-ctrl-border);
+  background: transparent;
+  border: 0;
   color: var(--gd-ctrl-color);
   display: inline-flex;
   align-items: center;
@@ -1447,11 +1446,11 @@ body:has(.gd-detail-root) :is(#theme-snow-mid, #theme-snow-foreground) {
   gap: 6px;
   height: 32px;
   box-sizing: border-box;
-  padding: 0 14px;
+  padding: 0 10px;
   border-radius: var(--gd-control-radius);
   border: var(--gd-ctrl-border);
   box-shadow: var(--gd-ctrl-shadow);
-  background: var(--gd-ctrl-bg);
+  background: transparent;
   color: var(--gd-ctrl-color);
   font-size: var(--gd-control-text);
   font-weight: 600;
@@ -1952,7 +1951,7 @@ body:has(.gd-detail-root) :is(#theme-snow-mid, #theme-snow-foreground) {
   border-radius: var(--gd-control-radius);
   border: var(--gd-ctrl-border);
   box-shadow: var(--gd-ctrl-shadow);
-  background: var(--gd-ctrl-bg);
+  background: transparent;
   color: var(--gd-ctrl-color);
   transition: color 0.15s ease, background-color 0.15s ease;
 }
@@ -2027,15 +2026,13 @@ body:has(.gd-detail-root) :is(#theme-snow-mid, #theme-snow-foreground) {
 .gd-tl-readout summary {
   display: flex;
   align-items: center;
-  justify-content: center;
-  padding-inline: 8px;
-  background: var(--gd-ctrl-bg);
-  border: var(--gd-ctrl-border);
+  padding-inline: 6px;
+  background: transparent;
   border-radius: var(--gd-control-radius);
   cursor: pointer;
   list-style: none;
   color: var(--gd-heading);
-  font-size: 20px;
+  font-size: 17px;
   font-weight: 700;
   letter-spacing: -0.01em;
   line-height: 1.25;
@@ -2166,8 +2163,8 @@ body:has(.gd-detail-root) :is(#theme-snow-mid, #theme-snow-foreground) {
 
 .gd-tl-actions {
   display: grid;
-  grid-template-columns: repeat(2, minmax(var(--gd-control-size), 1fr));
-  gap: 6px;
+  grid-template-columns: repeat(2, var(--gd-control-size));
+  gap: 8px 6px;
   margin-top: 4px;
 }
 
@@ -2180,7 +2177,7 @@ body:has(.gd-detail-root) :is(#theme-snow-mid, #theme-snow-foreground) {
   border-radius: var(--gd-control-radius);
   border: var(--gd-ctrl-border);
   box-shadow: var(--gd-ctrl-shadow);
-  background: var(--gd-ctrl-bg);
+  background: transparent;
   color: var(--gd-ctrl-color);
   white-space: nowrap;
   line-height: 1;
@@ -2189,9 +2186,10 @@ body:has(.gd-detail-root) :is(#theme-snow-mid, #theme-snow-foreground) {
 
 .gd-tl-hot-btn {
   grid-column: 1 / -1;
+  justify-self: start;
   gap: 5px;
-  padding: 0 12px;
-  font-size: 15px;
+  padding: 0 8px;
+  font-size: 14px;
   font-weight: 600;
 }
 
@@ -2249,10 +2247,6 @@ body:has(.gd-detail-root) :is(#theme-snow-mid, #theme-snow-foreground) {
        + BOTTOM-CENTER FLOATING PROGRESS PILL (1 / 5) & SMOOTH HALF-SCREEN DRAWER
    ============================================================================ */
 @media (max-width: 768px) {
-  :is(.gd-detail-root, .gd-popover-anchor) {
-    --gd-control-size: 48px;
-  }
-
   /* Beat #content-inner.layout (1,1,0 !important) & .guestbook-board-container so .gd-detail-root owns exact 0 16px gutters */
   body #blog-container:has(.gd-detail-root),
   body #content-inner.layout:has(.gd-detail-root),
@@ -2405,16 +2399,6 @@ body:has(.gd-detail-root) :is(#theme-snow-mid, #theme-snow-foreground) {
   .gd-floor-article > .gd-reply-context.is-children,
   .gd-zone5-links {
     margin-left: 0 !important;
-  }
-
-  /* Allow both groups to reflow when reactions and post actions share a narrow floor. */
-  .gd-zone4-action-bar {
-    box-sizing: border-box;
-    gap: 8px;
-  }
-
-  .gd-icon-btn.is-reply-primary {
-    padding-inline: 12px;
   }
 
   .gd-zone3-boost {
@@ -2750,7 +2734,7 @@ body:has(.gd-detail-root) :is(#theme-snow-mid, #theme-snow-foreground) {
   flex-shrink: 0;
 }
 
-:is(.gd-icon-btn.is-reply-primary, .gd-topic-footer-reply-btn, .gd-submit-reply-btn,
+:is(.gd-topic-footer-reply-btn, .gd-submit-reply-btn,
     .gd-reply-composer__title) > svg {
   width: var(--gd-primary-icon-size);
   height: var(--gd-primary-icon-size);
@@ -2779,17 +2763,6 @@ body:has(.gd-detail-root) .gd-mobile-tl-dock { bottom: calc(16px + env(safe-area
 .gd-detail-root:has(.gd-reply-textarea:focus) .gd-mobile-tl-dock { visibility: hidden; }
 @media (max-width: 768px) {
   .is-sub-floor .gd-avatar-rail { padding-left: 0; }
-}
-
-@media (max-width: 345px) {
-  .gd-zone4-right {
-    gap: 3px;
-  }
-
-  .gd-icon-btn.is-reply-primary {
-    padding-inline: 8px;
-    font-size: 16px;
-  }
 }
 
 /* Keep the existing mobile masthead controls beside the brand while reading. */

@@ -463,22 +463,22 @@ export function GestureFloorCard({
 
           <button
             type="button"
-            className={`gd-icon-btn ${boostComposerOpen ? 'is-active' : ''}`}
-            onClick={() => setBoostComposerOpen((prev) => !prev)}
-            title="发送 Boost 短评"
-            aria-label="发送 Boost 短评"
-          >
-            <IconBoltFilled size={15} />
-          </button>
-
-          <button
-            type="button"
             className={`gd-icon-btn ${copiedJustNow ? 'is-success' : ''}`}
             onClick={handleCopyFloorLink}
             title="复制贴文锚点链接"
             aria-label="复制贴文锚点链接"
           >
             {copiedJustNow ? <IconCheckBold size={15} /> : <IconLinkBold size={15} />}
+          </button>
+
+          <button
+            type="button"
+            className={`gd-icon-btn ${boostComposerOpen ? 'is-active' : ''}`}
+            onClick={() => setBoostComposerOpen((prev) => !prev)}
+            title="发送 Boost 短评"
+            aria-label="发送 Boost 短评"
+          >
+            <IconBoltFilled size={15} />
           </button>
 
           {(isOp || canManage) && (

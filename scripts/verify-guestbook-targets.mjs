@@ -19,7 +19,7 @@ async function assertTargets(scope, viewport) {
       return { control: element.getAttribute('aria-label') || element.className, width, height };
     }));
   assert.ok(sizes.length, 'The control group is visible');
-  assert.deepEqual(sizes.filter(({ width, height }) => width < 47.99 || height < 47.99), [], viewport);
+  assert.deepEqual(sizes.filter(({ width, height }) => width < 43.99 || height < 43.99), [], viewport);
   return sizes.length;
 }
 
@@ -56,18 +56,37 @@ await withGuestbook(async ({ page, ctx, base, add, errors }) => {
   const reaction = page.locator('#floor-1 .gd-heart-trigger-btn');
   const reply = page.locator('#floor-1 .gd-icon-btn.is-reply-primary');
   const directReplies = page.locator('#floor-1 .gd-direct-replies-btn');
+  const floorActions = [
+    '.gd-heart-trigger-btn',
+    '[aria-label="复制贴文锚点链接"]',
+    '[aria-label="发送 Boost 短评"]',
+    '.is-reply-primary',
+  ];
   for (const width of [320, 360, 390, 768, 769, 920, 1024, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     const count = await assertTargets(page.locator('.gd-detail-root :is(button, summary, [role="slider"])'), String(width));
-    await expect(reaction).toHaveCSS('width', width <= 768 ? '48px' : '52px');
-    await expect(reaction.locator('svg')).toHaveCSS('width', '23px');
-    await expect(reaction).toHaveCSS('border-top-style', 'solid');
-    await expect(reaction).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
-    await expect(reply.locator('svg')).toHaveCSS('width', '24px');
-    await expect(reply).toHaveCSS('font-size', width <= 345 ? '16px' : '17px');
-    await expect(directReplies).toHaveCSS('font-size', '16px');
+    await expect(reaction).toHaveCSS('width', '44px');
+    await expect(reaction.locator('svg')).toHaveCSS('width', '17px');
+    await expect(reaction).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    await expect(reply.locator('svg')).toHaveCSS('width', '17px');
+    await expect(reply).toHaveCSS('font-size', '15px');
+    await expect(reply).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    await expect(directReplies).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    await expect(page.locator('.gd-summary-toggle')).toHaveCSS('border-top-style', 'solid');
+    const columns = await page.evaluate((selectors) => ['#floor-1', '#floor-2'].map((floor) => selectors.map((selector) => {
+      const element = document.querySelector(floor + ' .gd-zone4-right ' + selector);
+      const { x, y, width, height } = element.getBoundingClientRect();
+      return { x, y, width, height };
+    })), floorActions);
+    for (const row of columns) {
+      assert.ok(row.every((action) => action.y === row[0].y && action.height === 44), 'Post actions share one row');
+      assert.equal(row[1].x - row[0].x, 44);
+      assert.equal(row[2].x - row[1].x, 44);
+      assert.equal(row[3].x - row[2].x, 88);
+    }
+    assert.deepEqual(columns[0].map(({ x, width }) => [x, width]), columns[1].map(({ x, width }) => [x, width]));
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
-    console.log(width + 'px: ' + count + ' detail controls at least 48 × 48, including visible icons and button surfaces');
+    console.log(width + 'px: ' + count + ' detail controls at least 44 × 44, with matching columns on both floors');
   }
 
   for (const theme of ['light', 'dark']) {
