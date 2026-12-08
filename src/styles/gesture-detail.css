@@ -2845,6 +2845,29 @@ body:has(.gd-detail-root) .gd-mobile-tl-dock { bottom: calc(16px + env(safe-area
   .gd-tm-avatars > span:nth-child(n + 4) { display: inline; }
   .gd-mobile-tl-sheet button { min-height: 44px; }
 }
+
+/* Keep the existing mobile masthead controls beside the brand while reading. */
+@media (max-width: 430px) {
+  body:has(.gd-detail-root) #nav-group #blog_name {
+    position: relative !important;
+    inset: auto !important;
+    transform: none !important;
+  }
+
+  body:has(.gd-detail-root) #nav-group #site-name {
+    min-width: 0;
+    padding-inline: 4px;
+  }
+
+  body:has(.gd-detail-root) #nav-right {
+    gap: 2px !important;
+  }
+
+  body:has(.gd-detail-root) #nav-right .nav-button + .nav-button {
+    margin-inline-start: 0 !important;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .gd-detail-root *, .gd-popover-anchor *, .gd-mobile-tl-portal * { scroll-behavior: auto; transition: none; animation: none; }
 }
