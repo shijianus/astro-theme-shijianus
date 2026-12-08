@@ -1,0 +1,9 @@
+{"theme":"light","width":1440,"height":900,"replyIcon":20,"secondaryIcon":18,"replyTarget":36,"contrast":"5.33","overflow":0}
+{"theme":"light","width":390,"height":844,"replyIcon":20,"secondaryIcon":18,"replyTarget":44,"contrast":"5.33","overflow":0}
+{"theme":"light","width":360,"height":800,"replyIcon":20,"secondaryIcon":18,"replyTarget":44,"contrast":"5.33","overflow":0}
+{"theme":"light","baselineHydrationWarnings":0}
+{"theme":"dark","width":1440,"height":900,"replyIcon":20,"secondaryIcon":18,"replyTarget":36,"contrast":"13.12","overflow":0}
+{"theme":"dark","width":390,"height":844,"replyIcon":20,"secondaryIcon":18,"replyTarget":44,"contrast":"13.12","overflow":0}
+{"theme":"dark","width":360,"height":800,"replyIcon":20,"secondaryIcon":18,"replyTarget":44,"contrast":"13.12","overflow":0}
+{"theme":"dark","baselineHydrationWarnings":0}
+EXIT_CODE=0

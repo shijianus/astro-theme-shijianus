@@ -21,3 +21,4 @@
 - Production welcome saved with GET /api/gestures?id=pinned_welcome_official&trackView=0; public snapshot is baseline/welcome-source.json. No production mutation.
 - Local result: SUBMITTED_FOR_VISUAL_REVIEW. Review `comparison/index.html`, then follow `audit.md` for an interactive local session and physical mobile IME check.
 - Deployment: BLOCKED pending a verified isolated Preview environment and specific deployment authorization.
+- [x] Follow-up icon and reply hierarchy at `4ee85f7` / `4ee85f7975d679ba86c691f6659c44a5a7503f67`. [Live preview instructions, fresh screenshots, and browser checks](icon-review/README.md).
