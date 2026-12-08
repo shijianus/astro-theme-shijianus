@@ -1,0 +1,946 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
++ actual - expected
+... Skipped lines
+
+  '/* ========================================================\n' +
+    '   GUESTBOOK BOARD & DISCUSSION PLAZA STYLES\n' +
+    '   - Top Boost Barrage Marquee Wall (楼上)\n' +
+    '   - Horizontal Categories Bar (最新/近期/维度/热门/精选/我的贴文/已读/书签)\n' +
+    '   - Bottom Gesture Topic Feed (楼下)\n' +
+...
+    '  color: #ffffff;\n' +
++   '  padding: 1p'... 33040 more characters
+-   '  padding: 1p'... 43109 more characters
+
+    at file:///D:/Users/Smart%20Kevin/OneDrive/Desktop/astro-shijianus-theme/repo/scripts/verify-gesture-scope.mjs:15:10 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: '/* ========================================================\n' +
+    '   GUESTBOOK BOARD & DISCUSSION PLAZA STYLES\n' +
+    '   - Top Boost Barrage Marquee Wall (楼上)\n' +
+    '   - Horizontal Categories Bar (最新/近期/维度/热门/精选/我的贴文/已读/书签)\n' +
+    '   - Bottom Gesture Topic Feed (楼下)\n' +
+    '   - Gesture Detail View with Floor Timeline & Percentage Scroller\n' +
+    '   ======================================================== */\n' +
+    '\n' +
+    '.guestbook-board-container {\n' +
+    '  width: 100%;\n' +
+    '  max-width: 1320px;\n' +
+    '  margin: 0 auto;\n' +
+    '  padding: 20px 16px 80px;\n' +
+    '  box-sizing: border-box;\n' +
+    '  color: var(--font-color, #1e293b);\n' +
+    '  font-family: var(--font-family-base, system-ui, -apple-system, sans-serif);\n' +
+    '}\n' +
+    '\n' +
+    '/* Toast Notification */\n' +
+    '.gb-toast {\n' +
+    '  position: fixed;\n' +
+    '  top: 80px;\n' +
+    '  right: 24px;\n' +
+    '  z-index: 10005;\n' +
+    '  display: flex;\n' +
+    '  align-items: center;\n' +
+    '  gap: 10px;\n' +
+    '  padding: 12px 22px;\n' +
+    '  background: rgba(15, 23, 42, 0.95);\n' +
+    '  color: #ffffff;\n' +
+    '  border-radius: 8px;\n' +
+    '  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.25);\n' +
+    '  backdrop-filter: blur(16px);\n' +
+    '  border: 1px solid rgba(255, 255, 255, 0.15);\n' +
+    '  font-size: 14px;\n' +
+    '  font-weight: 600;\n' +
+    '  animation: gbSlideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);\n' +
+    '}\n' +
+    '\n' +
+    '@keyframes gbSlideIn {\n' +
+    '  from { transform: translateY(-20px); opacity: 0; }\n' +
+    '  to { transform: translateY(0); opacity: 1; }\n' +
+    '}\n' +
+    '\n' +
+    '/* Lightbox Modal */\n' +
+    '.gb-lightbox {\n' +
+    '  position: fixed;\n' +
+    '  inset: 0;\n' +
+    '  z-index: 10010;\n' +
+    '  background: rgba(0, 0, 0, 0.88);\n' +
+    '  display: flex;\n' +
+    '  align-items: center;\n' +
+    '  justify-content: center;\n' +
+    '  backdrop-filter: blur(12px);\n' +
+    '  cursor: zoom-out;\n' +
+    '}\n' +
+    '\n' +
+    '.gb-lightbox__img {\n' +
+    '  max-width: 90vw;\n' +
+    '  max-height: 85vh;\n' +
+    '  border-radius: 10px;\n' +
+    '  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);\n' +
+    '  object-fit: contain;\n' +
+    '}\n' +
+    '\n' +
+    '.gb-lightbox__close {\n' +
+    '  position: absolute;\n' +
+    '  top: 24px;\n' +
+    '  right: 24px;\n' +
+    '  width: 40px;\n' +
+    '  height: 40px;\n' +
+    '  border-radius: 50%;\n' +
+    '  background: rgba(255, 255, 255, 0.2);\n' +
+    '  color: #fff;\n' +
+    '  border: none;\n' +
+    '  cursor: pointer;\n' +
+    '  display: flex;\n' +
+    '  align-items: center;\n' +
+    '  justify-content: center;\n' +
+    '  transition: all 0.2s ease;\n' +
+    '}\n' +
+    '\n' +
+    '.gb-lightbox__close:hover {\n' +
+    '  background: rgba(255, 255, 255, 0.4);\n' +
+    '  transform: scale(1.1);\n' +
+    '}\n' +
+    '\n' +
+    '/* ========================================================\n' +
+    '   1. 楼上：BOOST 实时弹幕墙 (TOP BOOST WALL)\n' +
+    '   ======================================================== */\n' +
+    '.gb-boost-wall-card {\n' +
+    '  background: var(--card-bg, #ffffff);\n' +
+    '  border: 1px solid rgba(226, 232, 240, 0.9);\n' +
+    '  border-radius: 14px;\n' +
+    '  padding: 16px 20px;\n' +
+    '  margin-bottom: 24px;\n' +
+    '  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);\n' +
+    '  overflow: hidden;\n' +
+    '  position: relative;\n' +
+    '}\n' +
+    '\n' +
+    ":root[data-theme='dark'] .gb-boost-wall-card {\n" +
+    '  background: rgba(30, 41, 59, 0.6);\n' +
+    '  border-color: rgba(255, 255, 255, 0.08);\n' +
+    '  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);\n' +
+    '}\n' +
+    '\n' +
+    '.gb-boost-wall-head {\n' +
+    '  display: flex;\n' +
+    '  justify-content: space-between;\n' +
+    '  align-items: center;\n' +
+    '  margin-bottom: 14px;\n' +
+    '  flex-wrap: wrap;\n' +
+    '  gap: 10px;\n' +
+    '}\n' +
+    '\n' +
+    '.gb-boost-head-left {\n' +
+    '  display: flex;\n' +
+    '  align-items: center;\n' +
+    '  gap: 12px;\n' +
+    '}\n' +
+    '\n' +
+    '.gb-boost-badge {\n' +
+    '  display: inline-flex;\n' +
+    '  align-items: center;\n' +
+    '  padding: 4px 12px;\n' +
+    '  background: linear-gradient(135deg, rgba(147, 51, 234, 0.12), rgba(66, 90, 239, 0.12));\n' +
+    '  color: #7c3aed;\n' +
+    '  font-size: 13px;\n' +
+    '  font-weight: 700;\n' +
+    '  border-radius: 20px;\n' +
+    '  border: 1px solid rgba(147, 51, 234, 0.25);\n' +
+    '  letter-spacing: 0.5px;\n' +
+    '}\n' +
+    '\n' +
+    ":root[data-theme='dark'] .gb-boost-badge {\n" +
+    '  color: #c084fc;\n' +
+    '  border-color: rgba(192, 132, 252, 0.3);\n' +
+    '}\n' +
+    '\n' +
+    '.gb-pulse-dot {\n' +
+    '  width: 7px;\n' +
+    '  height: 7px;\n' +
+    '  border-radius: 50%;\n' +
+    '  background: #10b981;\n' +
+    '  margin-right: 6px;\n' +
+    '  box-shadow: 0 0 8px #10b981;\n' +
+    '  animation: gbPulse 2s infinite ease-in-out;\n' +
+    '}\n' +
+    '\n' +
+    '@keyframes gbPulse {\n' +
+    '  0%, 100% { opacity: 1; transform: scale(1); }\n' +
+    '  50% { opacity: 0.4; transform: scale(0.8); }\n' +
+    '}\n' +
+    '\n' +
+    '.gb-boost-status-count {\n' +
+    '  font-size: 13px;\n' +
+    '  color: #64748b;\n' +
+    '  font-weight: 500;\n' +
+    '}\n' +
+    '\n' +
+    ":root[data-theme='dark'] .gb-boost-status-count {\n" +
+    '  color: #94a3b8;\n' +
+    '}\n' +
+    '\n' +
+    '.gb-boost-spec-badge {\n' +
+    '  display: inline-flex;\n' +
+    '  align-items: center;\n' +
+    '  padding: 4px 12px;\n' +
+    '  border-radius: 20px;\n' +
+    '  background: rgba(66, 90, 239, 0.08);\n' +
+    '  color: #425aef;\n' +
+    '  font-size: 12px;\n' +
+    '  font-weight: 600;\n' +
+    '  border: 1px solid rgba(66, 90, 239, 0.2);\n' +
+    '}\n' +
+    '\n' +
+    ":root[data-theme='dark'] .gb-boost-spec-badge {\n" +
+    '  background: rgba(99, 102, 241, 0.15);\n' +
+    '  color: #a5b4fc;\n' +
+    '  border-color: rgba(99, 102, 241, 0.3);\n' +
+    '}\n' +
+    '\n' +
+    '.gb-launch-boost-btn {\n' +
+    '  display: inline-flex;\n' +
+    '  align-items: center;\n' +
+    '  padding: 6px 16px;\n' +
+    '  border-radius: 20px;\n' +
+    '  border: none;\n' +
+    '  background: linear-gradient(135deg, #7c3aed, #425aef);\n' +
+    '  color: #ffffff;\n' +
+    '  font-size: 12.5px;\n' +
+    '  font-weight: 600;\n' +
+    '  cursor: pointer;\n' +
+    '  transition: all 0.2s ease;\n' +
+    '  white-space: nowrap;\n' +
+    '  box-shadow: 0 2px 10px rgba(66, 90, 239, 0.2);\n' +
+    '}\n' +
+    '\n' +
+    '.gb-launch-boost-btn:hover {\n' +
+    '  transform: translateY(-1px);\n' +
+    '  box-shadow: 0 4px 16px rgba(66, 90, 239, 0.35);\n' +
+    '  opacity: 0.95;\n' +
+    '}\n' +
+    '\n' +
+    '/* 3 Tracks Marquee Container (Speed Proportional to Information, Wide Gap for Spotlight) */\n' +
+    '.gb-boost-marquee-container {\n' +
+    '  display: flex;\n' +
+    '  flex-direction: column;\n' +
+    '  gap: 10px;\n' +
+    '  padding: 10px 0;\n' +
+    '  overflow: hidden;\n' +
+    '  position: relative;\n' +
+    '  mask-image: linear-gradient(to right, transparent, black 5%, black 95%, transparent);\n' +
+    '  -webkit-mask-image: linear-gradient(to right, transparent, black 5%, black 95%, transparent);\n' +
+    '}\n' +
+    '\n' +
+    '.gb-boost-marquee-container.is-three-rows {\n' +
+    '  gap: 12px;\n' +
+    '}\n' +
+    '\n' +
+    '.gb-boost-track {\n' +
+    '  display: flex;\n' +
+    '  gap: 45vw; /* Generous gap ensuring at most 1 spotlight sentence visible per track at a time */\n' +
+    '  width: max-content;\n' +
+    '}\n' +
+    '\n' +
+    '.gb-track-1 {\n' +
+    '  animation: gbMarqueeScroll 38s linear infinite;\n' +
+    '}\n' +
+    '\n' +
+    '.gb-track-2 {\n' +
+    '  animation: gbMarqueeScrollReverse 44s linear infinite;\n' +
+    '}\n' +
+    '\n' +
+    '.gb-track-3 {\n' +
+    '  animation: gbMarqueeScroll 40s linear infinite;\n' +
+    '}\n' +
+    '\n' +
+    '.gb-boost-marquee-container.is-paused .gb-boost-track {\n' +
+    '  animation-play-state: paused;\n' +
+    '}\n' +
+    '\n' +
+    '@keyframes gbMarqueeScroll {\n' +
+    '  0% { transform: translateX(0); }\n' +
+    '  100% { transform: translateX(-50%); }\n' +
+    '}\n' +
+    '\n' +
+    '@keyframes gbMarqueeScrollReverse {\n' +
+    '  0% { transform: translateX(-50%); }\n' +
+    '  100% { transform: translateX(0); }\n' +
+    '}\n' +
+    '\n' +
+    '.gb-boost-pill-card {\n' +
+    '  display: flex;\n' +
+    '  align-items: center;\n' +
+    '  gap: 10px;\n' +
+    '  background: rgba(248, 250, 252, 0.85);\n' +
+    '  border: 1px solid rgba(226, 232, 240, 0.85);\n' +
+    '  padding: 7px 14px;\n' +
+    '  border-radius: 30px;\n' +
+    '  white-space: nowrap;\n' +
+    '  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);\n' +
+    '  transition: all 0.2s ease;\n' +
+    '  cursor: default;\n' +
+    '}\n' +
+    '\n' +
+    ":root[data-theme='dark'] .gb-boost-pill-card {\n" +
+    '  background: rgba(15, 23, 42, 0.65);\n' +
+    '  border-color: rgba(255, 255, 255, 0.08);\n' +
+    '}\n' +
+    '\n' +
+    '.gb-boost-pill-card:hover {\n' +
+    '  transform: translateY(-2px);\n' +
+    '  border-color: #425aef;\n' +
+    '  box-shadow: 0 4px 14px rgba(66, 90, 239, 0.15);\n' +
+    '}\n' +
+    '\n' +
+    '.gb-boost-pill-card.is-reverse {\n' +
+    '  background: rgba(250, 245, 255, 0.85);\n' +
+    '  border-color: rgba(233, 213, 255, 0.85);\n' +
+    '}\n' +
+    '\n' +
+    ":root[data-theme='dark'] .gb-boost-pill-card.is-reverse {\n" +
+    '  background: rgba(30, 27, 75, 0.45);\n' +
+    '  border-color: rgba(168, 85, 247, 0.2);\n' +
+    '}\n' +
+    '\n' +
+    '.gb-boost-pill-card.is-teal {\n' +
+    '  background: rgba(240, 253, 250, 0.85);\n' +
+    '  border-color: rgba(204, 251, 241, 0.9);\n' +
+    '}\n' +
+    '\n' +
+    ":root[data-theme='dark'] .gb-boost-pill-card.is-teal {\n" +
+    '  background: rgba(19, 78, 74, 0.35);\n' +
+    '  border-color: rgba(45, 212, 191, 0.2);\n' +
+    '}\n' +
+    '\n' +
+    '.gb-boost-pill__avatar {\n' +
+    '  width: 24px;\n' +
+    '  height: 24px;\n' +
+    '  border-radius: 50%;\n' +
+    '  overflow: hidden;\n' +
+    '  background: #425aef;\n' +
+    '  color: #fff;\n' +
+    '  display: flex;\n' +
+    '  align-items: center;\n' +
+    '  justify-content: center;\n' +
+    '  font-size: 11px;\n' +
+    '  font-weight: 700;\n' +
+    '  flex-shrink: 0;\n' +
+    '}\n' +
+    '\n' +
+    '.gb-boost-pill__avatar.is-purple {\n' +
+    '  background: #8b5cf6;\n' +
+    '}\n' +
+    '\n' +
+    '.gb-boost-pill__avatar.is-emerald {\n' +
+    '  background: #059669;\n' +
+    '}\n' +
+    '\n' +
+    '.gb-boost-pill__avatar img {\n' +
+    '  width: 100%;\n' +
+    '  height: 100%;\n' +
+    '  object-fit: cover;\n' +
+    '}\n' +
+    '\n' +
+    '.gb-boost-pill__body {\n' +
+    '  display: flex;\n' +
+    '  align-items: center;\n' +
+    '  gap: 8px;\n' +
+    '}\n' +
+    '\n' +
+    '.gb-boost-pill__meta {\n' +
+    '  display: flex;\n' +
+    '  align-items: center;\n' +
+    '  gap: 5px;\n' +
+    '}\n' +
+    '\n' +
+    '.gb-boost-pill__name {\n' +
+    '  font-size: 12px;\n' +
+    '  font-weight: 700;\n' +
+    '  color: #334155;\n' +
+    '}\n' +
+    '\n' +
+    ":root[data-theme='dark'] .gb-boost-pill__name {\n" +
+    '  color: #e2e8f0;\n' +
+    '}\n' +
+    '\n' +
+    '.gb-boost-pill__flag {\n' +
+    '  font-size: 11px;\n' +
+    '}\n' +
+    '\n' +
+    '.gb-boost-pill__time {\n' +
+    '  font-size: 11px;\n' +
+    '  color: #94a3b8;\n' +
+    '}\n' +
+    '\n' +
+    '.gb-boost-pill__text {\n' +
+    '  font-size: 13px;\n' +
+    '  font-weight: 500;\n' +
+    '  color: #0f172a;\n' +
+    '}\n' +
+    '\n' +
+    ":root[data-theme='dark'] .gb-boost-pill__text {\n" +
+    '  color: #f8fafc;\n' +
+    '}\n' +
+    '\n' +
+    '/* ========================================================\n' +
+    '   2. 横排分类与维度导航条 (NAV BAR)\n' +
+    '   - 顺序：维度放在首位（4 项可滑轮滚动下拉菜单）\n' +
+    '   - 其后排开横向分类 Tabs：最新 / 近期 / 热门 / 精选 / 我的贴文 / 已读 / 书签\n' +
+    '   - 右侧保留统一发布入口：发布 Gesture\n' +
+    '   ======================================================== */\n' +
+    '.gb-nav-bar {\n' +
+    '  display: flex;\n' +
+    '  justify-content: space-between;\n' +
+    '  align-items: center;\n' +
+    '  gap: 16px;\n' +
+    '  background: var(--card-bg, #ffffff);\n' +
+    '  border: 1px solid rgba(226, 232, 240, 0.9);\n' +
+    '  border-radius: 12px;\n' +
+    '  padding: 8px 14px;\n' +
+    '  margin-bottom: 18px;\n' +
+    '  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.02);\n' +
+    '  flex-wrap: wrap;\n' +
+    '}\n' +
+    '\n' +
+    ":root[data-theme='dark'] .gb-nav-bar {\n" +
+    '  background: rgba(30, 41, 59, 0.7);\n' +
+    '  border-color: rgba(255, 255, 255, 0.08);\n' +
+    '}\n' +
+    '\n' +
+    '.gb-nav-bar__categories {\n' +
+    '  display: flex;\n' +
+    '  align-items: center;\n' +
+    '  gap: 6px;\n' +
+    '  flex-wrap: wrap;\n' +
+    '}\n' +
+    '\n' +
+    '.gb-dropdown-wrapper {\n' +
+    '  position: relative;\n' +
+    '}\n' +
+    '\n' +
+    '/* 1. 维度下拉按钮 (位于首位) */\n' +
+    '.gb-dim-dropdown-btn,\n' +
+    '.gb-nav-dropdown-btn {\n' +
+    '  display: inline-flex;\n' +
+    '  align-items: center;\n' +
+    '  padding: 6px 12px;\n' +
+    '  border-radius: 8px;\n' +
+    '  border: 1px solid rgba(226, 232, 240, 0.9);\n' +
+    '  background: rgba(248, 250, 252, 0.9);\n' +
+    '  color: #475569;\n' +
+    '  font-size: 13px;\n' +
+    '  font-weight: 600;\n' +
+    '  cursor: pointer;\n' +
+    '  transition: all 0.15s ease;\n' +
+    '  user-select: none;\n' +
+    '}\n' +
+    '\n' +
+    ":root[data-theme='dark'] .gb-dim-dropdown-btn,\n" +
+    ":root[data-theme='dark'] .gb-nav-dropdown-btn {\n" +
+    '  background: rgba(15, 23, 42, 0.55);\n' +
+    '  border-color: rgba(255, 255, 255, 0.08);\n' +
+    '  color: #cbd5e1;\n' +
+    '}\n' +
+    '\n' +
+    '.gb-dim-dropdown-btn:hover,\n' +
+    '.gb-nav-dropdown-btn:hover {\n' +
+    '  background: rgba(66, 90, 239, 0.08);\n' +
+    '  border-color: #425aef;\n' +
+    '  color: #425aef;\n' +
+    '}\n' +
+    '\n' +
+    '.gb-dim-dropdown-btn.is-filtered,\n' +
+    '.gb-nav-dropdown-btn.is-filtered {\n' +
+    '  border-color: rgba(66, 90, 239, 0.5);\n' +
+    '  background: rgba(66, 90, 239, 0.08);\n' +
+    '  color: #425aef;\n' +
+    '}\n' +
+    '\n' +
+    '.gb-dim-prefix,\n' +
+    '.gb-dropdown-prefix {\n' +
+    '  font-size: 11.5px;\n' +
+    '  color: #94a3b8;\n' +
+    '  margin-right: 5px;\n' +
+    '  font-weight: 500;\n' +
+    '}\n' +
+    '\n' +
+    '.gb-dim-value,\n' +
+    '.gb-dropdown-value {\n' +
+    '  font-weight: 700;\n' +
+    '}\n' +
+    '\n' +
+    '.gb-dropdown-badge {\n' +
+    '  font-size: 10.5px;\n' +
+    '  background: #425aef;\n' +
+    '  color: #ffffff;\n' +
+    '  padding: 1p'... 33040 more characters,
+  expected: '/* ========================================================\n' +
+    '   GUESTBOOK BOARD & DISCUSSION PLAZA STYLES\n' +
+    '   - Top Boost Barrage Marquee Wall (楼上)\n' +
+    '   - Horizontal Categories Bar (最新/近期/维度/热门/精选/我的贴文/已读/书签)\n' +
+    '   - Bottom Gesture Topic Feed (楼下)\n' +
+    '   - Gesture Detail View with Floor Timeline & Percentage Scroller\n' +
+    '   ======================================================== */\n' +
+    '\n' +
+    '.guestbook-board-container {\n' +
+    '  width: 100%;\n' +
+    '  max-width: 1320px;\n' +
+    '  margin: 0 auto;\n' +
+    '  padding: 20px 16px 80px;\n' +
+    '  box-sizing: border-box;\n' +
+    '  color: var(--font-color, #1e293b);\n' +
+    '  font-family: var(--font-family-base, system-ui, -apple-system, sans-serif);\n' +
+    '}\n' +
+    '\n' +
+    '/* Toast Notification */\n' +
+    '.gb-toast {\n' +
+    '  position: fixed;\n' +
+    '  top: 80px;\n' +
+    '  right: 24px;\n' +
+    '  z-index: 10005;\n' +
+    '  display: flex;\n' +
+    '  align-items: center;\n' +
+    '  gap: 10px;\n' +
+    '  padding: 12px 22px;\n' +
+    '  background: rgba(15, 23, 42, 0.95);\n' +
+    '  color: #ffffff;\n' +
+    '  border-radius: 8px;\n' +
+    '  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.25);\n' +
+    '  backdrop-filter: blur(16px);\n' +
+    '  border: 1px solid rgba(255, 255, 255, 0.15);\n' +
+    '  font-size: 14px;\n' +
+    '  font-weight: 600;\n' +
+    '  animation: gbSlideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);\n' +
+    '}\n' +
+    '\n' +
+    '@keyframes gbSlideIn {\n' +
+    '  from { transform: translateY(-20px); opacity: 0; }\n' +
+    '  to { transform: translateY(0); opacity: 1; }\n' +
+    '}\n' +
+    '\n' +
+    '/* Lightbox Modal */\n' +
+    '.gb-lightbox {\n' +
+    '  position: fixed;\n' +
+    '  inset: 0;\n' +
+    '  z-index: 10010;\n' +
+    '  background: rgba(0, 0, 0, 0.88);\n' +
+    '  display: flex;\n' +
+    '  align-items: center;\n' +
+    '  justify-content: center;\n' +
+    '  backdrop-filter: blur(12px);\n' +
+    '  cursor: zoom-out;\n' +
+    '}\n' +
+    '\n' +
+    '.gb-lightbox__img {\n' +
+    '  max-width: 90vw;\n' +
+    '  max-height: 85vh;\n' +
+    '  border-radius: 10px;\n' +
+    '  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);\n' +
+    '  object-fit: contain;\n' +
+    '}\n' +
+    '\n' +
+    '.gb-lightbox__close {\n' +
+    '  position: absolute;\n' +
+    '  top: 24px;\n' +
+    '  right: 24px;\n' +
+    '  width: 40px;\n' +
+    '  height: 40px;\n' +
+    '  border-radius: 50%;\n' +
+    '  background: rgba(255, 255, 255, 0.2);\n' +
+    '  color: #fff;\n' +
+    '  border: none;\n' +
+    '  cursor: pointer;\n' +
+    '  display: flex;\n' +
+    '  align-items: center;\n' +
+    '  justify-content: center;\n' +
+    '  transition: all 0.2s ease;\n' +
+    '}\n' +
+    '\n' +
+    '.gb-lightbox__close:hover {\n' +
+    '  background: rgba(255, 255, 255, 0.4);\n' +
+    '  transform: scale(1.1);\n' +
+    '}\n' +
+    '\n' +
+    '/* ========================================================\n' +
+    '   1. 楼上：BOOST 实时弹幕墙 (TOP BOOST WALL)\n' +
+    '   ======================================================== */\n' +
+    '.gb-boost-wall-card {\n' +
+    '  background: var(--card-bg, #ffffff);\n' +
+    '  border: 1px solid rgba(226, 232, 240, 0.9);\n' +
+    '  border-radius: 14px;\n' +
+    '  padding: 16px 20px;\n' +
+    '  margin-bottom: 24px;\n' +
+    '  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);\n' +
+    '  overflow: hidden;\n' +
+    '  position: relative;\n' +
+    '}\n' +
+    '\n' +
+    ":root[data-theme='dark'] .gb-boost-wall-card {\n" +
+    '  background: rgba(30, 41, 59, 0.6);\n' +
+    '  border-color: rgba(255, 255, 255, 0.08);\n' +
+    '  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);\n' +
+    '}\n' +
+    '\n' +
+    '.gb-boost-wall-head {\n' +
+    '  display: flex;\n' +
+    '  justify-content: space-between;\n' +
+    '  align-items: center;\n' +
+    '  margin-bottom: 14px;\n' +
+    '  flex-wrap: wrap;\n' +
+    '  gap: 10px;\n' +
+    '}\n' +
+    '\n' +
+    '.gb-boost-head-left {\n' +
+    '  display: flex;\n' +
+    '  align-items: center;\n' +
+    '  gap: 12px;\n' +
+    '}\n' +
+    '\n' +
+    '.gb-boost-badge {\n' +
+    '  display: inline-flex;\n' +
+    '  align-items: center;\n' +
+    '  padding: 4px 12px;\n' +
+    '  background: linear-gradient(135deg, rgba(147, 51, 234, 0.12), rgba(66, 90, 239, 0.12));\n' +
+    '  color: #7c3aed;\n' +
+    '  font-size: 13px;\n' +
+    '  font-weight: 700;\n' +
+    '  border-radius: 20px;\n' +
+    '  border: 1px solid rgba(147, 51, 234, 0.25);\n' +
+    '  letter-spacing: 0.5px;\n' +
+    '}\n' +
+    '\n' +
+    ":root[data-theme='dark'] .gb-boost-badge {\n" +
+    '  color: #c084fc;\n' +
+    '  border-color: rgba(192, 132, 252, 0.3);\n' +
+    '}\n' +
+    '\n' +
+    '.gb-pulse-dot {\n' +
+    '  width: 7px;\n' +
+    '  height: 7px;\n' +
+    '  border-radius: 50%;\n' +
+    '  background: #10b981;\n' +
+    '  margin-right: 6px;\n' +
+    '  box-shadow: 0 0 8px #10b981;\n' +
+    '  animation: gbPulse 2s infinite ease-in-out;\n' +
+    '}\n' +
+    '\n' +
+    '@keyframes gbPulse {\n' +
+    '  0%, 100% { opacity: 1; transform: scale(1); }\n' +
+    '  50% { opacity: 0.4; transform: scale(0.8); }\n' +
+    '}\n' +
+    '\n' +
+    '.gb-boost-status-count {\n' +
+    '  font-size: 13px;\n' +
+    '  color: #64748b;\n' +
+    '  font-weight: 500;\n' +
+    '}\n' +
+    '\n' +
+    ":root[data-theme='dark'] .gb-boost-status-count {\n" +
+    '  color: #94a3b8;\n' +
+    '}\n' +
+    '\n' +
+    '.gb-boost-spec-badge {\n' +
+    '  display: inline-flex;\n' +
+    '  align-items: center;\n' +
+    '  padding: 4px 12px;\n' +
+    '  border-radius: 20px;\n' +
+    '  background: rgba(66, 90, 239, 0.08);\n' +
+    '  color: #425aef;\n' +
+    '  font-size: 12px;\n' +
+    '  font-weight: 600;\n' +
+    '  border: 1px solid rgba(66, 90, 239, 0.2);\n' +
+    '}\n' +
+    '\n' +
+    ":root[data-theme='dark'] .gb-boost-spec-badge {\n" +
+    '  background: rgba(99, 102, 241, 0.15);\n' +
+    '  color: #a5b4fc;\n' +
+    '  border-color: rgba(99, 102, 241, 0.3);\n' +
+    '}\n' +
+    '\n' +
+    '.gb-launch-boost-btn {\n' +
+    '  display: inline-flex;\n' +
+    '  align-items: center;\n' +
+    '  padding: 6px 16px;\n' +
+    '  border-radius: 20px;\n' +
+    '  border: none;\n' +
+    '  background: linear-gradient(135deg, #7c3aed, #425aef);\n' +
+    '  color: #ffffff;\n' +
+    '  font-size: 12.5px;\n' +
+    '  font-weight: 600;\n' +
+    '  cursor: pointer;\n' +
+    '  transition: all 0.2s ease;\n' +
+    '  white-space: nowrap;\n' +
+    '  box-shadow: 0 2px 10px rgba(66, 90, 239, 0.2);\n' +
+    '}\n' +
+    '\n' +
+    '.gb-launch-boost-btn:hover {\n' +
+    '  transform: translateY(-1px);\n' +
+    '  box-shadow: 0 4px 16px rgba(66, 90, 239, 0.35);\n' +
+    '  opacity: 0.95;\n' +
+    '}\n' +
+    '\n' +
+    '/* 3 Tracks Marquee Container (Speed Proportional to Information, Wide Gap for Spotlight) */\n' +
+    '.gb-boost-marquee-container {\n' +
+    '  display: flex;\n' +
+    '  flex-direction: column;\n' +
+    '  gap: 10px;\n' +
+    '  padding: 10px 0;\n' +
+    '  overflow: hidden;\n' +
+    '  position: relative;\n' +
+    '  mask-image: linear-gradient(to right, transparent, black 5%, black 95%, transparent);\n' +
+    '  -webkit-mask-image: linear-gradient(to right, transparent, black 5%, black 95%, transparent);\n' +
+    '}\n' +
+    '\n' +
+    '.gb-boost-marquee-container.is-three-rows {\n' +
+    '  gap: 12px;\n' +
+    '}\n' +
+    '\n' +
+    '.gb-boost-track {\n' +
+    '  display: flex;\n' +
+    '  gap: 45vw; /* Generous gap ensuring at most 1 spotlight sentence visible per track at a time */\n' +
+    '  width: max-content;\n' +
+    '}\n' +
+    '\n' +
+    '.gb-track-1 {\n' +
+    '  animation: gbMarqueeScroll 38s linear infinite;\n' +
+    '}\n' +
+    '\n' +
+    '.gb-track-2 {\n' +
+    '  animation: gbMarqueeScrollReverse 44s linear infinite;\n' +
+    '}\n' +
+    '\n' +
+    '.gb-track-3 {\n' +
+    '  animation: gbMarqueeScroll 40s linear infinite;\n' +
+    '}\n' +
+    '\n' +
+    '.gb-boost-marquee-container.is-paused .gb-boost-track {\n' +
+    '  animation-play-state: paused;\n' +
+    '}\n' +
+    '\n' +
+    '@keyframes gbMarqueeScroll {\n' +
+    '  0% { transform: translateX(0); }\n' +
+    '  100% { transform: translateX(-50%); }\n' +
+    '}\n' +
+    '\n' +
+    '@keyframes gbMarqueeScrollReverse {\n' +
+    '  0% { transform: translateX(-50%); }\n' +
+    '  100% { transform: translateX(0); }\n' +
+    '}\n' +
+    '\n' +
+    '.gb-boost-pill-card {\n' +
+    '  display: flex;\n' +
+    '  align-items: center;\n' +
+    '  gap: 10px;\n' +
+    '  background: rgba(248, 250, 252, 0.85);\n' +
+    '  border: 1px solid rgba(226, 232, 240, 0.85);\n' +
+    '  padding: 7px 14px;\n' +
+    '  border-radius: 30px;\n' +
+    '  white-space: nowrap;\n' +
+    '  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);\n' +
+    '  transition: all 0.2s ease;\n' +
+    '  cursor: default;\n' +
+    '}\n' +
+    '\n' +
+    ":root[data-theme='dark'] .gb-boost-pill-card {\n" +
+    '  background: rgba(15, 23, 42, 0.65);\n' +
+    '  border-color: rgba(255, 255, 255, 0.08);\n' +
+    '}\n' +
+    '\n' +
+    '.gb-boost-pill-card:hover {\n' +
+    '  transform: translateY(-2px);\n' +
+    '  border-color: #425aef;\n' +
+    '  box-shadow: 0 4px 14px rgba(66, 90, 239, 0.15);\n' +
+    '}\n' +
+    '\n' +
+    '.gb-boost-pill-card.is-reverse {\n' +
+    '  background: rgba(250, 245, 255, 0.85);\n' +
+    '  border-color: rgba(233, 213, 255, 0.85);\n' +
+    '}\n' +
+    '\n' +
+    ":root[data-theme='dark'] .gb-boost-pill-card.is-reverse {\n" +
+    '  background: rgba(30, 27, 75, 0.45);\n' +
+    '  border-color: rgba(168, 85, 247, 0.2);\n' +
+    '}\n' +
+    '\n' +
+    '.gb-boost-pill-card.is-teal {\n' +
+    '  background: rgba(240, 253, 250, 0.85);\n' +
+    '  border-color: rgba(204, 251, 241, 0.9);\n' +
+    '}\n' +
+    '\n' +
+    ":root[data-theme='dark'] .gb-boost-pill-card.is-teal {\n" +
+    '  background: rgba(19, 78, 74, 0.35);\n' +
+    '  border-color: rgba(45, 212, 191, 0.2);\n' +
+    '}\n' +
+    '\n' +
+    '.gb-boost-pill__avatar {\n' +
+    '  width: 24px;\n' +
+    '  height: 24px;\n' +
+    '  border-radius: 50%;\n' +
+    '  overflow: hidden;\n' +
+    '  background: #425aef;\n' +
+    '  color: #fff;\n' +
+    '  display: flex;\n' +
+    '  align-items: center;\n' +
+    '  justify-content: center;\n' +
+    '  font-size: 11px;\n' +
+    '  font-weight: 700;\n' +
+    '  flex-shrink: 0;\n' +
+    '}\n' +
+    '\n' +
+    '.gb-boost-pill__avatar.is-purple {\n' +
+    '  background: #8b5cf6;\n' +
+    '}\n' +
+    '\n' +
+    '.gb-boost-pill__avatar.is-emerald {\n' +
+    '  background: #059669;\n' +
+    '}\n' +
+    '\n' +
+    '.gb-boost-pill__avatar img {\n' +
+    '  width: 100%;\n' +
+    '  height: 100%;\n' +
+    '  object-fit: cover;\n' +
+    '}\n' +
+    '\n' +
+    '.gb-boost-pill__body {\n' +
+    '  display: flex;\n' +
+    '  align-items: center;\n' +
+    '  gap: 8px;\n' +
+    '}\n' +
+    '\n' +
+    '.gb-boost-pill__meta {\n' +
+    '  display: flex;\n' +
+    '  align-items: center;\n' +
+    '  gap: 5px;\n' +
+    '}\n' +
+    '\n' +
+    '.gb-boost-pill__name {\n' +
+    '  font-size: 12px;\n' +
+    '  font-weight: 700;\n' +
+    '  color: #334155;\n' +
+    '}\n' +
+    '\n' +
+    ":root[data-theme='dark'] .gb-boost-pill__name {\n" +
+    '  color: #e2e8f0;\n' +
+    '}\n' +
+    '\n' +
+    '.gb-boost-pill__flag {\n' +
+    '  font-size: 11px;\n' +
+    '}\n' +
+    '\n' +
+    '.gb-boost-pill__time {\n' +
+    '  font-size: 11px;\n' +
+    '  color: #94a3b8;\n' +
+    '}\n' +
+    '\n' +
+    '.gb-boost-pill__text {\n' +
+    '  font-size: 13px;\n' +
+    '  font-weight: 500;\n' +
+    '  color: #0f172a;\n' +
+    '}\n' +
+    '\n' +
+    ":root[data-theme='dark'] .gb-boost-pill__text {\n" +
+    '  color: #f8fafc;\n' +
+    '}\n' +
+    '\n' +
+    '/* ========================================================\n' +
+    '   2. 横排分类与维度导航条 (NAV BAR)\n' +
+    '   - 顺序：维度放在首位（4 项可滑轮滚动下拉菜单）\n' +
+    '   - 其后排开横向分类 Tabs：最新 / 近期 / 热门 / 精选 / 我的贴文 / 已读 / 书签\n' +
+    '   - 右侧保留统一发布入口：发布 Gesture\n' +
+    '   ======================================================== */\n' +
+    '.gb-nav-bar {\n' +
+    '  display: flex;\n' +
+    '  justify-content: space-between;\n' +
+    '  align-items: center;\n' +
+    '  gap: 16px;\n' +
+    '  background: var(--card-bg, #ffffff);\n' +
+    '  border: 1px solid rgba(226, 232, 240, 0.9);\n' +
+    '  border-radius: 12px;\n' +
+    '  padding: 8px 14px;\n' +
+    '  margin-bottom: 18px;\n' +
+    '  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.02);\n' +
+    '  flex-wrap: wrap;\n' +
+    '}\n' +
+    '\n' +
+    ":root[data-theme='dark'] .gb-nav-bar {\n" +
+    '  background: rgba(30, 41, 59, 0.7);\n' +
+    '  border-color: rgba(255, 255, 255, 0.08);\n' +
+    '}\n' +
+    '\n' +
+    '.gb-nav-bar__categories {\n' +
+    '  display: flex;\n' +
+    '  align-items: center;\n' +
+    '  gap: 6px;\n' +
+    '  flex-wrap: wrap;\n' +
+    '}\n' +
+    '\n' +
+    '.gb-dropdown-wrapper {\n' +
+    '  position: relative;\n' +
+    '}\n' +
+    '\n' +
+    '/* 1. 维度下拉按钮 (位于首位) */\n' +
+    '.gb-dim-dropdown-btn,\n' +
+    '.gb-nav-dropdown-btn {\n' +
+    '  display: inline-flex;\n' +
+    '  align-items: center;\n' +
+    '  padding: 6px 12px;\n' +
+    '  border-radius: 8px;\n' +
+    '  border: 1px solid rgba(226, 232, 240, 0.9);\n' +
+    '  background: rgba(248, 250, 252, 0.9);\n' +
+    '  color: #475569;\n' +
+    '  font-size: 13px;\n' +
+    '  font-weight: 600;\n' +
+    '  cursor: pointer;\n' +
+    '  transition: all 0.15s ease;\n' +
+    '  user-select: none;\n' +
+    '}\n' +
+    '\n' +
+    ":root[data-theme='dark'] .gb-dim-dropdown-btn,\n" +
+    ":root[data-theme='dark'] .gb-nav-dropdown-btn {\n" +
+    '  background: rgba(15, 23, 42, 0.55);\n' +
+    '  border-color: rgba(255, 255, 255, 0.08);\n' +
+    '  color: #cbd5e1;\n' +
+    '}\n' +
+    '\n' +
+    '.gb-dim-dropdown-btn:hover,\n' +
+    '.gb-nav-dropdown-btn:hover {\n' +
+    '  background: rgba(66, 90, 239, 0.08);\n' +
+    '  border-color: #425aef;\n' +
+    '  color: #425aef;\n' +
+    '}\n' +
+    '\n' +
+    '.gb-dim-dropdown-btn.is-filtered,\n' +
+    '.gb-nav-dropdown-btn.is-filtered {\n' +
+    '  border-color: rgba(66, 90, 239, 0.5);\n' +
+    '  background: rgba(66, 90, 239, 0.08);\n' +
+    '  color: #425aef;\n' +
+    '}\n' +
+    '\n' +
+    '.gb-dim-prefix,\n' +
+    '.gb-dropdown-prefix {\n' +
+    '  font-size: 11.5px;\n' +
+    '  color: #94a3b8;\n' +
+    '  margin-right: 5px;\n' +
+    '  font-weight: 500;\n' +
+    '}\n' +
+    '\n' +
+    '.gb-dim-value,\n' +
+    '.gb-dropdown-value {\n' +
+    '  font-weight: 700;\n' +
+    '}\n' +
+    '\n' +
+    '.gb-dropdown-badge {\n' +
+    '  font-size: 10.5px;\n' +
+    '  background: #425aef;\n' +
+    '  color: #ffffff;\n' +
+    '  padding: 1p'... 43109 more characters,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.14.0

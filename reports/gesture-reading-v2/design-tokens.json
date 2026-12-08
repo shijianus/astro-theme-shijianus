@@ -1,0 +1,21 @@
+{
+  "scope": [".gd-detail-root", ".gd-popover-anchor", ".gd-mobile-tl-portal"],
+  "nativeThemeSource": "src/styles/global.css --theme-main; html[data-theme]; native snow/universe/clean background engine",
+  "tokens": {
+    "readingSurface": {"variable":"--gd-reading-surface","beforeLight":"transparent","beforeDark":"transparent with Obsidian Veil up to rgba(5,7,11,.8)","light":"#f8fafc","dark":"#191d27"},
+    "primaryText": {"variable":"--gd-primary-text","beforeLight":"#0f172a","beforeDark":"#e4e4e7","light":"#202938","dark":"#e4e8ef"},
+    "secondaryText": {"variable":"--gd-secondary-text","beforeLight":"#334155","beforeDark":"#a1a1aa","light":"#465267","dark":"#b7c0d1"},
+    "metadata": {"variable":"--gd-metadata","beforeLight":"#475569","beforeDark":"#9ca3af","light":"#59667b","dark":"#a0a9bb"},
+    "divider": {"variable":"--gd-divider","beforeLight":"rgba(15,23,42,.14)","beforeDark":"rgba(255,255,255,.12)","light":"#d6dde8","dark":"#343d50"},
+    "interactiveSurface": {"variable":"--gd-interactive-surface","beforeLight":"translucent frost controls","beforeDark":"#1c1e24","light":"#edf1f8","dark":"#252d3d"},
+    "brandAccent": {"variable":"--gd-brand-accent","beforeLight":"var(--theme-main)","beforeDark":"#38bdf8","light":"var(--theme-main, #425aef)","dark":"color-mix(in srgb, var(--theme-main, #425aef) 44%, #fff)","nativeDarkBrand":"#f2b94b"},
+    "focusRing": {"variable":"--gd-focus-ring","beforeLight":"rgba(37,99,235,.35)","beforeDark":"rgba(255,255,255,.24)","light":"var(--gd-brand-accent)","dark":"var(--gd-brand-accent)","width":"2px"},
+    "quoteSurface": {"variable":"--gd-quote-surface","beforeLight":"rgba(255,255,255,.48)","beforeDark":"rgba(255,255,255,.028)","light":"#edf1f7","dark":"#202735"},
+    "timelineTrack": {"variable":"--gd-timeline-track","beforeLight":"rgba(37,99,235,.3)","beforeDark":"rgba(56,189,248,.36)","light":"#7e8bb3","dark":"#7480a3"},
+    "timelineActive": {"variable":"--gd-timeline-active","beforeLight":"#2563eb","beforeDark":"#38bdf8","light":"var(--gd-brand-accent)","dark":"var(--gd-brand-accent)"},
+    "dangerState": {"variable":"--gd-danger-state","beforeLight":"#d8213c","beforeDark":"#f87171","light":"#b4233d","dark":"#ff8e9e"}
+  },
+  "contrast": {"lightBody":13.98,"lightMetadata":5.56,"darkBody":13.71,"darkMetadata":7.13,"lightTimelineTrack":3.22,"textMinimum":4.5,"functionalMinimum":3},
+  "geometry": {"shellMax":1120,"desktopTextColumnAt1440":812,"desktopGap":"clamp(24px,2.5vw,36px)","timelineWidth":176,"opAvatar":48,"replyAvatar":44,"mobileAvatar":40,"desktopBody":"17px / 1.76","mobileBody":"17px / 1.75","desktopTitle":"28–32px","mobileTitle":24,"desktopActionTarget":36,"mobileActionTarget":44},
+  "rationale":"Opaque blue-gray and frost paper centers isolate reading contrast from particles. A feathered outer margin blends into the native scenery. Brand emphasis derives from the blog's own blue light / warm gold dark theme; no LinuxDo brand colors or assets are copied. Existing component variables alias these semantic tokens so portals and the reader share one palette."
+}

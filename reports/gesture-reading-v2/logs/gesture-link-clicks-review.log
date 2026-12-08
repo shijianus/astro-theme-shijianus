@@ -1,0 +1,2 @@
+PASS: real citations only, URL deduplication, internal priority, zero initial counts, atomic session deduplication, hashed visitors, deleted roots rejected and existing stored citations preserved.
+EXIT_CODE=0

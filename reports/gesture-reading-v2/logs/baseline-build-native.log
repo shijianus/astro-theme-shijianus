@@ -1,0 +1,32 @@
+[astro] `markdown.remarkPlugins`, `markdown.rehypePlugins`, and `markdown.remarkRehype` are deprecated. Pass them to `unified({...})` from `@astrojs/markdown-remark` directly instead.
+01:28:05 [vite] Re-optimizing dependencies because lockfile has changed
+01:28:06 [vite] [optimizer] bundling dependencies...
+01:28:10 [content] Syncing content
+01:28:10 [content] Astro config changed
+01:28:10 [content] Clearing content store
+01:28:25 [content] Synced content
+01:28:25 [types] Generated 20.40s
+01:28:25 [build] output: "static"
+01:28:25 [build] mode: "static"
+01:28:25 [build] directory: C:\Users\Smart Kevin\.codex\worktrees\gesture-reading-v2-baseline\repo\dist\
+01:28:25 [build] Collecting build info...
+01:28:25 [build] ✓ Completed in 21.15s.
+01:28:25 [build] Building static entrypoints...
+01:28:40 [vite] ✓ built in 15.13s
+01:28:46 [WARN] [vite] [plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+01:28:46 [vite] ✓ built in 5.58s
+01:28:47 [build] Rearranging server assets...
+EXDEV: cross-device link not permitted, rename 'D:\Users\Smart Kevin\OneDrive\Desktop\astro-shijianus-theme\repo\.astro\.prerender\_astro\index.CtEDlHRp.css' -> 'C:\Users\Smart Kevin\.codex\worktrees\gesture-reading-v2-baseline\repo\dist\_astro\index.CtEDlHRp.css'
+  Location:
+    D:\Users\Smart Kevin\OneDrive\Desktop\astro-shijianus-theme\repo\node_modules\astro\dist\core\build\static-build.js:365:3
+  Stack trace:
+    at async Object.rename (node:internal/fs/promises:782:10)
+    at async ssrMoveAssets (file:///D:/Users/Smart%20Kevin/OneDrive/Desktop/astro-shijianus-theme/repo/node_modules/astro/dist/core/build/static-build.js:365:3)
+    at async Object.buildApp (file:///C:/Users/Smart%20Kevin/AppData/Local/Temp/gesture-reading-v2-runtime/node_modules/vite/dist/node/chunks/node.js:35844:5)
+    at async viteBuild (file:///D:/Users/Smart%20Kevin/OneDrive/Desktop/astro-shijianus-theme/repo/node_modules/astro/dist/core/build/static-build.js:72:28)
+    at async AstroBuilder.run (file:///D:/Users/Smart%20Kevin/OneDrive/Desktop/astro-shijianus-theme/repo/node_modules/astro/dist/core/build/index.js:217:4)
+Assertion failed: !(handle->flags & UV_HANDLE_CLOSING), file src\win\async.c, line 76

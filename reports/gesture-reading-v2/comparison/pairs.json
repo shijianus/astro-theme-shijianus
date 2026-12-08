@@ -1,0 +1,778 @@
+{
+  "baselineHead": "3e9c2ae4bfba151068f0690c1094b462fa7cd9b9",
+  "afterSourceHead": "6ee6b69fc6b0c080c0975f22294e511bde4d52d2",
+  "browser": "153.0.8010.12",
+  "sourceSnapshotSha256": "96e4b0982dad7b40ec49862d78bf97718a6b8c1d947ccec2b40c72cfdde5814c",
+  "content": "Frozen public GET trackView=0 snapshot + explicitly local Markdown/short fixtures",
+  "capturePolicy": "Original full viewport PNGs, DPR 1, browser zoom 100%. Same fixture input and viewport per pair. Content anchors are centered for expanded contexts; document scrollY naturally differs with the new layout. Native particle animation is not pixel-synchronized.",
+  "pairs": [
+    {
+      "file": "welcome-dark-360.png",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "dpr": 1,
+      "theme": "dark",
+      "background": "universe",
+      "beforeScrollY": 0,
+      "afterScrollY": 0,
+      "images": {
+        "baseline": {
+          "path": "baseline/welcome-dark-360.png",
+          "sha256": "3284231caa0e65e28b2b2dab8f1d632b44a1495baa35a02f00acd8bce7a59da8",
+          "bytes": 244985
+        },
+        "after": {
+          "path": "after/welcome-dark-360.png",
+          "sha256": "94838c49caa3d8fd4a7580d9f326de0c19a20488ba9545a2da35b3f20a20656e",
+          "bytes": 66100
+        }
+      }
+    },
+    {
+      "file": "welcome-dark-390.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "dpr": 1,
+      "theme": "dark",
+      "background": "universe",
+      "beforeScrollY": 0,
+      "afterScrollY": 0,
+      "images": {
+        "baseline": {
+          "path": "baseline/welcome-dark-390.png",
+          "sha256": "af02b3db57f4a7d985462cdf819a6a61df5103198c6cb492b43f71b844d98457",
+          "bytes": 269680
+        },
+        "after": {
+          "path": "after/welcome-dark-390.png",
+          "sha256": "479b8db80a9fd5141941710bd96a1225a2eade59570d936197dda98938090dca",
+          "bytes": 72200
+        }
+      }
+    },
+    {
+      "file": "welcome-dark-430.png",
+      "viewport": {
+        "width": 430,
+        "height": 932
+      },
+      "dpr": 1,
+      "theme": "dark",
+      "background": "universe",
+      "beforeScrollY": 0,
+      "afterScrollY": 0,
+      "images": {
+        "baseline": {
+          "path": "baseline/welcome-dark-430.png",
+          "sha256": "02485b959f3b5a2ac8cc4f16bd54a30e240d716736eadd2de7099f512fc81aae",
+          "bytes": 323512
+        },
+        "after": {
+          "path": "after/welcome-dark-430.png",
+          "sha256": "544eaee3d444e05408bec382298fd07674a9277c5250dfe05c232e8efcca9684",
+          "bytes": 86667
+        }
+      }
+    },
+    {
+      "file": "welcome-dark-768.png",
+      "viewport": {
+        "width": 768,
+        "height": 1024
+      },
+      "dpr": 1,
+      "theme": "dark",
+      "background": "universe",
+      "beforeScrollY": 0,
+      "afterScrollY": 0,
+      "images": {
+        "baseline": {
+          "path": "baseline/welcome-dark-768.png",
+          "sha256": "d238be43e37ee5f0f7ffeedfb5f919ae7285a6fd0d2a69d3621868cbd0bb293a",
+          "bytes": 523028
+        },
+        "after": {
+          "path": "after/welcome-dark-768.png",
+          "sha256": "9f49d5e567c0077b078ad5e2d1fc54f2313f5a3fff5c3a1866a5294d655a39c4",
+          "bytes": 107029
+        }
+      }
+    },
+    {
+      "file": "welcome-dark-1024.png",
+      "viewport": {
+        "width": 1024,
+        "height": 768
+      },
+      "dpr": 1,
+      "theme": "dark",
+      "background": "universe",
+      "beforeScrollY": 0,
+      "afterScrollY": 0,
+      "images": {
+        "baseline": {
+          "path": "baseline/welcome-dark-1024.png",
+          "sha256": "260f428683ef5f0c650edf7bd2daa529017760d565b564d501f8645e3d624bdc",
+          "bytes": 490395
+        },
+        "after": {
+          "path": "after/welcome-dark-1024.png",
+          "sha256": "50a089c4d886e70c35ade1857d88682402d5df1ca40e0ddbad9ae584f1e8279f",
+          "bytes": 118798
+        }
+      }
+    },
+    {
+      "file": "welcome-dark-1280.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "dpr": 1,
+      "theme": "dark",
+      "background": "universe",
+      "beforeScrollY": 0,
+      "afterScrollY": 0,
+      "images": {
+        "baseline": {
+          "path": "baseline/welcome-dark-1280.png",
+          "sha256": "6957ad9f647aafb81b7880bdf4c5df8e9e78426cdbb2e92995eacf1c6ca648f6",
+          "bytes": 582892
+        },
+        "after": {
+          "path": "after/welcome-dark-1280.png",
+          "sha256": "683ef3312f0069ebc4b2be5dbe1b18c51bb2fc91d437ac3579df9a3e6df016a1",
+          "bytes": 178355
+        }
+      }
+    },
+    {
+      "file": "welcome-dark-1440.png",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "dpr": 1,
+      "theme": "dark",
+      "background": "universe",
+      "beforeScrollY": 0,
+      "afterScrollY": 0,
+      "images": {
+        "baseline": {
+          "path": "baseline/welcome-dark-1440.png",
+          "sha256": "3b153bb4b1d87d30b476b9ac5c0718368f95dd7af11fe6ab7bf200d13874edd8",
+          "bytes": 774684
+        },
+        "after": {
+          "path": "after/welcome-dark-1440.png",
+          "sha256": "11373842f592d4a4ae9577682185a7a518a979342130121caccc964afd0c9036",
+          "bytes": 275211
+        }
+      }
+    },
+    {
+      "file": "welcome-dark-1920.png",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "dpr": 1,
+      "theme": "dark",
+      "background": "universe",
+      "beforeScrollY": 0,
+      "afterScrollY": 0,
+      "images": {
+        "baseline": {
+          "path": "baseline/welcome-dark-1920.png",
+          "sha256": "f522e180c3bbe4be126b702a137d04f24e59dd05600b0b5dbaa00962b7d5610c",
+          "bytes": 1118479
+        },
+        "after": {
+          "path": "after/welcome-dark-1920.png",
+          "sha256": "7e5ca569b687f5f1e93e767ee8e5f20dd27857ce3c1d21b3c88d6a76cd58c1c4",
+          "bytes": 526916
+        }
+      }
+    },
+    {
+      "file": "welcome-light-360.png",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "dpr": 1,
+      "theme": "light",
+      "background": "snow",
+      "beforeScrollY": 0,
+      "afterScrollY": 0,
+      "images": {
+        "baseline": {
+          "path": "baseline/welcome-light-360.png",
+          "sha256": "f3b8a8a384a067253ece3926f238cd222caf962cc31a290ff029e3ebcc0c97f3",
+          "bytes": 223760
+        },
+        "after": {
+          "path": "after/welcome-light-360.png",
+          "sha256": "68e7b9939b1777a218a1a47daff6f4cb4ae89f2f3574e76b747dca09b98e7825",
+          "bytes": 67190
+        }
+      }
+    },
+    {
+      "file": "welcome-light-390.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "dpr": 1,
+      "theme": "light",
+      "background": "snow",
+      "beforeScrollY": 0,
+      "afterScrollY": 0,
+      "images": {
+        "baseline": {
+          "path": "baseline/welcome-light-390.png",
+          "sha256": "0afbe9fdcde6bb9c34e5d0e81974fa9fb5cec75290e830f27dd9afe4a22d2b68",
+          "bytes": 246441
+        },
+        "after": {
+          "path": "after/welcome-light-390.png",
+          "sha256": "7132bf7ef15dabf0425fd32801dd96d05bb790ba68c73a7d0b12ef664f2bf54b",
+          "bytes": 73928
+        }
+      }
+    },
+    {
+      "file": "welcome-light-430.png",
+      "viewport": {
+        "width": 430,
+        "height": 932
+      },
+      "dpr": 1,
+      "theme": "light",
+      "background": "snow",
+      "beforeScrollY": 0,
+      "afterScrollY": 0,
+      "images": {
+        "baseline": {
+          "path": "baseline/welcome-light-430.png",
+          "sha256": "e29f8696f84ad69bf7a9bf65f21ee6642914812d271b8e3221c39467bd792e58",
+          "bytes": 289790
+        },
+        "after": {
+          "path": "after/welcome-light-430.png",
+          "sha256": "c19206e637ac83694188352487dcd5cfb2c721cc444b40355726e13ecaa21ddf",
+          "bytes": 87840
+        }
+      }
+    },
+    {
+      "file": "welcome-light-768.png",
+      "viewport": {
+        "width": 768,
+        "height": 1024
+      },
+      "dpr": 1,
+      "theme": "light",
+      "background": "snow",
+      "beforeScrollY": 0,
+      "afterScrollY": 0,
+      "images": {
+        "baseline": {
+          "path": "baseline/welcome-light-768.png",
+          "sha256": "984f56a1ffd7898ca305b4d356b217ba23d4d8b19414c24a7965473a9a252d6c",
+          "bytes": 411013
+        },
+        "after": {
+          "path": "after/welcome-light-768.png",
+          "sha256": "0760cbc3fb76b660b5547268dc180200f87f6d7c44ed1f1f5f9b8d1ea0e2ca1e",
+          "bytes": 108915
+        }
+      }
+    },
+    {
+      "file": "welcome-light-1024.png",
+      "viewport": {
+        "width": 1024,
+        "height": 768
+      },
+      "dpr": 1,
+      "theme": "light",
+      "background": "snow",
+      "beforeScrollY": 0,
+      "afterScrollY": 0,
+      "images": {
+        "baseline": {
+          "path": "baseline/welcome-light-1024.png",
+          "sha256": "23f89116026cd4cebd079735f5678fb208b3fcd88d01456f98ccaf22756b843b",
+          "bytes": 409445
+        },
+        "after": {
+          "path": "after/welcome-light-1024.png",
+          "sha256": "2ae1c57106a77a388621207b26bad5d2dcbb1c9290ad42b1d112cebbe85e6fe9",
+          "bytes": 123428
+        }
+      }
+    },
+    {
+      "file": "welcome-light-1280.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "dpr": 1,
+      "theme": "light",
+      "background": "snow",
+      "beforeScrollY": 0,
+      "afterScrollY": 0,
+      "images": {
+        "baseline": {
+          "path": "baseline/welcome-light-1280.png",
+          "sha256": "90e29a3001bd581eb49aaea37ed5c3e7dafd2af725678c6ae92620ed2624279e",
+          "bytes": 479310
+        },
+        "after": {
+          "path": "after/welcome-light-1280.png",
+          "sha256": "794b5814db9c3cc4013857ab65fb84f20d91e856f62cc0494b4a0e6f3f1861b4",
+          "bytes": 191028
+        }
+      }
+    },
+    {
+      "file": "welcome-light-1440.png",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "dpr": 1,
+      "theme": "light",
+      "background": "snow",
+      "beforeScrollY": 0,
+      "afterScrollY": 0,
+      "images": {
+        "baseline": {
+          "path": "baseline/welcome-light-1440.png",
+          "sha256": "cadd43f23ff2d82cee0b15df1d46df2032f74d1c4e395140cecb6b9e4b30466e",
+          "bytes": 585327
+        },
+        "after": {
+          "path": "after/welcome-light-1440.png",
+          "sha256": "c6cd8bb4e647164816a2247e533a986d35bace5380c0142a7a7f5439713b50a1",
+          "bytes": 288914
+        }
+      }
+    },
+    {
+      "file": "welcome-light-1920.png",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "dpr": 1,
+      "theme": "light",
+      "background": "snow",
+      "beforeScrollY": 0,
+      "afterScrollY": 0,
+      "images": {
+        "baseline": {
+          "path": "baseline/welcome-light-1920.png",
+          "sha256": "4ce1cfe65be5fe9c470a2a7ce06e191b8962d2ce11871747e0b970754544d81d",
+          "bytes": 808391
+        },
+        "after": {
+          "path": "after/welcome-light-1920.png",
+          "sha256": "fcd878ad9ecfe41b48bb59a20745712ce6f63597378e1d5b1bf0f3236dd447eb",
+          "bytes": 466390
+        }
+      }
+    },
+    {
+      "file": "short-dark-1440.png",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "dpr": 1,
+      "theme": "dark",
+      "background": "universe",
+      "beforeScrollY": 0,
+      "afterScrollY": 0,
+      "images": {
+        "baseline": {
+          "path": "baseline/short-dark-1440.png",
+          "sha256": "bb08423d399750f285db813bf3db39ad25d13d005b1720f8e9a30ef3639bcd82",
+          "bytes": 648168
+        },
+        "after": {
+          "path": "after/short-dark-1440.png",
+          "sha256": "0a3618c85aeea6411f31942c5c6e423fe360b07f76c8df6b8481856b6fbbd9b4",
+          "bytes": 231770
+        }
+      }
+    },
+    {
+      "file": "markdown-dark-1440.png",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "dpr": 1,
+      "theme": "dark",
+      "background": "universe",
+      "beforeScrollY": 0,
+      "afterScrollY": 0,
+      "images": {
+        "baseline": {
+          "path": "baseline/markdown-dark-1440.png",
+          "sha256": "7755c070a3c59b3353fcc3160a09578ddecda6d2b7af81d4a8e4fa4af7970e30",
+          "bytes": 776404
+        },
+        "after": {
+          "path": "after/markdown-dark-1440.png",
+          "sha256": "3e34cc001578bfe7261277e0097f737b95d5b04228467947db5ddcf436f851f7",
+          "bytes": 259874
+        }
+      }
+    },
+    {
+      "file": "markdown-code-dark-1440.png",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "dpr": 1,
+      "theme": "dark",
+      "background": "universe",
+      "beforeScrollY": 218,
+      "afterScrollY": 438,
+      "images": {
+        "baseline": {
+          "path": "baseline/markdown-code-dark-1440.png",
+          "sha256": "bc4049e47edec51a080a79eb2e62c77da0fcecd44b74740cac6ff87d57f9a34e",
+          "bytes": 785134
+        },
+        "after": {
+          "path": "after/markdown-code-dark-1440.png",
+          "sha256": "da9cb6b6cfee52ac0b64ab1188b1fd6f6f47301f6de9436eca2f371858f8a8eb",
+          "bytes": 235373
+        }
+      }
+    },
+    {
+      "file": "markdown-image-dark-1440.png",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "dpr": 1,
+      "theme": "dark",
+      "background": "universe",
+      "beforeScrollY": 1075,
+      "afterScrollY": 2114,
+      "images": {
+        "baseline": {
+          "path": "baseline/markdown-image-dark-1440.png",
+          "sha256": "c38c6712c4e937ebd836e43ab69f214df5bafbb2b611cb1e0bc476c0930863d4",
+          "bytes": 468229
+        },
+        "after": {
+          "path": "after/markdown-image-dark-1440.png",
+          "sha256": "36807254a2da3fd8917181b626f5613f2c5cb988983df55f6a1c3251d772d247",
+          "bytes": 204481
+        }
+      }
+    },
+    {
+      "file": "parent-expanded-dark-1440.png",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "dpr": 1,
+      "theme": "dark",
+      "background": "universe",
+      "beforeScrollY": 4302,
+      "afterScrollY": 4985,
+      "images": {
+        "baseline": {
+          "path": "baseline/parent-expanded-dark-1440.png",
+          "sha256": "7e998e33035d4713d6377e6139bb9f285155eec9622792ba7a21c529051607e0",
+          "bytes": 748211
+        },
+        "after": {
+          "path": "after/parent-expanded-dark-1440.png",
+          "sha256": "7ee841c683d6b811ff77e3cb62e63999dfa31c5878ad93e34d7d0b9965410617",
+          "bytes": 237964
+        }
+      }
+    },
+    {
+      "file": "children-expanded-dark-1440.png",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "dpr": 1,
+      "theme": "dark",
+      "background": "universe",
+      "beforeScrollY": 3939,
+      "afterScrollY": 4519,
+      "images": {
+        "baseline": {
+          "path": "baseline/children-expanded-dark-1440.png",
+          "sha256": "0d55cf7c1749b819b0cb91f14105ab7c4f3afa2292e1e2a585702b337b30bd1d",
+          "bytes": 761807
+        },
+        "after": {
+          "path": "after/children-expanded-dark-1440.png",
+          "sha256": "c14ca20ff65e0b7609180bf37a1156f6be376c8248db599d7dfbdde91954af31",
+          "bytes": 243191
+        }
+      }
+    },
+    {
+      "file": "emoji-dark-1440.png",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "dpr": 1,
+      "theme": "dark",
+      "background": "universe",
+      "beforeScrollY": 3467,
+      "afterScrollY": 4019,
+      "images": {
+        "baseline": {
+          "path": "baseline/emoji-dark-1440.png",
+          "sha256": "90830c9024d6be7dcb49e2f350ea844d27c31a87da6df209c6d81db86c08511f",
+          "bytes": 817291
+        },
+        "after": {
+          "path": "after/emoji-dark-1440.png",
+          "sha256": "b680c83f9f69f8e47f24513db679c556a1227814a3ec80e099a07b2fdbd509ea",
+          "bytes": 264946
+        }
+      }
+    },
+    {
+      "file": "boost-draft-dark-1440.png",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "dpr": 1,
+      "theme": "dark",
+      "background": "universe",
+      "beforeScrollY": 3467,
+      "afterScrollY": 4019,
+      "images": {
+        "baseline": {
+          "path": "baseline/boost-draft-dark-1440.png",
+          "sha256": "dddaa7f4df0416f8e5badbb705857689828730f6b8f8cc293f6ef7a1ebeed657",
+          "bytes": 801744
+        },
+        "after": {
+          "path": "after/boost-draft-dark-1440.png",
+          "sha256": "b602a9070effd9eb80c7797f42d7ad8abebc6c939ada62cb32af839b998f7a9a",
+          "bytes": 260704
+        }
+      }
+    },
+    {
+      "file": "boost-expanded-dark-1440.png",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "dpr": 1,
+      "theme": "dark",
+      "background": "universe",
+      "beforeScrollY": 3467,
+      "afterScrollY": 4019,
+      "images": {
+        "baseline": {
+          "path": "baseline/boost-expanded-dark-1440.png",
+          "sha256": "7a92350bb2f33c4657e4249f8abf5ce593b8f079dd710c730f3125b6324cdf6c",
+          "bytes": 803034
+        },
+        "after": {
+          "path": "after/boost-expanded-dark-1440.png",
+          "sha256": "3dbf7ac022005cdeb98f678d42037d2cc4ce5e3cc99cdc95dc9f95b72bf22274",
+          "bytes": 265213
+        }
+      }
+    },
+    {
+      "file": "digest-dark-1440.png",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "dpr": 1,
+      "theme": "dark",
+      "background": "universe",
+      "beforeScrollY": 3884,
+      "afterScrollY": 4478,
+      "images": {
+        "baseline": {
+          "path": "baseline/digest-dark-1440.png",
+          "sha256": "67f0a23d63df4d41f8b2eda9c7f41d89a64fd6cd714fad0ad6dc1acde0dfaf88",
+          "bytes": 788582
+        },
+        "after": {
+          "path": "after/digest-dark-1440.png",
+          "sha256": "20039a8a76fcfb4916cba39e21dd0e33f5daae7b66fe1766c2f8db7d81d0d77d",
+          "bytes": 265627
+        }
+      }
+    },
+    {
+      "file": "hot-dark-1440.png",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "dpr": 1,
+      "theme": "dark",
+      "background": "universe",
+      "beforeScrollY": 3989,
+      "afterScrollY": 4621,
+      "images": {
+        "baseline": {
+          "path": "baseline/hot-dark-1440.png",
+          "sha256": "6c20a7c0277ce4d73e1487e999969a1abc142bc2adbf66fac88003d874db6cf3",
+          "bytes": 763551
+        },
+        "after": {
+          "path": "after/hot-dark-1440.png",
+          "sha256": "f2849faef3f2e5cc49da4179e723ed10f862f85c15039f80ec3844aa076e209b",
+          "bytes": 259663
+        }
+      }
+    },
+    {
+      "file": "timeline-jump-dark-1440.png",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "dpr": 1,
+      "theme": "dark",
+      "background": "universe",
+      "beforeScrollY": 6330,
+      "afterScrollY": 7481,
+      "images": {
+        "baseline": {
+          "path": "baseline/timeline-jump-dark-1440.png",
+          "sha256": "22da68e1ee5c427afc69cb9ed13b8a2c12b97c832413bc9ca94edbd0fcf51c59",
+          "bytes": 748623
+        },
+        "after": {
+          "path": "after/timeline-jump-dark-1440.png",
+          "sha256": "f788cbaa57b9079fdcc3d2c254784b08557eb7b71bc8b24171ccef03220b30fc",
+          "bytes": 240310
+        }
+      }
+    },
+    {
+      "file": "emoji-light-1440.png",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "dpr": 1,
+      "theme": "light",
+      "background": "snow",
+      "beforeScrollY": 3467,
+      "afterScrollY": 4019,
+      "images": {
+        "baseline": {
+          "path": "baseline/emoji-light-1440.png",
+          "sha256": "539f7da3ea9fdc6a401b947a9526fc1f892dda57f5fccb819d2344e1ca82050e",
+          "bytes": 618925
+        },
+        "after": {
+          "path": "after/emoji-light-1440.png",
+          "sha256": "e90d7960c27504cbd3b0d7798c3c3e92b91f6bf559bdac2a4c40e1264cc8d2c3",
+          "bytes": 290233
+        }
+      }
+    },
+    {
+      "file": "composer-light-390.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "dpr": 1,
+      "theme": "light",
+      "background": "snow",
+      "beforeScrollY": 7327,
+      "afterScrollY": 9323,
+      "images": {
+        "baseline": {
+          "path": "baseline/composer-light-390.png",
+          "sha256": "8ce6d23548167bd17059f8e0b91a27c201f14aa0ed1db72bd6c2f88a99caa088",
+          "bytes": 178301
+        },
+        "after": {
+          "path": "after/composer-light-390.png",
+          "sha256": "f4fa06e97577587da976bea1ba7336f79b318456853a676b0cfb18d482992334",
+          "bytes": 69239
+        }
+      }
+    },
+    {
+      "file": "timeline-sheet-light-390.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "dpr": 1,
+      "theme": "light",
+      "background": "snow",
+      "beforeScrollY": 7327,
+      "afterScrollY": 9323,
+      "images": {
+        "baseline": {
+          "path": "baseline/timeline-sheet-light-390.png",
+          "sha256": "82530294e2d7f8dd16108a5f0842cef31517886f7b55dfa53949977313d65545",
+          "bytes": 100826
+        },
+        "after": {
+          "path": "after/timeline-sheet-light-390.png",
+          "sha256": "779afc1e45c227fe257c444489d6a35b73d4470f1ed2d5ae79cbcc6c2f4bd78c",
+          "bytes": 35685
+        }
+      }
+    },
+    {
+      "file": "list-return-light-390.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "dpr": 1,
+      "theme": "light",
+      "background": "snow",
+      "beforeScrollY": 0,
+      "afterScrollY": 0,
+      "images": {
+        "baseline": {
+          "path": "baseline/list-return-light-390.png",
+          "sha256": "10f5db75a6d668c2cd1b3776d57cd22f21ad9f68368cfb3c06ccefcc1659522e",
+          "bytes": 230139
+        },
+        "after": {
+          "path": "after/list-return-light-390.png",
+          "sha256": "e309fa70c8281dee6502a27c126cf0bdbfabda3e63fb7b483665eb5875e407ab",
+          "bytes": 230002
+        }
+      }
+    }
+  ]
+}

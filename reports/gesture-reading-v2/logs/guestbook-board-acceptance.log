@@ -1,0 +1,59 @@
+[Verify] 1. Navigating to /guestbook/...
+[Verify] Page title: "留言板 | 尺素寸心 · 读者留言与交流广场 | shijianus"
+[Verify] ✓ Verified class="gb-hero" is completely removed
+[Verify] 2. Testing Top Boost Stream...
+[Verify] Boost Badge text: "Boost"
+[Verify] Boost Status Count text: "9"
+[Verify] ✓ Confirmed separate Boost launch button is removed; only single publish entry retained
+[Verify] ✓ Confirmed spec badge (.gb-boost-spec-badge) is cleanly omitted
+[Verify] ✓ Verified all 3 Boost tracks are actively rendered
+[Verify] Track 1 style duration: "animation-duration:45s"
+[Verify] Boost viewpoint cards count across 3 rows: 9
+[Verify] 3. Testing Navigation Bar: "维度" First + Horizontal Tabs...
+[Verify] ✓ Confirmed "维度" dropdown is placed at the first position
+[Verify] Dimension dropdown total items: 6
+[Verify] ✓ Selected "技术探讨" dimension
+[Verify] Horizontal tabs rendered: ["最新","近期","热门","精选","我的贴文","已读","书签"]
+[Verify] ✓ All horizontal category tabs rendered in order after "维度"
+[Verify] ✓ Successfully switched to "热门" tab
+[Verify] ✓ Successfully switched back to "最新" tab
+[Verify] ✓ Reset dimension to all
+[Verify] 4. Testing Official Pinned Rule Threads...
+[Verify] Pinned rule threads count: 1
+[Verify] ✓ Official pinned welcome thread verified at top of feed
+[Verify] 5. Testing Composer (Drag Handle, Partition Guidance, Result Word Count)...
+[Verify] Floating composer background: "rgb(255, 255, 255)"
+[Verify] ✓ Confirmed floating composer has solid opaque background
+[Verify] ✓ Confirmed dedicated drag handle button is icon-only with hover tooltip
+[Verify] ✓ Confirmed smart badge & lecturing hint banners are completely eliminated
+[Verify] Initial Word Result: "", Button: "发布"
+[Verify] Partition trigger width: 125px
+[Verify] Partition scope descriptions count in menu: 6
+[Verify] ✓ Selected partition "技术探讨" in composer
+[Verify] After selecting partition: Word Result: "", Button: "发布"
+[Verify] After typing content: Word Result: "15 字"
+[Verify] Tag chips added count: 2
+[Verify] Tag chips after removal: 1
+[Verify] ✓ Multi-tag input and chip deletion verified
+[Verify] Drag moved composer from (left: 732, top: 460) to (left: 638, top: 386)
+[Verify] ✓ Confirmed dedicated dragging functionality
+[Verify] Minimized Dock Pill Badge: "草稿"
+[Verify] ✓ Re-expanded composer from dock pill
+[Verify] ✓ Verified Dynamic Composer with clean results and non-blocking window controls
+[Verify] Bookmark toggle active: true
+[Verify] 6. Clicking Gesture row to enter Detail View...
+[Verify] ✓ Successfully entered Gesture Detail View
+[Verify] OP Floor implicit data-floor-index: "1"
+[Verify] Floor Scroller Widget: "1 / 1"
+[Verify] ✓ Clicked pure 1px timeline rail to jump between floors
+[Verify] 6. Testing Reply submission in Detail View...
+[Verify] ✓ Reply submitted and rendered into discussion floor
+[Verify] 7. Testing Back to List navigation...
+[Verify] ✓ Successfully returned to Gesture topic list
+
+======================================================
+🎉 ALL GUESTBOOK BOARD TESTS PASSED 100%!
+======================================================
+
+Known public-list hydration warnings: 0
+EXIT_CODE=0

@@ -1,0 +1,18 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+page.goto: Timeout 7000ms exceeded.
+Call log:
+  - navigating to "http://127.0.0.1:56034/guestbook/", waiting until "load"
+
+    at D:\Users\Smart Kevin\OneDrive\Desktop\astro-shijianus-theme\repo\scripts\verify-gesture-scope.mjs:54:14
+    at async withGuestbook (D:\Users\Smart Kevin\OneDrive\Desktop\astro-shijianus-theme\repo\scripts\guestbook-test-server.mjs:113:5)
+    at async file:///D:/Users/Smart%20Kevin/OneDrive/Desktop/astro-shijianus-theme/repo/scripts/verify-gesture-scope.mjs:30:1 {
+  log: [
+    '  - navigating to "http://127.0.0.1:56034/guestbook/", waiting until "load"'
+  ],
+  name: 'TimeoutError'
+}
+
+Node.js v24.14.0

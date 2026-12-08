@@ -88,7 +88,6 @@ await withGuestbook(async ({ db, page, ctx, base, add, errors }) => {
   if(process.env.GESTURE_SERVE==='1') {
     const url=base+'/guestbook/#gesture-pinned_welcome_official';
     await open('pinned_welcome_official');
-    await writeFile('reports/gesture-reading-v2/review-url.txt',url+'\n');
     console.log('LOCAL_REVIEW_URL='+url);
     await new Promise(resolve=>process.once('SIGINT',resolve));
     return;
@@ -131,7 +130,8 @@ await withGuestbook(async ({ db, page, ctx, base, add, errors }) => {
   await page.locator('#floor-2 [aria-label="回复该楼层"]').click(); await page.locator('.gd-reply-textarea').fill('本地手机回复草稿，切换预览后应保留。'); await shot('composer-light-390');
   await page.locator('.gd-reply-composer__title').click();
   await page.locator('.gd-mobile-tl-pill').click(); await shot('timeline-sheet-light-390'); await page.getByRole('button',{name:'关闭楼层导航'}).click();
-  await page.locator('.gd-back-btn').click(); await expect(page.locator('.gb-gesture-row').first()).toBeVisible(); await shot('list-return-light-390');
+  await page.locator('.gd-back-btn').click(); await expect(page.locator('.gb-gesture-row').first()).toBeVisible();
+  await expect.poll(()=>page.evaluate(()=>scrollY)).toBeLessThanOrEqual(2); await shot('list-return-light-390');
   result.checks.push('16 welcome theme/viewport captures; Markdown, short, parent/children, Emoji, Boost draft, digest, hot, drag, mobile composer/drawer/list captured');
   result.errors=errors;
   result.knownBaselineHydration=errors.filter(e=>e.startsWith('Minified React error #418;'));

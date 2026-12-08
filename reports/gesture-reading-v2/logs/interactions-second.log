@@ -1,0 +1,274 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+ExpectError: expect(locator).toContainText(expected) failed
+
+Locator: locator('#floor-1003 .gd-quote-card')
+Expected substring: "本地读者 0"
+Timeout: 5000ms
+Error: element(s) not found
+
+Call log:
+  - Expect "toContainText" locator('#floor-1003 .gd-quote-card') with timeout 5000ms
+  - waiting for locator('#floor-1003 .gd-quote-card')
+
+    at captureRawStack (D:\Users\Smart Kevin\OneDrive\Desktop\astro-shijianus-theme\repo\node_modules\playwright-core\lib\coreBundle.js:8588:17)
+    at callMatcherAsStep (D:\Users\Smart Kevin\OneDrive\Desktop\astro-shijianus-theme\repo\node_modules\playwright\lib\matchers\expect.js:13310:57)
+    at Object.toContainText (D:\Users\Smart Kevin\OneDrive\Desktop\astro-shijianus-theme\repo\node_modules\playwright\lib\matchers\expect.js:13302:23)
+    at D:\Users\Smart Kevin\OneDrive\Desktop\astro-shijianus-theme\repo\scripts\verify-gesture-reading-interactions.mjs:37:60
+    at async withGuestbook (D:\Users\Smart Kevin\OneDrive\Desktop\astro-shijianus-theme\repo\scripts\guestbook-test-server.mjs:113:5)
+    at async file:///D:/Users/Smart%20Kevin/OneDrive/Desktop/astro-shijianus-theme/repo/scripts/verify-gesture-reading-interactions.mjs:10:1 {
+  matcherResult: {
+    name: 'toContainText',
+    expected: '本地读者 0',
+    message: 'expect(locator).toContainText(expected) failed\n' +
+      '\n' +
+      "Locator: locator('#floor-1003 .gd-quote-card')\n" +
+      'Expected substring: "本地读者 0"\n' +
+      'Timeout: 5000ms\n' +
+      'Error: element(s) not found\n' +
+      '\n' +
+      'Call log:\n' +
+      `  - Expect "toContainText" locator('#floor-1003 .gd-quote-card') with timeout 5000ms\n` +
+      "  - waiting for locator('#floor-1003 .gd-quote-card')\n",
+    pass: false,
+    actual: undefined,
+    log: [
+      `  - Expect "toContainText" locator('#floor-1003 .gd-quote-card') with timeout 5000ms`,
+      "  - waiting for locator('#floor-1003 .gd-quote-card')"
+    ],
+    timeout: 5000,
+    ariaSnapshot: '- banner:\n' +
+      '  - navigation "主导航":\n' +
+      '    - link "shijianus":\n' +
+      '      - /url: /\n' +
+      '    - link "文章":\n' +
+      '      - /url: /standards/\n' +
+      '    - link "友邻":\n' +
+      '      - /url: /status/\n' +
+      '    - link "工坊":\n' +
+      '      - /url: /roadmap/\n' +
+      '    - link "关于":\n' +
+      '      - /url: /about/doc/\n' +
+      '    - link "通知中心":\n' +
+      '      - /url: "#"\n' +
+      '    - link "搜索":\n' +
+      '      - /url: "#"\n' +
+      '    - link "切换主题":\n' +
+      '      - /url: "#"\n' +
+      '      - img\n' +
+      '      - img\n' +
+      '      - img\n' +
+      '    - link "随机文章":\n' +
+      '      - /url: "#"\n' +
+      '      - img\n' +
+      '      - img\n' +
+      '      - img\n' +
+      '      - img\n' +
+      '      - img\n' +
+      '      - img\n' +
+      '    - button "中控台"\n' +
+      '    - link "回到顶部":\n' +
+      '      - /url: "#"\n' +
+      '      - text: "61"\n' +
+      '- main:\n' +
+      '  - main:\n' +
+      '    - button "返回 Gesture 列表"\n' +
+      '    - main:\n' +
+      '      - heading "本地分页长讨论" [level=1]\n' +
+      '      - text: 技术探讨\n' +
+      '      - article:\n' +
+      '        - text: 青 青禾 LV.1·基本用户\n' +
+      '        - time: 8月 8日\n' +
+      '        - paragraph: 正文阅读与分页定位。\n' +
+      '        - paragraph: 正文阅读与分页定位。\n' +
+      '        - paragraph: 正文阅读与分页定位。\n' +
+      '        - paragraph: 正文阅读与分页定位。\n' +
+      '        - paragraph: 正文阅读与分页定位。\n' +
+      '        - paragraph: 正文阅读与分页定位。\n' +
+      '        - paragraph: 正文阅读与分页定位。\n' +
+      '        - paragraph: 正文阅读与分页定位。\n' +
+      '        - button "1000 条回复"\n' +
+      '        - button "表态点赞"\n' +
+      '        - button "发送 Boost 短评"\n' +
+      '        - button "复制贴文锚点链接"\n' +
+      '        - button "更多操作"\n' +
+      '        - button "回复主贴": 回复\n' +
+      '      - region "讨论概览":\n' +
+      '        - term: 觀看\n' +
+      '        - definition: "1"\n' +
+      '        - term: 個讚\n' +
+      '        - definition: "0"\n' +
+      '        - term: 連結\n' +
+      '        - definition: "0"\n' +
+      '        - term: 使用者\n' +
+      '        - definition: "1002"\n' +
+      '        - text: 青 本 本 本 本 约 36 分钟阅读\n' +
+      '        - button "从主贴开始阅读"\n' +
+      '        - button "讨论速览"\n' +
+      '      - article:\n' +
+      '        - text: 本 本地读者 1000 LV.1·基本用户\n' +
+      '        - button "本 本地读者 0" [expanded]\n' +
+      '        - time: 10月 2日\n' +
+      '        - text: 本\n' +
+      '        - strong: 本地读者 0\n' +
+      '        - time: 10月 1日\n' +
+      '        - button "继续展开上一级父楼 青禾": 青 青禾\n' +
+      '        - button "跳至第 2 楼贴文": 跳至贴文\n' +
+      '        - paragraph: 第 1 条本地测试回复。\n' +
+      '        - button "收起被回复楼层"\n' +
+      '        - paragraph: 第 1001 条本地测试回复。\n' +
+      '        - button "表态点赞"\n' +
+      '        - button "发送 Boost 短评"\n' +
+      '        - button "复制贴文锚点链接"\n' +
+      '        - button "回复该楼层": 回复\n' +
+      '      - navigation "回复分页":\n' +
+      '        - button "上一页"\n' +
+      '        - text: 26 / 26\n' +
+      '        - button "下一页" [disabled]\n' +
+      '      - button "分享链接": 分享\n' +
+      '      - button "书签"\n' +
+      '      - button "追踪"\n' +
+      '      - button "回复"\n' +
+      '      - text: 参与讨论回复\n' +
+      '      - button "粗体":\n' +
+      '        - img\n' +
+      '      - button "斜体":\n' +
+      '        - img\n' +
+      '      - button "代码块":\n' +
+      '        - img\n' +
+      '      - button "引用":\n' +
+      '        - img\n' +
+      '      - button "列表":\n' +
+      '        - img\n' +
+      '      - button "超链接":\n' +
+      '        - img\n' +
+      '      - button "表情":\n' +
+      '        - img\n' +
+      '      - button "上传图片":\n' +
+      '        - img\n' +
+      '      - button "编辑"\n' +
+      '      - button "预览"\n' +
+      '      - textbox "回复内容":\n' +
+      '        - /placeholder: "写下你的回复...（支持 Markdown，可用 # / ## 排版）"\n' +
+      '      - text: "字数: 0"\n' +
+      '      - button "发表回复" [disabled]\n' +
+      '    - complementary "楼层时间轴":\n' +
+      '      - button "回到主贴顶部"\n' +
+      '      - time: 8月 8日\n' +
+      '      - slider "跳转楼层"\n' +
+      '      - group: 1002 / 1002\n' +
+      '      - time: 10月 2日\n' +
+      '      - time: 2个月前\n' +
+      '      - button "只看热门回复": 熱門回覆\n' +
+      '      - button "回复主贴"\n' +
+      '      - button "订阅讨论"\n' +
+      '- contentinfo:\n' +
+      '  - link "GitHub":\n' +
+      '    - /url: https://github.com/shijianus\n' +
+      '  - link "邮箱":\n' +
+      '    - /url: mailto:shijianus@epocanvas.com\n' +
+      '  - link "归档":\n' +
+      '    - /url: /archives/\n' +
+      '  - link "标签":\n' +
+      '    - /url: /tags/\n' +
+      '  - button "返回顶部":\n' +
+      '    - img "shijianus"\n' +
+      '  - link "关于":\n' +
+      '    - /url: /about/\n' +
+      '  - link "首页":\n' +
+      '    - /url: /\n' +
+      '  - link "动态":\n' +
+      '    - /url: /tags/\n' +
+      '  - link "链接":\n' +
+      '    - /url: /categories/\n' +
+      '  - text: 以时代为画布，深潜细脉，广构通衢。在算法与速朽的喧嚣之外，把每一次构建都沉淀为自由生长的思想秩序。 服务\n' +
+      '  - link "朋友圈":\n' +
+      '    - /url: /moments/\n' +
+      '  - link "留言板":\n' +
+      '    - /url: /guestbook/\n' +
+      '  - link "实验田":\n' +
+      '    - /url: /lab/\n' +
+      '  - link "赞赏支持":\n' +
+      '    - /url: /support/\n' +
+      '  - text: 主题\n' +
+      '  - link "关于本站":\n' +
+      '    - /url: /about/\n' +
+      '  - link "专案路线":\n' +
+      '    - /url: /roadmap/\n' +
+      '  - link "工程标准":\n' +
+      '    - /url: /standards/\n' +
+      '  - link "版本规范":\n' +
+      '    - /url: /version/\n' +
+      '  - text: 导航\n' +
+      '  - link "全站首页":\n' +
+      '    - /url: /\n' +
+      '  - link "文章归档":\n' +
+      '    - /url: /archives/\n' +
+      '  - link "全部分类":\n' +
+      '    - /url: /categories/\n' +
+      '  - link "标签索引":\n' +
+      '    - /url: /tags/\n' +
+      '  - text: 协议\n' +
+      '  - link "隐私说明":\n' +
+      '    - /url: /community/privacy-and-data/\n' +
+      '  - link "使用条款":\n' +
+      '    - /url: /community/terms-of-use/\n' +
+      '  - link "版权说明":\n' +
+      '    - /url: /community/content-license/\n' +
+      '  - link "社群政策":\n' +
+      '    - /url: /community/\n' +
+      '  - text: 友链\n' +
+      '  - link "Epomail":\n' +
+      '    - /url: https://mail.epocanvas.com\n' +
+      '  - link "Sonic":\n' +
+      '    - /url: https://sonic.epocanvas.com\n' +
+      '  - link "ECCP":\n' +
+      '    - /url: https://github.com/EpoCanvas-com/ECCP\n' +
+      '  - link "EpoCanva":\n' +
+      '    - /url: https://epocanvas.com\n' +
+      '  - text: © 2020 - 2026 By\n' +
+      '  - link "shijianus":\n' +
+      '    - /url: /\n' +
+      '  - text: ·\n' +
+      '  - link "CC BY-NC-SA 4.0":\n' +
+      '    - /url: https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh\n' +
+      '  - text: 把博客当成长期维护的软件来做。\n' +
+      '  - link "GitHub · 开源仓库":\n' +
+      '    - /url: https://github.com/shijianus\n' +
+      '  - link "归档 · 时间线总览":\n' +
+      '    - /url: /archives/\n' +
+      '  - link "标签 · 关键词索引":\n' +
+      '    - /url: /tags/\n' +
+      '  - link "关于 · 站点与作者":\n' +
+      '    - /url: /about/\n' +
+      '- button "切换语言 (简 ⇋ 繁)": 简\n' +
+      '- button "收起侧栏":\n' +
+      '  - img\n' +
+      '  - img\n' +
+      '- button "隐藏音乐口袋":\n' +
+      '  - img\n' +
+      '- button "展开设置":\n' +
+      '  - img\n' +
+      '  - img\n' +
+      '- button "切换到深色模式":\n' +
+      '  - img\n' +
+      '  - img\n' +
+      '- button "切换背景":\n' +
+      '  - img\n' +
+      '- button "隐藏选单":\n' +
+      '  - img\n' +
+      '- button "返回顶部":\n' +
+      '  - text: "61"\n' +
+      '  - img\n' +
+      '- button "展开随身音乐台":\n' +
+      '  - text: 随身音乐\n' +
+      '  - strong: Way Back Home\n' +
+      '  - text: SHAUN (숀) · Take\n' +
+      '- status:\n' +
+      '  - paragraph'
+  }
+}
+
+Node.js v24.14.0

@@ -1,0 +1,2 @@
+PASS: real local public API 17/30 accepted, 31 rejected; detail 16 limit and storage isolation. No remote writes.
+EXIT_CODE=0

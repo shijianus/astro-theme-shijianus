@@ -1,0 +1,22 @@
+[
+  {"old":"chain rail rgba(255,255,255,.3)","new":"rail remains visible, 1px wide and centered; flat depth-1 alignment unchanged","reason":"semantic track palette replaces fixed white alpha"},
+  {"old":"Obsidian Veil includes .06 and .8 RGBA stops","new":"opaque reading center, AA body/metadata and functional contrast in both themes; outer feather remains","reason":"background-independent readability"},
+  {"old":"canvas rgba(0,0,0,0)","new":"opaque canvas with no per-floor card/shadow","reason":"particles cannot show through text"},
+  {"old":"divider rgba(255,255,255,.12)","new":"visible semantic divider; continuous floor geometry retained","reason":"theme-specific neutral structure"},
+  {"old":"timeline rgba(56,189,248,.36)","new":"track contrast >=3:1; thumb distinct and brand-derived","reason":"functional navigation visibility"},
+  {"old":"timeline date rgb(156,163,175)","new":"timeline and floor date use the same AA metadata token","reason":"consistent hierarchy"},
+  {"old":"exact top-jump SVG paths","new":"accessible top-jump entry and actual scroll-to-top behavior","reason":"behavior is the acceptance contract"},
+  {"old":"footer 1px rgba(255,255,255,.12)","new":"visible 1px divider; share/bookmark/track/reply actions and mutations retained","reason":"structural boundary and business behavior"},
+  {"old":"desktop content axis exactly 56px","new":"axis = avatar column + 12–20px gap; aligned body/actions/Boost; mobile axis=0","reason":"larger avatars without arbitrary offsets"},
+  {"old":"desktop gap exactly 32px","new":"24–40px gap, timeline stays clear of body and native dock","reason":"responsive geometry"},
+  {"old":"light veil content none","new":"light also has an opaque feathered paper surface","reason":"snow must not penetrate reading"},
+  {"old":"light title/body #0f172a","new":"title/body share primary text; AA against actual surface; title >=1.35 times body","reason":"hierarchy and contrast instead of old hex value"},
+  {"old":"light timeline rgba(37,99,235,.3)","new":"functional contrast and native-brand active thumb","reason":"opaque track contrast"},
+  {"old":"light reply button #0f172a","new":"primary reply surface distinguishable from paper; native brand emphasis","reason":"restore action hierarchy"},
+  {"old":"scope compares public sources to 2e9074b","new":"same strict comparisons against requested clean 3e9c2ae baseline, CRLF normalized","reason":"audit actual current baseline, preserve exact public logic"},
+  {"old":"Board differs from historic source by one regex only","new":"non-navigation Board regions identical; explicit history/scroll/focus integration allowed and exercised","reason":"user explicitly requests list restoration"},
+  {"old":"scope paper rgba(.94)/rgba(.88), text and popup fixed colors","new":"actual opaque surface + AA text/metadata/Portal contrast across themes and widths","reason":"same semantic reading/Portal system"},
+  {"old":"new Boost immediately visible among all existing Boosts","new":"confirm submit succeeds, expand real folded list, verify new Boost content","reason":"bounded default Boost height without dropping data"},
+  {"old":"Board mock server with only comments endpoint and legacy gb detail selectors","new":"same public UI assertions through real ephemeral D1/comments/gestures APIs; native gd selectors; mandatory reply/return entries","reason":"old mock never served the current detail API"},
+  {"old":"7s navigation timeout inherited from action timeout","new":"30s navigation timeout, 7s actions unchanged; all unexpected browser errors still fail","reason":"parallel Windows static-page startup, not an error ignore"}
+]

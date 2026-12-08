@@ -1,0 +1,65 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+locator.click: Timeout 7000ms exceeded.
+Call log:
+  - waiting for locator('#search-button a')
+    - locator resolved to <a href="#" title="搜索" aria-label="搜索" data-tooltip="搜索" class="site-page social-icon search">…</a>
+  - attempting click action
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <a href="/" accesskey="h" id="site-name" aria-label="shijianus">…</a> from <span id="blog_name">…</span> subtree intercepts pointer events
+    - retrying click action
+    - waiting 20ms
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <a href="/" accesskey="h" id="site-name" aria-label="shijianus">…</a> from <span id="blog_name">…</span> subtree intercepts pointer events
+    - retrying click action
+      - waiting 100ms
+    13 × waiting for element to be visible, enabled and stable
+       - element is visible, enabled and stable
+       - scrolling into view if needed
+       - done scrolling
+       - <a href="/" accesskey="h" id="site-name" aria-label="shijianus">…</a> from <span id="blog_name">…</span> subtree intercepts pointer events
+     - retrying click action
+       - waiting 500ms
+
+    at D:\Users\Smart Kevin\OneDrive\Desktop\astro-shijianus-theme\repo\scripts\verify-gesture-reading-interactions.mjs:167:42
+    at async withGuestbook (D:\Users\Smart Kevin\OneDrive\Desktop\astro-shijianus-theme\repo\scripts\guestbook-test-server.mjs:114:5)
+    at async file:///D:/Users/Smart%20Kevin/OneDrive/Desktop/astro-shijianus-theme/repo/scripts/verify-gesture-reading-interactions.mjs:10:1 {
+  log: [
+    "  - waiting for locator('#search-button a')",
+    '    - locator resolved to <a href="#" title="搜索" aria-label="搜索" data-tooltip="搜索" class="site-page social-icon search">…</a>',
+    '  - attempting click action',
+    '    2 × waiting for element to be visible, enabled and stable',
+    '      - element is visible, enabled and stable',
+    '      - scrolling into view if needed',
+    '      - done scrolling',
+    '      - <a href="/" accesskey="h" id="site-name" aria-label="shijianus">…</a> from <span id="blog_name">…</span> subtree intercepts pointer events',
+    '    - retrying click action',
+    '    - waiting 20ms',
+    '    2 × waiting for element to be visible, enabled and stable',
+    '      - element is visible, enabled and stable',
+    '      - scrolling into view if needed',
+    '      - done scrolling',
+    '      - <a href="/" accesskey="h" id="site-name" aria-label="shijianus">…</a> from <span id="blog_name">…</span> subtree intercepts pointer events',
+    '    - retrying click action',
+    '      - waiting 100ms',
+    '    13 × waiting for element to be visible, enabled and stable',
+    '       - element is visible, enabled and stable',
+    '       - scrolling into view if needed',
+    '       - done scrolling',
+    '       - <a href="/" accesskey="h" id="site-name" aria-label="shijianus">…</a> from <span id="blog_name">…</span> subtree intercepts pointer events',
+    '     - retrying click action',
+    '       - waiting 500ms'
+  ],
+  name: 'TimeoutError'
+}
+
+Node.js v24.14.0
+EXIT_CODE=1

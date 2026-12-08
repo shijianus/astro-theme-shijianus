@@ -1,0 +1,46 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+locator.click: Timeout 7000ms exceeded.
+Call log:
+  - waiting for locator('.gd-mobile-tl-pill')
+    - locator resolved to <button type="button" aria-expanded="false" aria-haspopup="dialog" class="gd-mobile-tl-pill" aria-label="楼层进度 22 / 22，点击展开时间轴">…</button>
+  - attempting click action
+    2 × waiting for element to be visible, enabled and stable
+      - element is not visible
+    - retrying click action
+    - waiting 20ms
+    2 × waiting for element to be visible, enabled and stable
+      - element is not visible
+    - retrying click action
+      - waiting 100ms
+    13 × waiting for element to be visible, enabled and stable
+       - element is not visible
+     - retrying click action
+       - waiting 500ms
+
+    at D:\Users\Smart Kevin\OneDrive\Desktop\astro-shijianus-theme\repo\scripts\verify-gesture-reading-v2.mjs:97:44
+    at async withGuestbook (D:\Users\Smart Kevin\OneDrive\Desktop\astro-shijianus-theme\repo\scripts\guestbook-test-server.mjs:113:5)
+    at async file:///D:/Users/Smart%20Kevin/OneDrive/Desktop/astro-shijianus-theme/repo/scripts/verify-gesture-reading-v2.mjs:15:1 {
+  log: [
+    "  - waiting for locator('.gd-mobile-tl-pill')",
+    '    - locator resolved to <button type="button" aria-expanded="false" aria-haspopup="dialog" class="gd-mobile-tl-pill" aria-label="楼层进度 22 / 22，点击展开时间轴">…</button>',
+    '  - attempting click action',
+    '    2 × waiting for element to be visible, enabled and stable',
+    '      - element is not visible',
+    '    - retrying click action',
+    '    - waiting 20ms',
+    '    2 × waiting for element to be visible, enabled and stable',
+    '      - element is not visible',
+    '    - retrying click action',
+    '      - waiting 100ms',
+    '    13 × waiting for element to be visible, enabled and stable',
+    '       - element is not visible',
+    '     - retrying click action',
+    '       - waiting 500ms'
+  ],
+  name: 'TimeoutError'
+}
+
+Node.js v24.14.0

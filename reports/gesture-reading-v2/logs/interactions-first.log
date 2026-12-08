@@ -1,0 +1,16 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+locator.evaluate: ReferenceError: before is not defined
+    at eval (eval at evaluate (:370:30), <anonymous>:1:45)
+    at UtilityScript.evaluate (<anonymous>:372:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+    at D:\Users\Smart Kevin\OneDrive\Desktop\astro-shijianus-theme\repo\scripts\verify-gesture-reading-interactions.mjs:27:31
+    at async file:///D:/Users/Smart%20Kevin/OneDrive/Desktop/astro-shijianus-theme/repo/scripts/verify-gesture-reading-interactions.mjs:27:3
+    at async withGuestbook (D:\Users\Smart Kevin\OneDrive\Desktop\astro-shijianus-theme\repo\scripts\guestbook-test-server.mjs:113:5)
+    at async file:///D:/Users/Smart%20Kevin/OneDrive/Desktop/astro-shijianus-theme/repo/scripts/verify-gesture-reading-interactions.mjs:10:1 {
+  log: []
+}
+
+Node.js v24.14.0

@@ -1,0 +1,74 @@
+[
+  {
+    "command": "node scripts/verify-gesture-detail.mjs",
+    "exitCode": 0,
+    "startedUtc": "2026-12-08T02:24:06.0022248Z",
+    "finishedUtc": "2026-12-08T02:24:19.3909275Z",
+    "log": "reports/gesture-reading-v2/logs/gesture-detail-review.log",
+    "screenshotDirectory": "reports/gesture-reading-v2/after/gesture-detail-regression",
+    "environment": "Windows PowerShell; Node 24.14.0; ephemeral local Miniflare D1, except read-only production hydration reproduction"
+  },
+  {
+    "command": "node scripts/verify-gesture-scope.mjs",
+    "exitCode": 0,
+    "startedUtc": "2026-12-08T02:24:19.4343814Z",
+    "finishedUtc": "2026-12-08T02:24:32.3359399Z",
+    "log": "reports/gesture-reading-v2/logs/gesture-scope-review.log",
+    "screenshotDirectory": "reports/gesture-reading-v2/after/gesture-scope-regression",
+    "environment": "Windows PowerShell; Node 24.14.0; ephemeral local Miniflare D1, except read-only production hydration reproduction"
+  },
+  {
+    "command": "node scripts/verify-gesture-link-clicks.mjs",
+    "exitCode": 0,
+    "startedUtc": "2026-12-08T02:24:32.3415150Z",
+    "finishedUtc": "2026-12-08T02:24:35.7535774Z",
+    "log": "reports/gesture-reading-v2/logs/gesture-link-clicks-review.log",
+    "screenshotDirectory": "reports/gesture-reading-v2/after/gesture-link-clicks-regression",
+    "environment": "Windows PowerShell; Node 24.14.0; ephemeral local Miniflare D1, except read-only production hydration reproduction"
+  },
+  {
+    "command": "node scripts/verify-gesture-baseline-hydration.mjs",
+    "exitCode": 0,
+    "startedUtc": "2026-12-08T02:24:35.7582555Z",
+    "finishedUtc": "2026-12-08T02:24:44.0907511Z",
+    "log": "reports/gesture-reading-v2/logs/gesture-baseline-hydration-review.log",
+    "screenshotDirectory": "reports/gesture-reading-v2/after/gesture-baseline-hydration-regression",
+    "environment": "Windows PowerShell; Node 24.14.0; ephemeral local Miniflare D1, except read-only production hydration reproduction"
+  },
+  {
+    "command": "node scripts/verify-gesture-public-api.mjs",
+    "exitCode": 0,
+    "startedUtc": "2026-12-08T02:24:44.0962490Z",
+    "finishedUtc": "2026-12-08T02:24:47.2470337Z",
+    "log": "reports/gesture-reading-v2/logs/gesture-public-api-review.log",
+    "screenshotDirectory": "reports/gesture-reading-v2/after/gesture-public-api-regression",
+    "environment": "Windows PowerShell; Node 24.14.0; ephemeral local Miniflare D1, except read-only production hydration reproduction"
+  },
+  {
+    "command": "node scripts/verify-guestbook-board.mjs",
+    "exitCode": 0,
+    "startedUtc": "2026-12-08T02:24:47.2520674Z",
+    "finishedUtc": "2026-12-08T02:24:58.7891505Z",
+    "log": "reports/gesture-reading-v2/logs/guestbook-board-review.log",
+    "screenshotDirectory": "reports/gesture-reading-v2/after/guestbook-board-regression",
+    "environment": "Windows PowerShell; Node 24.14.0; ephemeral local Miniflare D1, except read-only production hydration reproduction"
+  },
+  {
+    "command": "node scripts/verify-gesture-reading-v2.mjs",
+    "exitCode": 0,
+    "startedUtc": "2026-12-08T02:24:58.7939958Z",
+    "finishedUtc": "2026-12-08T02:25:18.3852530Z",
+    "log": "reports/gesture-reading-v2/logs/gesture-reading-v2-review.log",
+    "screenshotDirectory": "reports/gesture-reading-v2/after/gesture-reading-v2-regression",
+    "environment": "Windows PowerShell; Node 24.14.0; ephemeral local Miniflare D1, except read-only production hydration reproduction"
+  },
+  {
+    "command": "node scripts/verify-gesture-reading-interactions.mjs",
+    "exitCode": 0,
+    "startedUtc": "2026-12-08T02:25:18.3898244Z",
+    "finishedUtc": "2026-12-08T02:25:32.8985660Z",
+    "log": "reports/gesture-reading-v2/logs/gesture-reading-interactions-review.log",
+    "screenshotDirectory": "reports/gesture-reading-v2/after/gesture-reading-interactions-regression",
+    "environment": "Windows PowerShell; Node 24.14.0; ephemeral local Miniflare D1, except read-only production hydration reproduction"
+  }
+]
