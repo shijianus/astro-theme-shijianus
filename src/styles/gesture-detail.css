@@ -11,6 +11,9 @@
   --gd-interactive-surface: #edf1f8;
   --gd-brand-accent: var(--theme-main, #425aef);
   --gd-focus-ring: var(--gd-brand-accent);
+  --gd-action-icon-size: 18px;
+  --gd-primary-icon-size: 20px;
+  --gd-disclosure-icon-size: 16px;
   --gd-quote-surface: #edf1f7;
   --gd-timeline-track: #7e8bb3;
   --gd-timeline-active: var(--gd-brand-accent);
@@ -779,16 +782,26 @@ body:has(.gd-detail-root) :is(#theme-snow-mid, #theme-snow-foreground) {
 
 .gd-icon-btn.is-reply-primary {
   width: auto;
-  gap: 5px;
-  padding: 0 6px;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--gd-meta);
+  gap: 7px;
+  padding: 0 12px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--gd-brand-accent);
+  background: var(--gd-interactive-surface);
 }
 
 .gd-icon-btn.is-reply-primary:hover {
   color: var(--gd-heading);
-  background: var(--gd-emoji-hover-bg);
+  background: var(--gd-surface-hover);
+}
+
+.is-op-floor .gd-icon-btn.is-reply-primary {
+  color: var(--gd-submit-ink);
+  background: var(--gd-submit-bg);
+}
+
+.is-op-floor .gd-icon-btn.is-reply-primary:hover {
+  background: color-mix(in srgb, var(--gd-submit-bg) 92%, var(--gd-submit-ink));
 }
 
 .gd-icon-btn.is-active,
@@ -828,13 +841,19 @@ body:has(.gd-detail-root) :is(#theme-snow-mid, #theme-snow-foreground) {
   display: inline-flex;
   align-items: center;
   gap: 1px;
-  font-size: 13.5px;
+  font-size: 16px;
   line-height: 1;
 }
 
 .gd-agg-emoji-count {
-  font-size: 12.5px;
+  font-size: 13px;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
+}
+
+.gd-direct-replies-btn {
+  font-size: 13px;
+  font-weight: 600;
 }
 
 .gd-agg-heart-icon {
@@ -893,6 +912,10 @@ body:has(.gd-detail-root) :is(#theme-snow-mid, #theme-snow-foreground) {
   border: none;
   background: transparent;
   border-radius: 6px;
+}
+
+:is(.gd-quick-emoji-bar, .gd-emoji-grid) > button {
+  font-size: var(--gd-action-icon-size);
 }
 
 .gd-popover-panel button:hover,
@@ -1865,14 +1888,15 @@ body:has(.gd-detail-root) :is(#theme-snow-mid, #theme-snow-foreground) {
 .gd-reply-composer .gd-submit-reply-btn {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
+  min-height: 40px;
   padding: 7px 16px;
   border-radius: 6px;
   border: none;
   background: var(--gd-submit-bg);
   color: var(--gd-submit-ink);
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: 700;
   box-shadow: none;
   transition: background-color 0.15s ease, opacity 0.15s ease;
 }
@@ -1936,7 +1960,7 @@ body:has(.gd-detail-root) :is(#theme-snow-mid, #theme-snow-foreground) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 7px;
   height: 34px;
   box-sizing: border-box;
   padding: 0 14px;
@@ -1944,15 +1968,15 @@ body:has(.gd-detail-root) :is(#theme-snow-mid, #theme-snow-foreground) {
   border: none;
   background: var(--gd-submit-bg);
   color: var(--gd-submit-ink);
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: 700;
   line-height: 1;
   white-space: nowrap;
   transition: background-color 0.15s ease;
 }
 
 .gd-topic-footer-reply-btn:hover {
-  background: var(--gd-submit-hover-bg);
+  background: color-mix(in srgb, var(--gd-submit-bg) 92%, var(--gd-submit-ink));
 }
 
 /* ============================================================================
@@ -2066,7 +2090,7 @@ body:has(.gd-detail-root) :is(#theme-snow-mid, #theme-snow-foreground) {
   cursor: pointer;
   list-style: none;
   color: var(--gd-heading);
-  font-size: 15.5px;
+  font-size: 17px;
   font-weight: 700;
   letter-spacing: -0.01em;
   line-height: 1.25;
@@ -2469,10 +2493,6 @@ body:has(.gd-detail-root) :is(#theme-snow-mid, #theme-snow-foreground) {
     flex-shrink: 0;
   }
 
-  .gd-zone4-right > .gd-icon-btn.is-reply-primary {
-    padding-right: 0;
-  }
-
   .gd-zone3-boost {
     flex-direction: row;
     flex-wrap: wrap;
@@ -2553,7 +2573,7 @@ body:has(.gd-detail-root) :is(#theme-snow-mid, #theme-snow-foreground) {
     backdrop-filter: blur(12px);
     color: var(--gd-heading);
     font-family: var(--font-sans);
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
@@ -2813,9 +2833,31 @@ body:has(.gd-detail-root) :is(#theme-snow-mid, #theme-snow-foreground) {
 .gd-role-badge, .gd-level-badge, .gd-author-meta-right { font-size: 13px; }
 .gd-zone1-tag.is-pinned { color: var(--gd-brand-accent); font-weight: 600; }
 .gd-icon-btn { min-width: 36px; height: 36px; }
-.gd-icon-btn.is-reply-primary { padding-inline: 10px; color: var(--gd-brand-accent); background: var(--gd-interactive-surface); }
 .gd-zone4-right { gap: 4px; }
 .gd-direct-replies-btn, .gd-agg-emoji-pill { min-height: 36px; }
+
+/* Size action glyphs separately from their hit areas, including the drawer portal. */
+:is(.gd-icon-btn, .gd-back-btn, .gd-tl-top-btn, .gd-tl-glass-btn, .gd-topic-footer-btn,
+    .gd-tm-actions button, .gd-md-toolbar > button, .gd-mobile-tl-top-jump,
+    .gd-mobile-tl-close, .gd-boost-inline-submit) > svg {
+  width: var(--gd-action-icon-size);
+  height: var(--gd-action-icon-size);
+  flex-shrink: 0;
+}
+
+:is(.gd-icon-btn.is-reply-primary, .gd-topic-footer-reply-btn, .gd-submit-reply-btn,
+    .gd-reply-composer__title) > svg {
+  width: var(--gd-primary-icon-size);
+  height: var(--gd-primary-icon-size);
+}
+
+:is(.gd-direct-replies-btn, .gd-reply-target-pill, .gd-mobile-tl-pill,
+    .gd-context-jump-btn, .gd-context-ancestor-btn, .gd-quote-action-btn,
+    .gd-context-collapse, .gd-context-parent-collapse, .gd-composer-chip button) > svg {
+  width: var(--gd-disclosure-icon-size);
+  height: var(--gd-disclosure-icon-size);
+}
+
 .gd-tl-thumb { width: 4px; inset-inline-start: 7px; }
 .gd-detail-root :is(a, button, summary, input, textarea, [tabindex]):focus-visible,
 .gd-popover-panel :is(button, [tabindex]):focus-visible { outline: 2px solid var(--gd-focus-ring); outline-offset: 3px; }
@@ -2837,10 +2879,10 @@ body:has(.gd-detail-root) .gd-mobile-tl-dock { bottom: calc(16px + env(safe-area
   .gd-zone4-left { flex-wrap: wrap; gap: 10px; }
   .gd-zone4-right { gap: 2px; }
   .gd-icon-btn { min-width: 44px; height: 44px; }
-  .gd-icon-btn.is-reply-primary { padding-inline: 10px; }
-  .gd-zone4-right > .gd-icon-btn.is-reply-primary { padding-right: 10px; }
   .gd-direct-replies-btn, .gd-agg-emoji-pill { min-height: 44px; }
   .gd-topic-footer-btn, .gd-topic-footer-reply-btn, .gd-mobile-tl-pill { min-height: 44px; }
+  .gd-reply-composer .gd-submit-reply-btn { min-height: 44px; }
+  .gd-mobile-tl-close, .gd-mobile-sheet-btn--icon { min-width: 44px; }
   .gd-md-toolbar > button { width: 36px; height: 36px; }
   .gd-tm-avatars > span:nth-child(n + 4) { display: inline; }
   .gd-mobile-tl-sheet button { min-height: 44px; }
