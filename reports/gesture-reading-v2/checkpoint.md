@@ -37,3 +37,14 @@
 | `node scripts/verify-gesture-reading-v2.mjs`（`GESTURE_PHASE=after`） | 0（32 张截图） | `visual-regression.log` |
 
 工作区直接构建遇到实验田的 `StudioComposer` 导入缺失（退出码 `-1073740791`，日志 `%TEMP%\epocanvas-gesture-targets-build.log`）。在隔离副本构建后已比对四个运行时文件与修复提交的内容。线上部署待授权。
+
+## 留言簿按钮视觉尺寸
+
+- [x] 桌面按钮提高到 52 像素，手机按钮提高到 48 像素。常用图标采用 23–24 像素，主要标签采用 16–17 像素。常用动作加上可见的底色和边框。修复提交为 `778992b` / `778992bb2fc644334086cbe972d55feeaeb257e4`。
+- 保留本机预览实例和测试数据，将已验证的页面和资源更新到 [欢迎帖预览](http://127.0.0.1:55833/guestbook/?preview=larger-controls#gesture-pinned_welcome_official)。在 920 像素宽窗口实测大小和底色，并确认可打开表态面板。
+
+| 实际命令 | 退出码 | 日志 |
+| --- | --- | --- |
+| `.\node_modules\.bin\astro.cmd build --outDir dist-controls`（同一隔离副本和构建变量） | 0（330 个页面） | `visible-controls-build.log` |
+| `node scripts/verify-guestbook-targets.mjs`（`GESTURE_DIST` 指向 `site/dist-controls`） | 0（320–1440 像素的八种宽度） | `visible-controls-targets.log` |
+| `node scripts/verify-gesture-reading-interactions.mjs`（同一构建） | 0 | `visible-controls-interactions.log` |
