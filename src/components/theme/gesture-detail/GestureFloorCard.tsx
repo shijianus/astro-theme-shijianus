@@ -577,7 +577,7 @@ export function GestureFloorCard({
         </div>
       </div>
 
-      {/* Horizontal row-wrap Boost pill flow strictly on margin-left: 56px */}
+      {/* Boost follows the shared content axis and wraps within the reading column. */}
       <GestureBoostSection
         gestureId={node.id}
         isOp={isOp}
@@ -587,7 +587,7 @@ export function GestureFloorCard({
         onAddBoost={onAddBoost}
       />
 
-      {/* Chronological direct replies list (1-to-N) strictly locked to Depth = 1 on margin-left: 56px */}
+      {/* Direct replies keep one flat context level on the shared content axis. */}
       {showDirectRepliesToggle && directRepliesExpanded && (
         <GestureReplyContext
           variant="children"

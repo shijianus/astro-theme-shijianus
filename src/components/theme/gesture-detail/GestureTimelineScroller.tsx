@@ -353,7 +353,7 @@ export function GestureTimelineScroller({
 
   return (
     <>
-      {/* Desktop (> 768px) Right Sticky Timeline — 100% locked to 5832827 */}
+      {/* The desktop timeline uses the measured native navigation offset. */}
       <aside className="gd-timeline-aside" aria-label="楼层时间轴">
         <button
           type="button"

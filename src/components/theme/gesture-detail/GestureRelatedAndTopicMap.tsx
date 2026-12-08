@@ -195,7 +195,10 @@ export function GestureRelatedAndTopicMap({ relatedLinks, topicMap, gesture, sub
                 className="gd-tm-icon-btn"
                 aria-label="从主贴开始阅读"
                 title="从主贴开始阅读"
-                onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+                onClick={() => window.scrollTo({
+                  top: 0,
+                  behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+                })}
               >
                 <IconBookOpenFilled size={15} />
               </button>

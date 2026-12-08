@@ -123,6 +123,16 @@ await withGuestbook(async({page,base,db,add,ctx,errors})=>{
   assert.equal(await page.evaluate(()=>document.body.style.overflow),'');
   result.checks.push('native theme toggle with matching Portal palette; mobile drawer scroll lock, Escape and focus restoration');
   await page.emulateMedia({reducedMotion:'reduce'});
+  await page.setViewportSize({width:1440,height:900});
+  await page.evaluate(() => {
+    const original = window.scrollTo.bind(window);
+    window.scrollTo = (...args) => { window.__readingScroll = args[0]; original(...args); };
+  });
+  await page.getByRole('button',{name:'从主贴开始阅读',exact:true}).click();
+  assert.equal(await page.evaluate(()=>window.__readingScroll?.behavior),'instant');
+  await expect.poll(()=>page.evaluate(()=>scrollY)).toBe(0);
+  await page.setViewportSize({width:390,height:844});
+  result.checks.push('discussion overview returns to the OP instantly when reduced motion is enabled');
   await page.locator('.gd-back-btn').click();
   await expect(page.locator('.gb-search-input')).toBeVisible();
   await page.locator('.gb-search-input').fill('本地');

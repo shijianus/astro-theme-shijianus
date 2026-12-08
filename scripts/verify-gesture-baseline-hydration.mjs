@@ -6,9 +6,11 @@ const browser = await chromium.launch();
 try {
   const page = await browser.newPage();
   const warnings = [];
+  const unexpectedErrors = [];
   page.on('pageerror', error => {
     console.log(error.message);
     if (error.message.startsWith('Minified React error #418;')) warnings.push(error.message);
+    else unexpectedErrors.push(error.message);
   });
   await page.addInitScript(() => localStorage.setItem('shijianus_guestbook_reads', '["pinned_welcome_official"]'));
   await page.route('**/*', route => {
@@ -26,6 +28,7 @@ try {
   await page.locator('.gb-cat-badge').first().waitFor({ timeout: 45000 });
   console.log('Production baseline hydration errors with an existing read marker:', warnings.length);
   assert.ok(warnings.length > 0);
+  assert.deepEqual(unexpectedErrors, [], 'Unexpected production browser errors must not be hidden by the known hydration issue');
 } finally {
   await browser.close();
 }
