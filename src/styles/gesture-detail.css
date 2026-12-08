@@ -3,10 +3,9 @@
 .gd-detail-root,
 .gd-popover-anchor,
 .gd-mobile-tl-portal {
-  --gd-reading-surface: #f8fafc;
   --gd-primary-text: #202938;
   --gd-secondary-text: #465267;
-  --gd-metadata: #59667b;
+  --gd-metadata: #415068;
   --gd-divider: #d6dde8;
   --gd-interactive-surface: #edf1f8;
   --gd-brand-accent: var(--theme-main, #425aef);
@@ -19,7 +18,7 @@
   --gd-disclosure-icon-size: 16px;
   --gd-control-outline: #bdc8da;
   --gd-quote-surface: #edf1f7;
-  --gd-timeline-track: #7e8bb3;
+  --gd-timeline-track: #4b608d;
   --gd-timeline-active: var(--gd-brand-accent);
   --gd-danger-state: #b4233d;
   --gd-surface-elevated: #ffffff;
@@ -81,14 +80,13 @@
   --gd-tl-track: var(--gd-timeline-track);
   --gd-tl-thumb-bg: var(--gd-timeline-active);
   --gd-tl-date: var(--gd-metadata);
-  --gd-mobile-pill-bg: var(--gd-reading-surface);
+  --gd-mobile-pill-bg: color-mix(in srgb, var(--gd-surface-elevated) 92%, transparent);
   --gd-mobile-pill-border: 1px solid var(--gd-divider);
   --gd-mobile-pill-shadow: var(--gd-shadow);
-  --gd-mobile-sheet-bg: var(--gd-reading-surface);
+  --gd-mobile-sheet-bg: var(--gd-surface-elevated);
 }
 
-:root[data-theme='dark'] :is(.gd-detail-root, .gd-popover-anchor, .gd-mobile-tl-portal) {
-  --gd-reading-surface: #191d27;
+:root:is([data-theme='dark'], [data-background='universe']) :is(.gd-detail-root, .gd-popover-anchor, .gd-mobile-tl-portal) {
   --gd-primary-text: #e4e8ef;
   --gd-secondary-text: #b7c0d1;
   --gd-metadata: #a0a9bb;
@@ -119,10 +117,6 @@ body .page-main:has(.gd-detail-root),
 body #guestbook-dashboard:has(.gd-detail-root),
 body .guestbook-board-container:has(.gd-detail-root) {
   overflow: visible !important;
-}
-
-body:has(.gd-detail-root) :is(#theme-snow-mid, #theme-snow-foreground) {
-  z-index: 0 !important;
 }
 
 .gd-detail-root {
@@ -179,7 +173,7 @@ body:has(.gd-detail-root) :is(#theme-snow-mid, #theme-snow-foreground) {
 }
 
 /* ============================================================================
-   1. BORDERLESS SHELL: STABLE READING CENTER / FEATHERED NATIVE SCENERY
+   1. READING SHELL
    ============================================================================ */
 .gd-detail-shell {
   position: relative;
@@ -191,15 +185,14 @@ body:has(.gd-detail-root) :is(#theme-snow-mid, #theme-snow-foreground) {
   box-shadow: none;
 }
 
-/* The center is opaque. Only the outer margin fades into the native scenery.
-   No floor cards, backdrop blur or shadow are involved in the reading surface. */
-.gd-detail-shell::before {
+/* Give dark scenery a translucent tint behind both the prose and its timeline. */
+:root:is([data-theme='dark'][data-background='snow'], [data-background='universe']) .gd-detail-shell::before {
   content: '';
   position: absolute;
   inset: -44px -96px -64px;
   z-index: -1;
   pointer-events: none;
-  background: var(--gd-reading-surface);
+  background: rgb(5 7 11 / 52%);
   mask-image: linear-gradient(90deg, transparent, #000 96px, #000 calc(100% - 96px), transparent),
     linear-gradient(180deg, transparent, #000 40px, #000 calc(100% - 56px), transparent);
   mask-composite: intersect;
@@ -276,12 +269,11 @@ body:has(.gd-detail-root) :is(#theme-snow-mid, #theme-snow-foreground) {
   backdrop-filter: none !important;
 }
 
-/* Strictly borderless, transparent, unboxed reading canvas in BOTH themes */
 .gd-reading-canvas {
   flex: 1;
   min-width: 0;
   padding: 12px 0 48px 32px;
-  background: var(--gd-reading-surface);
+  background: transparent;
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
   border: none !important;
@@ -2268,7 +2260,7 @@ body:has(.gd-detail-root) :is(#theme-snow-mid, #theme-snow-foreground) {
     box-sizing: border-box;
   }
 
-  .gd-detail-shell::before {
+  :root:is([data-theme='dark'][data-background='snow'], [data-background='universe']) .gd-detail-shell::before {
     inset: -28px -16px -40px;
     mask-image: linear-gradient(180deg, transparent, #000 24px, #000 calc(100% - 32px), transparent);
   }

@@ -1,4 +1,4 @@
-import { assertReadingColors, rgb } from './gesture-reading-contracts.mjs';
+import { assertReadingColors, readReadingColors, rgb } from './gesture-reading-contracts.mjs';
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
 import { expect } from '@playwright/test';
@@ -431,10 +431,9 @@ await withGuestbook(async ({ db, page, base, add, errors }) => {
     assert.equal(geometry.overflow, 0, `${width}x${height}: ${JSON.stringify(geometry)}`);
     assert.ok(geometry.topbarDeltaX <= 0.5 && geometry.backBtnDeltaX <= 0.5, `${width}: ${JSON.stringify(geometry)}`);
     assert.ok(geometry.leftAxis <= 0.5, `${width}: ${JSON.stringify(geometry)}`);
-    assertReadingColors({surface:geometry.canvasBg,body:geometry.bodyColor,metadata:geometry.metaColor,active:geometry.activeColor,track:geometry.tlTrackColor});
+    assertReadingColors(await page.evaluate(readReadingColors));
     assert.ok(geometry.titleSize > geometry.bodySize * 1.35 && geometry.bodySize >= 17, 'title/body hierarchy');
     assert.ok(geometry.ancestorClippings.every((item) => item.endsWith(':visible')), JSON.stringify(geometry.ancestorClippings));
-    assert.notEqual(geometry.canvasBg, 'rgba(0, 0, 0, 0)', 'stable opaque reading canvas');
     assert.equal(geometry.asideBg, 'rgba(0, 0, 0, 0)');
     assert.notEqual(geometry.ruleColor, 'rgba(0, 0, 0, 0)', 'visible section divider');
     assert.notEqual(geometry.tlTrackColor, geometry.activeColor, 'track and active thumb remain distinct');
@@ -552,8 +551,7 @@ await withGuestbook(async ({ db, page, base, add, errors }) => {
         document.querySelector('.gd-zone1-title').getBoundingClientRect().x,
     ),
   }));
-  assert.notEqual(lightMetrics.veilContent, 'none', 'light paper also blends at its outer edge');
-  assertReadingColors({surface:lightMetrics.canvasBg,body:lightMetrics.bodyColor,metadata:lightMetrics.bodyColor,track:lightMetrics.tlTrackColor});
+  assertReadingColors(await page.evaluate(readReadingColors));
   assert.deepEqual(rgb(lightMetrics.titleColor),rgb(lightMetrics.bodyColor));
   assert.notEqual(lightMetrics.bodyColor, lightMetrics.canvasBg);
   assert.notEqual(lightMetrics.tlTrackColor, lightMetrics.canvasBg);

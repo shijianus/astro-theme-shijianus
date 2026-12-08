@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { expect } from '@playwright/test';
 import { withGuestbook } from './guestbook-test-server.mjs';
-import { assertReadingColors } from './gesture-reading-contracts.mjs';
+import { assertReadingColors, readReadingColors } from './gesture-reading-contracts.mjs';
 
 const out='reports/gesture-reading-v2/after';
 await mkdir(out,{recursive:true});
@@ -105,7 +105,7 @@ await withGuestbook(async({page,base,db,add,ctx,errors})=>{
       window.dispatchEvent(new CustomEvent('shijianus:themechange',{detail:mode}));
       window.dispatchEvent(new CustomEvent('shijianus:backgroundchange',{detail:background}));
     },{mode,background});
-    const colors=await page.evaluate(()=>{const c=s=>getComputedStyle(document.querySelector(s));return{surface:c('.gd-reading-canvas').backgroundColor,body:c('.gd-floor-markdown').color,metadata:c('.gd-first-date').color,active:c('.gd-tl-thumb').backgroundColor,track:getComputedStyle(document.querySelector('.gd-tl-rail'),'::before').backgroundColor};});
+    const colors = await page.evaluate(readReadingColors);
     assertReadingColors(colors);
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth),0);
   }
@@ -113,7 +113,7 @@ await withGuestbook(async({page,base,db,add,ctx,errors})=>{
   await page.getByRole('link',{name:'切换主题',exact:true}).click();
   await expect(page.locator('html')).not.toHaveAttribute('data-theme',previousTheme);
   await page.locator('#floor-1 .gd-heart-trigger-btn').click();
-  const popupColors=await page.evaluate(()=>{const c=s=>getComputedStyle(document.querySelector(s));return{surface:c('.gd-reading-canvas').backgroundColor,body:c('.gd-floor-markdown').color,metadata:c('.gd-first-date').color,panel:c('.gd-popover-panel').backgroundColor};});
+  const popupColors = await page.evaluate(readReadingColors);
   assertReadingColors(popupColors); await page.keyboard.press('Escape');
   await page.locator('.gd-mobile-tl-pill').click();
   await expect(page.getByRole('dialog',{name:'楼层导航与快捷操作'})).toBeVisible();

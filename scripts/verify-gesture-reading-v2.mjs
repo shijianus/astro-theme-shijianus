@@ -3,7 +3,7 @@ import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import { expect } from '@playwright/test';
 import { withGuestbook } from './guestbook-test-server.mjs';
-import { assertReadingColors } from './gesture-reading-contracts.mjs';
+import { assertReadingColors, readReadingColors } from './gesture-reading-contracts.mjs';
 
 const phase = process.env.GESTURE_PHASE || 'after';
 const out = `reports/gesture-reading-v2/${phase}`;
@@ -69,12 +69,10 @@ await withGuestbook(async ({ db, page, ctx, base, add, errors }) => {
     const metrics = await page.evaluate(() => {
       const selectors=['.gd-zone1-title','.gd-author-name','#floor-1 .gd-floor-markdown','.gd-reading-canvas','.gd-detail-shell','.gd-timeline-aside','.gd-zone4-action-bar','.gd-popover-panel'];
       const styles = Object.fromEntries(selectors.map(s=>{const el=document.querySelector(s);if(!el)return[s,null];const c=getComputedStyle(el);const r=el.getBoundingClientRect();return[s,{x:r.x,y:r.y,width:r.width,height:r.height,fontSize:c.fontSize,lineHeight:c.lineHeight,color:c.color,background:c.backgroundColor,top:c.top,position:c.position}];}));
-      const read=document.querySelector('.gd-reading-canvas');
-      const c=s=>getComputedStyle(document.querySelector(s));
-      const colors=read?{surface:c('.gd-reading-canvas').backgroundColor,body:c('.gd-floor-markdown').color,metadata:c('.gd-first-date').color,
-        active:c('.gd-tl-thumb').backgroundColor,track:getComputedStyle(document.querySelector('.gd-tl-rail'),'::before').backgroundColor}:null;
-      return {viewport:{width:innerWidth,height:innerHeight},dpr:devicePixelRatio,theme:document.documentElement.dataset.theme,background:document.documentElement.dataset.background,overflow:document.documentElement.scrollWidth-innerWidth,scrollY,styles,colors};
+      return {viewport:{width:innerWidth,height:innerHeight},dpr:devicePixelRatio,theme:document.documentElement.dataset.theme,background:document.documentElement.dataset.background,overflow:document.documentElement.scrollWidth-innerWidth,scrollY,styles};
     });
+    const colors = metrics.styles['.gd-reading-canvas'] ? await page.evaluate(readReadingColors) : null;
+    Object.assign(metrics, { colors });
     await page.screenshot({path:`${out}/${name}.png`,animations:'disabled'});
     result.captures.push({file:`${name}.png`,...metrics});
     if(phase==='after') {

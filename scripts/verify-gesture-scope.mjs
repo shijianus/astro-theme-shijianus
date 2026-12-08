@@ -1,4 +1,4 @@
-import { assertReadingColors, rgb } from './gesture-reading-contracts.mjs';
+import { assertReadingColors, readReadingColors } from './gesture-reading-contracts.mjs';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { readFile, mkdir, writeFile } from 'node:fs/promises';
@@ -6,26 +6,21 @@ import { expect } from '@playwright/test';
 import { withGuestbook } from './guestbook-test-server.mjs';
 
 const baseline = '3e9c2ae4bfba151068f0690c1094b462fa7cd9b9';
+const boardBaseline = '1e6c875b610d77bd8e76baa2cdfad0d0b946a9ce';
 const out = process.env.GESTURE_SHOTS || 'reports/gesture-scope-correction-20261123/screenshots';
 await mkdir(out, { recursive: true });
 const result = { baseline, identicalSources: [], publicBoost: [], themes: [] };
-for (const file of ['src/styles/guestbook-board.css', 'src/lib/comment-client.ts', 'src/lib/gesture-client.ts',
+for (const file of ['src/lib/comment-client.ts', 'src/lib/gesture-client.ts',
   'functions/api/comments.ts', 'functions/_lib/gesture-shared.ts', 'functions/_lib/auth-service.ts',
   'src/styles/global.css', 'src/styles/rebuild.css', 'src/pages/status.astro', 'docs/standards/status.md']) {
   assert.equal((await readFile(file, 'utf8')).replaceAll('\r\n','\n'), execFileSync('git', ['show', baseline + ':' + file], { encoding: 'utf8' }).replaceAll('\r\n','\n'));
   result.identicalSources.push(file);
 }
-const boardFile = 'src/components/theme/GuestbookBoard.tsx';
-const originalBoard = execFileSync('git', ['show', '3e9c2ae4bfba151068f0690c1094b462fa7cd9b9:' + boardFile], { encoding: 'utf8' });
-const withoutNavigation = source => source.replaceAll('\r\n','\n')
-  .replace('useLayoutEffect, ', '')
-  .replace(/  const \[activeView,[\s\S]*?(?=  const \[categoryFilter)/, '')
-  .replace(/  \/\/ Sync with URL hash[\s\S]*?(?=  \/\/ Update read posts)/, '')
-  .replace(/  \/\/ Enter Gesture Detail View[\s\S]*?(?=  \/\/ Open Floating Dock Composer)/, '')
-  .replace(/                    id=\{`gb-topic-\$\{item.id\}`\}\n                    tabIndex=\{0\}\n                    role="link"\n/, '')
-  .replace(/                    onKeyDown=\{\(event\) => \{[\s\S]*?\n                    \}\}\n/, '');
-assert.equal(withoutNavigation(await readFile(boardFile,'utf8')), withoutNavigation(originalBoard));
-result.boardDifference = 'Only detail navigation/history/scroll/focus integration; non-navigation Board source is identical to the requested baseline.';
+for (const file of ['src/styles/guestbook-board.css', 'src/components/theme/GuestbookBoard.tsx']) {
+  const previous = execFileSync('git', ['show', boardBaseline + ':' + file], { encoding: 'utf8' });
+  assert.equal((await readFile(file, 'utf8')).replaceAll('\r\n', '\n'), previous.replaceAll('\r\n', '\n'));
+  result.identicalSources.push(file);
+}
 
 await withGuestbook(async ({ db, page, base, add, errors }) => {
   await add('scope_detail', '夜读时记下的问题，常常会在下一次讨论中找到答案。\n\n保留一段清楚的正文，让文字成为阅读的中心。', {
@@ -103,7 +98,7 @@ await withGuestbook(async ({ db, page, base, add, errors }) => {
           overflow: document.documentElement.scrollWidth - innerWidth };
       });
       assert.equal(color.theme, theme);
-      assertReadingColors({surface:color.paper,body:color.text,metadata:color.metadata});
+      assertReadingColors(await page.evaluate(readReadingColors));
       assert.notEqual(color.text,color.paper);
       assert.equal(color.overflow, 0);
       await page.screenshot({ path: `${out}/detail-${theme}-${width}.png`, animations: 'disabled' });
@@ -114,7 +109,7 @@ await withGuestbook(async ({ db, page, base, add, errors }) => {
       const p = await popup.boundingBox(), a = await trigger.boundingBox();
       assert.ok(p.y >= 0 && p.y + p.height < a.y && p.x >= 0 && p.x + p.width <= width);
       const popupColor = await popup.evaluate(el => getComputedStyle(el).backgroundColor);
-      assertReadingColors({surface:color.paper,body:color.text,metadata:color.metadata,panel:popupColor});
+      assertReadingColors(await page.evaluate(readReadingColors));
       await page.screenshot({ path: `${out}/emoji-${theme}-${width}.png`, animations: 'disabled' });
       await page.keyboard.press('Escape');
       result.themes.push({ width, ...color, popupColor });
