@@ -60,3 +60,17 @@
 | `.\node_modules\.bin\astro.cmd build --outDir dist-aligned`（隔离副本，静态构建） | 0（330 个页面） | `aligned-controls-build.log` |
 | `node scripts/verify-guestbook-targets.mjs`（`GESTURE_DIST` 指向 `site/dist-aligned`） | 0（320–1440 像素的八种宽度） | `aligned-controls-targets.log` |
 | `node scripts/verify-gesture-reading-interactions.mjs`（同一构建） | 0 | `aligned-controls-interactions.log` |
+
+## 留言簿与站点背景衔接
+
+- [x] 正文和时间轴一起透出站点背景。星空和深色雪景使用一层边缘渐隐的黑曜石底色，浅色雪景和纯净模式直接透出站点背景。浅色主题手动选星空时，阅读区使用适合深色背景的文字和控件配色。修复提交为 `31fbb1c` / `31fbb1cf5e12ec1663a4242964a5d5e2661b46f9`。
+- 已更新 [本机欢迎帖](http://127.0.0.1:55833/guestbook/?preview=obsidian#gesture-pinned_welcome_official)。在 920 像素宽窗口确认正文透明、黑曜石底色半透明、表态按钮高 44 像素并且可以打开面板。
+
+| 实际命令 | 退出码 | 日志 |
+| --- | --- | --- |
+| `.\node_modules\.bin\astro.cmd build --outDir dist-obsidian-final`（隔离副本，静态构建） | 0（330 个页面） | `obsidian-build-final.log` |
+| `node scripts/verify-gesture-reading-v2.mjs` | 0（32 张截图） | `obsidian-final-verify-gesture-reading-v2.log` |
+| `node scripts/verify-guestbook-targets.mjs` | 0（320–1440 像素的八种宽度） | `obsidian-final-verify-guestbook-targets.log` |
+| `node scripts/verify-gesture-scope.mjs` | 0 | `obsidian-final-verify-gesture-scope.log` |
+| `node scripts/verify-gesture-reading-interactions.mjs`（单独运行） | 0 | `obsidian-serial-verify-gesture-reading-interactions.log` |
+| `node scripts/verify-gesture-detail.mjs` | 1（父楼引导线对齐断言在改动前后的构建均失败） | `obsidian-verify-gesture-detail.log`、`obsidian-detail-baseline.log` |
