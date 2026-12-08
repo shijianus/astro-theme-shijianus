@@ -22,3 +22,18 @@
 - Local result: SUBMITTED_FOR_VISUAL_REVIEW. Review `comparison/index.html`, then follow `audit.md` for an interactive local session and physical mobile IME check.
 - Deployment: BLOCKED pending a verified isolated Preview environment and specific deployment authorization.
 - [x] Follow-up icon and reply hierarchy at `4ee85f7` / `4ee85f7975d679ba86c691f6659c44a5a7503f67`. [Live preview instructions, fresh screenshots, and browser checks](icon-review/README.md).
+
+## 留言簿按钮点击区域
+
+- [x] 详情页、楼层导航、表态面板、列表和发布编辑器的按钮采用至少 44 × 44 CSS 像素的点击区域。修复提交为 `c136049` / `c136049c0d180d1a4c4668b1028d86914ab2d4aa`。
+- 在预览中使用冻结的欢迎帖和隔离的本地 D1。浏览器验证覆盖 320、360、390、768、769、1024 和 1440 像素宽度，以及鼠标、模拟触控、键盘焦点和交互回归。
+- 日志相对于本机 `%LOCALAPPDATA%\Temp\epocanvas-gesture-verify-2d9e6bf2`。测试使用 `GESTURE_DIST` 指向该目录下的 `site/dist`。触控截图输出使用 `GESTURE_TARGET_SCREENSHOTS` 指向 `screenshots`。
+
+| 实际命令 | 退出码 | 日志 |
+| --- | --- | --- |
+| `.\node_modules\.bin\astro.cmd build`（`BLOG_BUILD_TARGET=static`，`PUBLIC_STATIC_EXPORT=1`，检出基线加本次修复） | 0（330 个页面） | `build.log` |
+| `node scripts/verify-guestbook-targets.mjs` | 0 | `targets.log` |
+| `node scripts/verify-gesture-reading-interactions.mjs` | 0 | `interactions.log` |
+| `node scripts/verify-gesture-reading-v2.mjs`（`GESTURE_PHASE=after`） | 0（32 张截图） | `visual-regression.log` |
+
+工作区直接构建遇到实验田的 `StudioComposer` 导入缺失（退出码 `-1073740791`，日志 `%TEMP%\epocanvas-gesture-targets-build.log`）。在隔离副本构建后已比对四个运行时文件与修复提交的内容。线上部署待授权。
