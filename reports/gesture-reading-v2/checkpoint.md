@@ -48,3 +48,15 @@
 | `.\node_modules\.bin\astro.cmd build --outDir dist-controls`（同一隔离副本和构建变量） | 0（330 个页面） | `visible-controls-build.log` |
 | `node scripts/verify-guestbook-targets.mjs`（`GESTURE_DIST` 指向 `site/dist-controls`） | 0（320–1440 像素的八种宽度） | `visible-controls-targets.log` |
 | `node scripts/verify-gesture-reading-interactions.mjs`（同一构建） | 0 | `visible-controls-interactions.log` |
+
+## 按 LinuxDo 的比例对齐楼层操作
+
+- [x] 在 1440 像素宽窗口测量 [LinuxDo 公开主题](https://linux.do/t/topic/3208166)。正文和操作图标均为 16 像素。相邻图标按钮约宽 38 像素、间隔 4 像素，默认背景透明。讨论摘要按钮约高 41 像素。
+- 同一页内将图标统一为 17 像素，操作采用 44 像素点击区域和等距列，回复文字采用 15 像素。没有更多操作的楼层保留该列，常用操作继续与主帖对齐。讨论速览和时间轴保留细边框。修复提交为 `1e6c875` / `1e6c875b610d77bd8e76baa2cdfad0d0b946a9ce`。
+- [本机欢迎帖](http://127.0.0.1:55833/guestbook/?preview=aligned-controls#gesture-pinned_welcome_official) 已更新。在 920 像素宽窗口核对前两楼的列位置、按钮背景和表态操作。
+
+| 实际命令 | 退出码 | 日志 |
+| --- | --- | --- |
+| `.\node_modules\.bin\astro.cmd build --outDir dist-aligned`（隔离副本，静态构建） | 0（330 个页面） | `aligned-controls-build.log` |
+| `node scripts/verify-guestbook-targets.mjs`（`GESTURE_DIST` 指向 `site/dist-aligned`） | 0（320–1440 像素的八种宽度） | `aligned-controls-targets.log` |
+| `node scripts/verify-gesture-reading-interactions.mjs`（同一构建） | 0 | `aligned-controls-interactions.log` |
