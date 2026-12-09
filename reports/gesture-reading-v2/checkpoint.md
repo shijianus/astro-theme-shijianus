@@ -87,3 +87,17 @@
 | `node scripts/verify-gesture-reading-v2.mjs`（同一构建） | 0（32 张截图） | `centered-verify-gesture-reading-v2.log` |
 | `node scripts/verify-gesture-reading-interactions.mjs`（同一构建） | 0 | `centered-verify-gesture-reading-interactions.log` |
 | `node --input-type=module`（本机预览几何和楼层跳转验证） | 0 | `centered-local-preview.log` |
+
+## 统一发布与 Pulse
+
+- [x] 主帖和所有子楼层共用发布编辑器，使用主 Gesture 的 Boost 字数上限（默认 16，可配置为 8–32 的整数）。上限计入 Boost 范围，超过上限、显式引用或图片内容发布为 SubGesture。子楼层按时间顺序平铺并记录关联楼层。实现提交 `ad4e42946c7907608d5bb6af26c9e8bddbdc5bbf`，实际时间轴间距测试修正 `e96af986f7b3fac02e2fbc34292fcd4216ce2903`。
+- [本机预览](http://127.0.0.1:55834/guestbook/#gesture-pinned_welcome_official) 使用新版接口和独立本地数据库。
+
+| 实际命令 | 退出码 | 日志 |
+| --- | --- | --- |
+| `.\node_modules\.bin\astro.cmd build --outDir dist-unified`（隔离副本） | 0（330 个页面） | `unified-publish-build.log` |
+| `node scripts/verify-gesture-publish.mjs` | 0 | `unified-serial-verify-gesture-publish.log` |
+| `node scripts/verify-guestbook-targets.mjs` | 0（11 种宽度） | `unified-verify-guestbook-targets.log` |
+| `node scripts/verify-gesture-reading-interactions.mjs` | 0 | `unified-serial-verify-gesture-reading-interactions.log` |
+| `node scripts/verify-gesture-reading-v2.mjs` | 0（32 张截图） | `unified-serial-verify-gesture-reading-v2.log` |
+| `node scripts/verify-gesture-detail.mjs` | 0 | `unified-serial-verify-gesture-detail-final.log` |
