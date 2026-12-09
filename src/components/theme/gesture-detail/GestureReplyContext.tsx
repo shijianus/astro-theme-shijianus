@@ -59,7 +59,7 @@ export function GestureReplyContext({
   return (
     <div
       className={`gd-reply-context is-${variant}`}
-      aria-label={isParent ? '被回复的原贴' : '直接回复列表'}
+      aria-label={isParent ? '关联楼层' : '直接关联的 SubGesture'}
     >
       {visibleNodes.map((node, idx) => {
         const nestedCount = !isParent && childrenMap ? (childrenMap.get(node.id)?.length || 0) : 0;
@@ -135,10 +135,10 @@ export function GestureReplyContext({
                     <button
                       type="button"
                       className="gd-context-followup-btn"
-                      aria-label={`跳至第 ${node.floorIndex} 楼并查看 ${nestedCount} 条后续回复`}
+                      aria-label={`跳至第 ${node.floorIndex} 楼并查看 ${nestedCount} 条后续 SubGesture`}
                       onClick={() => onJumpAndExpandChildren?.(node.floorIndex!, node.id, origin)}
                     >
-                      <span>{nestedCount} 条后续回复</span>
+                      <span>{nestedCount} 条后续 SubGesture</span>
                       <span aria-hidden="true">→</span>
                     </button>
                   )}
@@ -154,8 +154,8 @@ export function GestureReplyContext({
           type="button"
           className="gd-context-parent-collapse"
           onClick={onCollapse}
-          aria-label="收起被回复楼层"
-          title="收起被回复楼层"
+          aria-label="收起关联楼层"
+          title="收起关联楼层"
         >
           <IconCaretDownFilled size={12} />
         </button>
@@ -167,15 +167,15 @@ export function GestureReplyContext({
               className="gd-context-more-btn"
               onClick={() => setLimit((prev) => prev + 8)}
             >
-              查看更多直接回复
+              查看更多 SubGesture
             </button>
           )}
           <button
             type="button"
             className="gd-context-collapse"
             onClick={onCollapse}
-            aria-label="收起直接回复"
-            title="收起直接回复"
+            aria-label="收起 SubGesture"
+            title="收起 SubGesture"
           >
             <IconCaretUpFilled size={12} />
           </button>

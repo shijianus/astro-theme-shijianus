@@ -35,6 +35,7 @@ export type BlogComment = {
   quoteId?: string | null;
   quote?: CommentQuote | null;
   postType: PostType;
+  boostLimit?: number;
   tag?: string;
   authorId: string;
   authorName: string;
@@ -281,6 +282,7 @@ export async function createComment(params: {
   slug: string;
   message: string;
   postType?: PostType;
+  boostLimit?: number;
   tag?: string;
   parentId?: string | null;
   quoteId?: string | null;
@@ -318,6 +320,7 @@ export async function createComment(params: {
         slug: params.slug,
         message: params.message,
         postType: params.postType || 'comment',
+        boostLimit: params.boostLimit,
         tag: params.tag || 'general',
         parentId: params.parentId || undefined,
         quoteId: params.quoteId || undefined,

@@ -1,4 +1,5 @@
 import {
+  BOOST_LIMIT,
   CLEAN_STARTER_BOOSTS,
   CLEAN_STARTER_OP_MESSAGE,
   CLEAN_STARTER_QUOTE_EXCERPT,
@@ -16,6 +17,7 @@ export interface RawCommentRow {
   post_type: 'comment' | 'gesture' | 'boost' | 'emoji' | 'moment_like';
   tag?: string;
   title?: string | null;
+  boost_limit?: number | null;
   tags?: string | null;
   edit_count?: number;
   views_count?: number;
@@ -199,6 +201,7 @@ export async function ensureGestureTables(db?: D1DatabaseLike) {
     const alterStatements = [
       `ALTER TABLE comments ADD COLUMN tag TEXT DEFAULT 'general';`,
       `ALTER TABLE comments ADD COLUMN title TEXT DEFAULT NULL;`,
+      `ALTER TABLE comments ADD COLUMN boost_limit INTEGER DEFAULT 16;`,
       `ALTER TABLE comments ADD COLUMN tags TEXT DEFAULT '[]';`,
       `ALTER TABLE comments ADD COLUMN reply_to_id TEXT DEFAULT NULL;`,
       `ALTER TABLE comments ADD COLUMN edit_count INTEGER DEFAULT 0;`,
@@ -353,6 +356,9 @@ export function mapRowToClientComment(
     postType: row.post_type || 'comment',
     tag: row.tag || 'general',
     title: row.title || null,
+    ...(row.post_slug === 'guestbook' && !row.parent_id && row.post_type === 'gesture'
+      ? { boostLimit: row.boost_limit ?? BOOST_LIMIT }
+      : {}),
     tags: tagsParsed,
     editCount: Number(row.edit_count || 0),
     viewsCount: Number(row.views_count || 0),

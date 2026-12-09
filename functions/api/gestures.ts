@@ -2,6 +2,8 @@ import { sha256Hex } from '../_lib/hash.ts';
 import { fetchThreadBoosts } from '../_lib/gesture-detail-store.ts';
 import { collectGestureLinks, resolveGestureLinks } from '../_lib/gesture-links.ts';
 import {
+  BOOST_LIMIT,
+  discussionPostType,
   gestureTimestamp,
   normalizeBoostDisplay,
   normalizeStarterMessage,
@@ -384,8 +386,35 @@ export async function onRequest(context: {
     return jsonResponse(request, env, { ok: true, clickCount });
   }
 
-  // 1. CREATE SUBGESTURE REPLY
-  if (action === 'reply') {
+  const saveBoost = async (gestureId: string, content: string) => {
+    const actor = resolveActor();
+    const row: RawBoostRow = {
+      id: generateSecureId('bst', 8),
+      gesture_id: gestureId,
+      user_id: actor.authorId,
+      author_name: actor.authorName,
+      author_avatar: actor.authorAvatar,
+      content,
+      created_at: new Date().toISOString(),
+    };
+    if (env.DB) {
+      await env.DB.prepare(
+        'INSERT INTO boosts (id, gesture_id, user_id, author_name, author_avatar, content, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
+      ).bind(row.id, row.gesture_id, row.user_id, row.author_name, row.author_avatar, row.content, row.created_at).run();
+    } else {
+      memoryBoostsStore.set(row.id, row);
+      syncDevStore('save');
+    }
+    return jsonResponse(request, env, {
+      ok: true,
+      boost: {
+        id: row.id, gestureId, userId: row.user_id, authorName: row.author_name,
+        authorAvatar: row.author_avatar, content: row.content, createdAt: row.created_at,
+      },
+    });
+  };
+
+  if (action === 'publish' || action === 'reply') {
     const rootId = String(payload.rootId || payload.parentId || '').trim();
     const replyToId = payload.replyToId ? String(payload.replyToId).trim() : rootId;
     const rawMessage = String(payload.message || '').trim();
@@ -396,10 +425,10 @@ export async function onRequest(context: {
       return jsonResponse(request, env, { ok: false, error: '缺少主贴文 ID (rootId)' }, { status: 400 });
     }
     if (!rawMessage || rawMessage.length < 1) {
-      return jsonResponse(request, env, { ok: false, error: '回复内容不能为空' }, { status: 400 });
+      return jsonResponse(request, env, { ok: false, error: '发布内容不能为空' }, { status: 400 });
     }
     if (rawMessage.length > 5000) {
-      return jsonResponse(request, env, { ok: false, error: '回复内容不能超过 5000 字' }, { status: 400 });
+      return jsonResponse(request, env, { ok: false, error: '发布内容不能超过 5000 字' }, { status: 400 });
     }
 
     if (env.DB) await ensureGestureTables(env.DB);
@@ -410,11 +439,14 @@ export async function onRequest(context: {
     if (!root || root.post_slug !== 'guestbook' || root.parent_id || root.post_type === 'boost' || !['published','pinned'].includes(root.status)) {
       return jsonResponse(request, env, { ok: false, error: '讨论不存在' }, { status: 404 });
     }
-    const inThread = (n?: RawCommentRow | null) => n && (n.id === rootId || n.parent_id === rootId) && n.post_type !== 'boost' && ['published','pinned'].includes(n.status);
+    const inThread = (n?: RawCommentRow | null) => n && n.post_slug === 'guestbook' && (n.id === rootId || n.parent_id === rootId) && n.post_type !== 'boost' && ['published','pinned'].includes(n.status);
     const parent = replyToId === rootId ? root : await findNode(replyToId);
     const quoted = quoteId ? (quoteId === replyToId ? parent : await findNode(quoteId)) : null;
     if (!inThread(parent) || (quoteId && !inThread(quoted))) {
       return jsonResponse(request, env, { ok: false, error: '引用或回复目标不在当前讨论中' }, { status: 400 });
+    }
+    if (action === 'publish' && discussionPostType(rawMessage, root.boost_limit ?? BOOST_LIMIT, Boolean(quoteId)) === 'boost') {
+      return saveBoost(replyToId, rawMessage);
     }
     const quoteSource = quoted ? JSON.stringify({ id: quoted.id, authorName: quoted.author_name, authorAvatar: quoted.author_avatar, excerpt: quoted.message.slice(0, 100) }) : '';
 
@@ -530,43 +562,7 @@ export async function onRequest(context: {
     const target = env.DB ? await env.DB.prepare('SELECT post_slug, status, post_type FROM comments WHERE id=?').bind(gestureId).first<RawCommentRow>() : memoryFallbackStore.get(gestureId);
     if (!target || target.post_slug !== 'guestbook' || target.post_type === 'boost' || !['published','pinned'].includes(target.status))
       return jsonResponse(request, env, { ok: false, error: '目标楼层不存在' }, { status: 404 });
-    const actor = resolveActor();
-    const boostId = generateSecureId('bst', 8);
-    const nowIso = new Date().toISOString();
-    const boostRow: RawBoostRow = {
-      id: boostId,
-      gesture_id: gestureId,
-      user_id: actor.authorId,
-      author_name: actor.authorName,
-      author_avatar: actor.authorAvatar,
-      content,
-      created_at: nowIso,
-    };
-
-    if (env.DB) {
-      await ensureGestureTables(env.DB);
-      await env.DB.prepare(`
-        INSERT INTO boosts (id, gesture_id, user_id, author_name, author_avatar, content, created_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?)
-      `).bind(boostRow.id, boostRow.gesture_id, boostRow.user_id, boostRow.author_name, boostRow.author_avatar, boostRow.content, boostRow.created_at).run();
-    } else {
-
-      memoryBoostsStore.set(boostId, boostRow);
-      syncDevStore('save');
-    }
-
-    return jsonResponse(request, env, {
-      ok: true,
-      boost: {
-        id: boostRow.id,
-        gestureId: boostRow.gesture_id,
-        userId: boostRow.user_id,
-        authorName: boostRow.author_name,
-        authorAvatar: boostRow.author_avatar,
-        content: boostRow.content,
-        createdAt: boostRow.created_at,
-      },
-    });
+    return saveBoost(gestureId, content);
   }
 
   // 3. REACT (EMOJI AGGREGATION & USER BREAKDOWN)

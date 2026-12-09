@@ -1,0 +1,1 @@
+ALTER TABLE comments ADD COLUMN boost_limit INTEGER DEFAULT 16;

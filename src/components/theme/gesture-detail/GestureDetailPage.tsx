@@ -8,16 +8,15 @@ import {
   IconLinkBold,
   IconReplyFilled,
 } from './GestureIcons';
-import { normalizeStarterMessage, parseGestureHash } from '../../../lib/gesture-text';
+import { BOOST_LIMIT, normalizeStarterMessage, parseGestureHash } from '../../../lib/gesture-text';
 import {
-  createScopedBoost,
   deleteGestureNode,
   editGestureNode,
   extractOpTitle,
   fetchGestureDetail,
   getOrCreateGestureSessionToken,
   reactToGesture,
-  replyToGesture,
+  publishToGesture,
   toggleGestureSubscription,
   type GestureDetailResponse,
   type GestureNode,
@@ -333,7 +332,6 @@ function GestureDetailThread({
   function renderFloor(
     node: GestureNode,
     body: string,
-    previousFloorId: string | null = null,
     nextFloorId: string | null = null,
   ) {
     const floor = node.floorIndex!;
@@ -343,7 +341,6 @@ function GestureDetailThread({
         key={node.id}
         node={node}
         rootId={op?.id || gestureId}
-        previousFloorId={previousFloorId}
         nextFloorId={nextFloorId}
         floorIndex={floor}
         isOp={floor === 1}
@@ -367,9 +364,6 @@ function GestureDetailThread({
         onReact={async (id, emoji) => {
           await mutate(reactToGesture({ id, emoji, identity }));
         }}
-        onAddBoost={(id, value) =>
-          mutate(createScopedBoost({ gestureId: id, content: value, identity }), 'Boost 已发表')
-        }
         onReplyFloor={(target) => {
           setContact(target);
           focusComposer();
@@ -474,7 +468,6 @@ function GestureDetailThread({
             {renderFloor(
               op,
               title.bodyWithoutLeadingHeading,
-              null,
               activePage === 0 ? (slice[0]?.id ?? null) : null,
             )}
 
@@ -487,19 +480,18 @@ function GestureDetailThread({
               />
             )}
 
-            {hot && filtered.length === 0 && <p className="gd-empty-box">暂无热门回复</p>}
+            {hot && filtered.length === 0 && <p className="gd-empty-box">暂无热门 SubGesture</p>}
 
             {slice.map((n, idx) =>
               renderFloor(
                 n,
                 n.message,
-                idx === 0 ? (activePage === 0 ? op.id : null) : slice[idx - 1].id,
                 slice[idx + 1]?.id ?? null,
               ),
             )}
 
             {pages > 1 && (
-              <nav className="gd-pages" aria-label="回复分页">
+              <nav className="gd-pages" aria-label="SubGesture 分页">
                 <button
                   type="button"
                   disabled={activePage === 0}
@@ -563,7 +555,7 @@ function GestureDetailThread({
                   }}
                 >
                   <IconReplyFilled size={14} />
-                  <span>回复</span>
+                  <span>发布</span>
                 </button>
               </div>
             </footer>
@@ -571,6 +563,7 @@ function GestureDetailThread({
             <GestureInlineReplyComposer
               draftKey={`gesture-reply-draft:${gestureId}`}
               replyTarget={contact}
+              boostLimit={op.boostLimit ?? BOOST_LIMIT}
               quoteTarget={quote}
               textareaRef={textarea}
               onToast={onToast}
@@ -578,16 +571,26 @@ function GestureDetailThread({
               onClearQuoteTarget={() => setQuote(null)}
               onSubmit={async (payload) => {
                 try {
-                  const res = await replyToGesture({
+                  const res = await publishToGesture({
                     ...payload,
                     rootId: gestureId,
                     tag: op.tag,
                     identity,
                   });
-                  if (!res.ok || !res.subGesture) {
-                    onToast(res.error || '回复失败');
+                  if (!res.ok || (!res.subGesture && !res.boost)) {
+                    onToast(res.error || '发布失败');
                     return false;
                   }
+                  if (res.boost) {
+                    await refresh();
+                    const target = byId.get(res.boost.gestureId);
+                    if (target?.floorIndex) go(target.floorIndex);
+                    setContact(null);
+                    setQuote(null);
+                    onToast('Boost 已发布');
+                    return true;
+                  }
+                  if (!res.subGesture) return false;
                   onSyncNewComment({
                     ...res.subGesture,
                     showLocation: false,
@@ -608,10 +611,10 @@ function GestureDetailThread({
                     setPage(Math.floor((created.floorIndex - 2) / PAGE_SIZE));
                     setJump({ floor: created.floorIndex });
                   }
-                  onToast('回复已发表');
+                  onToast('SubGesture 已发布');
                   return true;
                 } catch {
-                  onToast('回复失败，请重试');
+                  onToast('发布失败，请重试');
                   return false;
                 }
               }}

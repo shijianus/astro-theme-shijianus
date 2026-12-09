@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { uploadCommentImage } from '../../../lib/comment-client';
 import { renderGestureMarkdown } from '../../../lib/gesture-markdown';
+import { boostLength, discussionPostType } from '../../../lib/gesture-text';
 import type { GestureNode, GestureQuote } from '../../../lib/gesture-detail-client';
 import { IconCloseBold, IconCommentFilled, IconSendFilled } from './GestureIcons';
 
@@ -22,6 +23,7 @@ const COMPACT_EMOJI_LIST = [
 
 interface GestureInlineReplyComposerProps {
   draftKey: string;
+  boostLimit: number;
   replyTarget: GestureNode | null;
   quoteTarget: GestureQuote | null;
   onClearReplyTarget: () => void;
@@ -38,6 +40,7 @@ interface GestureInlineReplyComposerProps {
 
 export function GestureInlineReplyComposer({
   draftKey,
+  boostLimit,
   replyTarget,
   quoteTarget,
   onClearReplyTarget,
@@ -59,6 +62,9 @@ export function GestureInlineReplyComposer({
   const inFlight = useRef(false);
   const emojiButton = useRef<HTMLButtonElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const length = boostLength(message);
+  const body = message.trim() + images.map((src) => `\n![图片](${src})`).join('');
+  const kind = discussionPostType(body, boostLimit, Boolean(quoteTarget)) === 'boost' ? 'Boost' : 'SubGesture';
 
   useEffect(() => {
     try {
@@ -105,13 +111,9 @@ export function GestureInlineReplyComposer({
   const handleFormSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (inFlight.current || uploading) return;
-    let body = message.trim();
-    if (!body) {
-      onToast('⚠️ 请输入回复内容');
+    if (!body.trim()) {
+      onToast('请输入发布内容');
       return;
-    }
-    if (images.length > 0) {
-      body += images.map((src) => `\n![image](${src})`).join('');
     }
     inFlight.current = true;
     setSubmitting(true);
@@ -127,7 +129,7 @@ export function GestureInlineReplyComposer({
         setMessage('');
         setImages([]);
         setPreviewTab('write');
-      } else setSubmitError('回复未发送，内容已保留，请重试。');
+      } else setSubmitError('发布失败，内容已保留，请重试。');
     } catch { setSubmitError('网络异常，内容已保留，请重试。'); }
     finally { inFlight.current = false; setSubmitting(false); }
   };
@@ -137,14 +139,14 @@ export function GestureInlineReplyComposer({
       <div className="gd-reply-composer__head">
         <span className="gd-reply-composer__title">
           <IconCommentFilled size={15} />
-          <span>参与讨论回复</span>
+          <span>发布到讨论</span>
         </span>
 
         <div className="gd-reply-composer__targets">
           {replyTarget && (
             <span className="gd-composer-chip">
-              <span>回复 @{replyTarget.authorName}</span>
-              <button type="button" onClick={onClearReplyTarget} aria-label="取消回复对象">
+              <span>发布到 @{replyTarget.authorName}</span>
+              <button type="button" onClick={onClearReplyTarget} aria-label="清除发布对象">
                 <IconCloseBold size={11} />
               </button>
             </span>
@@ -221,7 +223,7 @@ export function GestureInlineReplyComposer({
         </div>
 
         {showEmoji && (
-          <GesturePopover anchor={emojiButton} label="回复表情" onClose={() => setShowEmoji(false)}><div className="gd-emoji-grid">
+          <GesturePopover anchor={emojiButton} label="插入表情" onClose={() => setShowEmoji(false)}><div className="gd-emoji-grid">
             {COMPACT_EMOJI_LIST.map((em) => (
               <button
                 key={em}
@@ -241,14 +243,14 @@ export function GestureInlineReplyComposer({
         {previewTab === 'write' ? (
           <textarea
             ref={textareaRef}
-            aria-label="回复内容"
+            aria-label="发布内容"
             rows={3}
             value={message}
             onChange={(e) => setMessage(e.target.value)}
             placeholder={
               replyTarget
-                ? `回复 @${replyTarget.authorName}...（支持 Markdown，可用 # / ## 排版）`
-                : '写下你的回复...（支持 Markdown，可用 # / ## 排版）'
+                ? `发布到 @${replyTarget.authorName}…（支持 Markdown，可用 # / ## 排版）`
+                : '写下你想发布的内容…（支持 Markdown，可用 # / ## 排版）'
             }
             className="gd-reply-textarea"
           />
@@ -283,14 +285,17 @@ export function GestureInlineReplyComposer({
 
         {submitError && <p className="gd-error-banner" role="alert">{submitError}</p>}
         <div className="gd-reply-composer__foot">
-          <span className="gd-char-count">字数: {message.length}</span>
+          <div className="gd-publish-meta">
+            <span className="gd-publish-kind" role="status">{body.trim() ? kind : 'Boost / SubGesture'}</span>
+            <span className="gd-char-count">{length} 字 · Boost 上限 {boostLimit} 字</span>
+          </div>
           <button
             type="submit"
-            disabled={submitting || uploading || !message.trim()}
+            disabled={submitting || uploading || !body.trim()}
             className="gd-submit-reply-btn"
           >
             <IconSendFilled size={13} />
-            <span>{submitting ? '发表中...' : '发表回复'}</span>
+            <span>{submitting ? '发布中…' : '发布'}</span>
           </button>
         </div>
       </form>

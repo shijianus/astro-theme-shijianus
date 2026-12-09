@@ -69,7 +69,10 @@ export async function withGuestbook(test) {
         res.writeHead(404).end();
       }
     });
-    await new Promise((done) => server.listen(0, '127.0.0.1', done));
+    await new Promise((done, reject) => {
+      server.once('error', reject);
+      server.listen(Number(process.env.GESTURE_PORT || 0), '127.0.0.1', done);
+    });
     const base = 'http://127.0.0.1:' + server.address().port;
     browser = await chromium.launch();
     const ctx = await browser.newContext({

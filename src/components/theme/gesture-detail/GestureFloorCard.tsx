@@ -9,7 +9,6 @@ import {
 import { renderGestureMarkdown } from '../../../lib/gesture-markdown';
 import { GestureAvatar } from './GestureAvatar';
 import {
-  IconBoltFilled,
   IconBookmarkFilled,
   IconCaretDownFilled,
   IconCaretUpFilled,
@@ -30,7 +29,6 @@ import { GestureReplyContext } from './GestureReplyContext';
 interface GestureFloorCardProps {
   node: GestureNode;
   rootId: string;
-  previousFloorId?: string | null;
   nextFloorId?: string | null;
   isOp: boolean;
   floorIndex: number;
@@ -49,7 +47,6 @@ interface GestureFloorCardProps {
   initialExpansion?: { parent: boolean; parentDepth?: number; children: boolean };
   onRememberExpansion: (state: { parent: boolean; parentDepth?: number; children: boolean }) => void;
   onReact: (nodeId: string, emoji: string) => void;
-  onAddBoost: (gestureId: string, content: string) => Promise<boolean>;
   onReplyFloor: (node: GestureNode) => void;
   onJumpToFloor: (targetFloorIndex: number, originFloorIndex: number) => void;
   onJumpAndExpandChildren?: (targetFloorIndex: number, targetNodeId: string, originFloorIndex: number) => void;
@@ -63,7 +60,6 @@ interface GestureFloorCardProps {
 export function GestureFloorCard({
   node,
   rootId,
-  previousFloorId = null,
   nextFloorId = null,
   isOp,
   floorIndex,
@@ -82,7 +78,6 @@ export function GestureFloorCard({
   initialExpansion,
   onRememberExpansion,
   onReact,
-  onAddBoost,
   onReplyFloor,
   onJumpToFloor,
   onJumpAndExpandChildren,
@@ -92,7 +87,6 @@ export function GestureFloorCard({
   onCopyLink,
   onZoomImage,
 }: GestureFloorCardProps) {
-  const [boostComposerOpen, setBoostComposerOpen] = useState(false);
   const [parentChainDepth, setParentChainDepth] = useState(
     initialExpansion?.parentDepth || (initialExpansion?.parent ? 1 : 0),
   );
@@ -118,17 +112,10 @@ export function GestureFloorCard({
   const badges = resolveAuthorBadges(node);
   const editCount = Number(node.editCount || 0);
   const parentExpanded = parentChainDepth > 0;
-  // Strictly follow LinuxDo restraint: hide [↪] for direct OP replies or replies directly below their target floor.
-  const isDirectReplyToOp =
-    !replyParentNode || replyParentNode.id === rootId || replyParentNode.floorIndex === 1;
-  const isImmediatelyBelowParent =
-    Boolean(replyParentNode) &&
-    (replyParentNode!.floorIndex === floorIndex - 1 ||
-      (Boolean(previousFloorId) && replyParentNode!.id === previousFloorId));
   const showReplyTargetBadge =
-    !isOp && Boolean(replyParentNode) && !isDirectReplyToOp && !isImmediatelyBelowParent;
+    !isOp && Boolean(replyParentNode && replyParentNode.id !== rootId);
 
-  // Adjacent floor anti-duplication: suppress "1 条回复 ▾" when the sole reply sits immediately below in the stream.
+  // The next floor already shows the only directly linked SubGesture.
   const isSingleReplyDirectlyBelow =
     directReplies.length === 1 &&
     (directReplies[0].floorIndex === floorIndex + 1 ||
@@ -290,7 +277,7 @@ export function GestureFloorCard({
           <GestureAvatar
             name={node.authorName}
             avatar={node.authorAvatar}
-            size={isOp ? 48 : 44}
+            size={48}
             isOwner={badges.isOwner}
           />
         </div>
@@ -309,7 +296,7 @@ export function GestureFloorCard({
                   type="button"
                   className={`gd-reply-target-pill ${parentExpanded ? 'is-expanded' : ''}`}
                   onClick={toggleNestedParent}
-                  title={parentExpanded ? '收起被回复楼层' : `原地展开 ${replyParentNode.authorName} 的楼层`}
+                  title={parentExpanded ? '收起关联楼层' : `原地展开 ${replyParentNode.authorName} 的楼层`}
                   aria-expanded={parentExpanded}
                 >
                   <IconShareForwardFilled size={12} />
@@ -445,7 +432,7 @@ export function GestureFloorCard({
               }}
               aria-expanded={directRepliesExpanded}
             >
-              <span>{directReplies.length} 条回复</span>
+              <span>{directReplies.length} 条 SubGesture</span>
               {directRepliesExpanded ? <IconCaretUpFilled size={12} /> : <IconCaretDownFilled size={12} />}
             </button>
           )}
@@ -469,16 +456,6 @@ export function GestureFloorCard({
             aria-label="复制贴文锚点链接"
           >
             {copiedJustNow ? <IconCheckBold size={15} /> : <IconLinkBold size={15} />}
-          </button>
-
-          <button
-            type="button"
-            className={`gd-icon-btn ${boostComposerOpen ? 'is-active' : ''}`}
-            onClick={() => setBoostComposerOpen((prev) => !prev)}
-            title="发送 Boost 短评"
-            aria-label="发送 Boost 短评"
-          >
-            <IconBoltFilled size={15} />
           </button>
 
           {(isOp || canManage) && (
@@ -568,23 +545,18 @@ export function GestureFloorCard({
             type="button"
             className="gd-icon-btn is-reply-primary"
             onClick={() => onReplyFloor(node)}
-            title={isOp ? '回复主贴' : '回复该楼层'}
-            aria-label={isOp ? '回复主贴' : '回复该楼层'}
+            title={isOp ? '发布到主帖' : '发布到该楼层'}
+            aria-label={isOp ? '发布到主帖' : '发布到该楼层'}
           >
             <IconReplyFilled size={15} />
-            <span>回复</span>
+            <span>发布</span>
           </button>
         </div>
       </div>
 
       {/* Boost follows the shared content axis and wraps within the reading column. */}
       <GestureBoostSection
-        gestureId={node.id}
-        isOp={isOp}
         boosts={boosts}
-        composerOpen={boostComposerOpen}
-        onComposerOpenChange={setBoostComposerOpen}
-        onAddBoost={onAddBoost}
       />
 
       {/* Direct replies keep one flat context level on the shared content axis. */}

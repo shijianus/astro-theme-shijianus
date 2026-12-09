@@ -46,11 +46,11 @@ await withGuestbook(async({page,base,db,add,ctx,errors})=>{
   await expect(page.locator('#floor-1003 .gd-quote-card')).toContainText('本地读者 0');
   await expect(page.locator('#floor-1003 .gd-floor-markdown')).toContainText('<img src=x onerror=alert(1)>');
   assert.equal(await page.locator('#floor-1003 .gd-floor-markdown img').count(),0);
-  await page.locator('#floor-1003 [aria-label="回复该楼层"]').click();
+  await page.locator('#floor-1003 [aria-label="发布到该楼层"]').click();
   await expect(page.locator('.gd-composer-chip')).toContainText(quoted.authorName);
-  const draft='失败也应保留这段本地草稿。';
+  const draft='测试发布失败时应该保留编辑器里的这一整段本地草稿。';
   await page.locator('.gd-reply-textarea').fill(draft);
-  const fail=async route=>route.request().method()==='POST'&&route.request().postDataJSON()?.action==='reply'
+  const fail=async route=>route.request().method()==='POST'&&route.request().postDataJSON()?.action==='publish'
     ?route.fulfill({status:503,contentType:'application/json',body:JSON.stringify({ok:false,error:'本地模拟网络失败'})}):route.continue();
   await page.route('**/api/gestures',fail);
   await page.locator('.gd-submit-reply-btn').click();
@@ -66,7 +66,7 @@ await withGuestbook(async({page,base,db,add,ctx,errors})=>{
   await expect(page.locator('.gd-composer-chip')).toContainText(quoted.authorName);
   await page.unroute('**/api/gestures',fail);
   let submissions=0;
-  const count=req=>{if(req.method()==='POST'&&req.url().endsWith('/api/gestures')&&req.postDataJSON()?.action==='reply')submissions++;};
+  const count=req=>{if(req.method()==='POST'&&req.url().endsWith('/api/gestures')&&req.postDataJSON()?.action==='publish')submissions++;};
   page.on('request',count);
   await page.locator('.gd-reply-composer form').evaluate(form=>{
     form.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));
@@ -183,7 +183,7 @@ await withGuestbook(async({page,base,db,add,ctx,errors})=>{
   await page.keyboard.press('Escape');
   await expect(page.locator('.shijianus-music-pocket__panel')).toHaveCount(0);
   result.checks.push('native search opens, accepts query and closes; progress dock yields to search; original music panel opens and closes without playback or remote writes');
-  await page.locator('#floor-2 [aria-label="回复该楼层"]').click();
+  await page.locator('#floor-2 [aria-label="发布到该楼层"]').click();
   await page.locator('.gd-reply-textarea').fill('本地缩短视口草稿');
   await page.setViewportSize({width:360,height:480});
   await page.locator('.gd-reply-textarea').scrollIntoViewIfNeeded();

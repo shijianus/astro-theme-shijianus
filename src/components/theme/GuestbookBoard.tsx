@@ -39,6 +39,7 @@ import {
   type CommentIdentity,
 } from '../../lib/comment-client';
 import { renderCommentMarkdown } from '../../lib/comment-markdown';
+import { BOOST_LIMIT, MAX_BOOST_LIMIT, MIN_BOOST_LIMIT, PULSE_LABEL, isBoostLimit } from '../../lib/gesture-text';
 import { resolveAuthorBadges } from '../../lib/gesture-client';
 import { GestureDetailPage } from './gesture-detail/GestureDetailPage';
 
@@ -426,6 +427,7 @@ export function GuestbookBoard() {
 
   // Unified Draft inputs for Composer (Intelligently detects Boost vs Gesture)
   const [composerTitle, setComposerTitle] = useState('');
+  const [composerBoostLimit, setComposerBoostLimit] = useState(String(BOOST_LIMIT));
   const [composerText, setComposerText] = useState('');
   const [composerDimension, setComposerDimension] = useState<string>('all');
   const [composerTagsList, setComposerTagsList] = useState<string[]>([]);
@@ -929,6 +931,11 @@ export function GuestbookBoard() {
         }
       } else {
         // Gesture Mode
+        const boostLimit = Number(composerBoostLimit);
+        if (!isBoostLimit(boostLimit)) {
+          setComposerError('Boost 字数上限须为 8–32 的整数');
+          return;
+        }
         if (text.length < 8 && !composerTitle.trim()) {
           setComposerError('至少需要 8 字');
           setComposerSubmitting(false);
@@ -959,6 +966,7 @@ export function GuestbookBoard() {
           slug: 'guestbook',
           message: finalMessage,
           postType: 'gesture',
+          boostLimit,
           tag: composerDimension !== 'all' ? composerDimension : 'tech',
           author: identity || undefined,
         });
@@ -967,6 +975,7 @@ export function GuestbookBoard() {
           setDbComments((prev) => [res.comment!, ...prev]);
           setShowComposer(false);
           setComposerTitle('');
+          setComposerBoostLimit(String(BOOST_LIMIT));
           setComposerText('');
           setComposerTagsList([]);
           setComposerTagInput('');
@@ -1446,13 +1455,13 @@ export function GuestbookBoard() {
                     {/* Right: Metrics & Bookmark */}
                     <div className="gb-gesture-row__right">
                       {/* Replies count */}
-                      <div className="gb-gesture-metric is-replies" title="跟帖回复数">
+                      <div className="gb-gesture-metric is-replies" title="SubGesture 数量">
                         <MessageSquare className="w-4 h-4 mr-1 text-indigo-500" />
                         <span>{replies.length}</span>
                       </div>
 
                       {/* Likes count */}
-                      <div className="gb-gesture-metric is-likes" title="表态点赞数">
+                      <div className="gb-gesture-metric is-likes" title={PULSE_LABEL + ' 次数'}>
                         <Flame className="w-4 h-4 mr-1 text-orange-500" />
                         <span>{item.likesCount || 0}</span>
                       </div>
@@ -1622,6 +1631,15 @@ export function GuestbookBoard() {
                   className="gb-modal-title-input"
                 />
               </div>
+
+              {determinedType === 'gesture' && (
+                <label className="gb-boost-limit">
+                  <span>讨论内 Boost 字数上限</span>
+                  <input type="number" min={MIN_BOOST_LIMIT} max={MAX_BOOST_LIMIT} step={1}
+                    value={composerBoostLimit} onChange={(e) => setComposerBoostLimit(e.target.value)} />
+                  <span>字</span>
+                </label>
+              )}
 
               {/* Partition Selection & Multi-Tag Row */}
               <div className="gb-composer-meta-row">

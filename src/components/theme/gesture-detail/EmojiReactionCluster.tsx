@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ReactionDetailItem } from '../../../lib/gesture-detail-client';
+import { PULSE_LABEL } from '../../../lib/gesture-text';
 import { IconHeart } from './GestureIcons';
 import { GesturePopover } from './GesturePopover';
 
@@ -73,8 +74,8 @@ export function EmojiReactionCluster({
         ref={trigger}
         type="button"
         className={isTrigger ? 'gd-icon-btn gd-heart-trigger-btn' : 'gd-agg-emoji-pill'}
-        aria-label={isTrigger ? '表态点赞' : `选择表情表态，当前 ${totalLikes} 次`}
-        title={isTrigger ? '表态点赞' : undefined}
+        aria-label={isTrigger ? PULSE_LABEL : `${PULSE_LABEL} · ${totalLikes} 次`}
+        title={isTrigger ? PULSE_LABEL : undefined}
         aria-expanded={Boolean(panel)}
         aria-haspopup="dialog"
         data-reacted={Boolean(userReaction)}
@@ -97,7 +98,7 @@ export function EmojiReactionCluster({
             {entries.length > 0 && (
               <span className="gd-agg-emoji-icons">
                 {entries.slice(0, 4).map(([emoji]) => (
-                  <span key={emoji}>{emoji}</span>
+                  <span key={emoji} aria-hidden="true">{emoji}</span>
                 ))}
               </span>
             )}
@@ -109,7 +110,8 @@ export function EmojiReactionCluster({
       {panel && (
         <GesturePopover
           anchor={trigger}
-          label={panel === 'picker' ? '选择表情' : '表态明细'}
+          label={panel === 'picker' ? '选择 Pulse' : 'Pulse 明细'}
+          compact={panel === 'details'}
           onClose={() => setPanel(null)}
           onEnter={cancelClose}
           onLeave={leave}
@@ -120,6 +122,7 @@ export function EmojiReactionCluster({
                 <button
                   key={emoji}
                   type="button"
+                  aria-label={`${PULSE_LABEL} ${emoji}`}
                   aria-pressed={emoji === userReaction}
                   disabled={pending}
                   onClick={() => react(emoji)}
@@ -130,13 +133,13 @@ export function EmojiReactionCluster({
             </div>
           )}
           {rows.length > 0 && (
-            <ul className="gd-breakdown-list">
+            <ul className={rows.some((row) => row.users.length) ? 'gd-breakdown-list' : 'gd-breakdown-list is-counts-only'}>
               {rows.map((row) => (
                 <li key={row.emoji}>
                   <span>
                     {row.emoji} {row.count}
                   </span>
-                  <span>{row.users.map((u) => u.name).join('、')}</span>
+                  {row.users.length > 0 && <span>{row.users.map((u) => u.name).join('、')}</span>}
                 </li>
               ))}
             </ul>

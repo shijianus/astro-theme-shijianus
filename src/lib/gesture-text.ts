@@ -1,4 +1,15 @@
 export const BOOST_LIMIT = 16;
+export const MIN_BOOST_LIMIT = 8;
+export const MAX_BOOST_LIMIT = 32;
+export const PULSE_LABEL = 'Pulse';
+
+export function isBoostLimit(value: unknown): value is number {
+  return typeof value === 'number' && Number.isInteger(value) && value >= MIN_BOOST_LIMIT && value <= MAX_BOOST_LIMIT;
+}
+
+export function discussionPostType(message: string, limit = BOOST_LIMIT, hasQuote = false) {
+  return hasQuote || /!\[[^\]]*\]\(/u.test(message) || boostLength(message) > limit ? 'subGesture' : 'boost';
+}
 const graphemes = new Intl.Segmenter('und', { granularity: 'grapheme' });
 
 const LEGACY_STARTER_FAKE_REFS_RE =
@@ -51,13 +62,6 @@ export function boostLength(value: string) {
   return Array.from(graphemes.segment(value.trim())).length;
 }
 
-export function truncateBoost(value: string, limit = BOOST_LIMIT): string {
-  const singleLine = value.replace(/[\r\n\u2028\u2029]+/gu, ' ').trim();
-  const segments = Array.from(graphemes.segment(singleLine), (item) => item.segment);
-  if (segments.length <= limit) return singleLine;
-  return segments.slice(0, limit).join('');
-}
-
 export function normalizeBoostDisplay(content: string, id?: string): string {
   const trimmed = (content || '').trim();
   if (id && id in CLEAN_STARTER_BOOSTS) {
@@ -66,7 +70,7 @@ export function normalizeBoostDisplay(content: string, id?: string): string {
       return CLEAN_STARTER_BOOSTS[id];
     }
   }
-  return truncateBoost(trimmed, BOOST_LIMIT);
+  return trimmed;
 }
 
 export function stripLegacyFakeWelcomeRefs(id: string | undefined, message: string): string {
@@ -105,8 +109,8 @@ export function normalizeStarterQuoteSource(id: string | undefined, quoteSource:
   return quoteSource;
 }
 
-export function validBoost(value: string) {
-  return Boolean(value.trim()) && !/[\r\n\u2028\u2029]/u.test(value) && boostLength(value) <= BOOST_LIMIT;
+export function validBoost(value: string, limit = BOOST_LIMIT) {
+  return Boolean(value.trim()) && !/[\r\n\u2028\u2029]/u.test(value) && boostLength(value) <= limit;
 }
 
 export function parseGestureHash(hash: string) {

@@ -1646,6 +1646,24 @@
   flex-wrap: wrap;
 }
 
+.gb-boost-limit {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--font-color);
+  font-size: 13px;
+}
+
+.gb-boost-limit input {
+  inline-size: 4.5rem;
+  min-block-size: var(--gb-control-size);
+  border: 1px solid var(--gb-control-outline);
+  border-radius: 6px;
+  padding-inline: 8px;
+  background: var(--gb-control-surface);
+  color: inherit;
+}
+
 /* Partition Selection - Compact trigger (1 partition at most, does not take excessive room) */
 .gb-composer-channel-picker-wrap {
   display: inline-flex;

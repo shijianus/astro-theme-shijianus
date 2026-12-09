@@ -59,7 +59,6 @@ await withGuestbook(async ({ page, ctx, base, add, errors }) => {
   const floorActions = [
     '.gd-heart-trigger-btn',
     '[aria-label="复制贴文锚点链接"]',
-    '[aria-label="发送 Boost 短评"]',
     '.is-reply-primary',
   ];
   for (const width of [320, 360, 390, 768, 769, 920, 1024, 1180, 1181, 1440, 1920]) {
@@ -81,8 +80,7 @@ await withGuestbook(async ({ page, ctx, base, add, errors }) => {
     for (const row of columns) {
       assert.ok(row.every((action) => action.y === row[0].y && action.height === 44), 'Post actions share one row');
       assert.equal(row[1].x - row[0].x, 44);
-      assert.equal(row[2].x - row[1].x, 44);
-      assert.equal(row[3].x - row[2].x, 88);
+      assert.equal(row[2].x - row[1].x, 88);
     }
     assert.deepEqual(columns[0].map(({ x, width }) => [x, width]), columns[1].map(({ x, width }) => [x, width]));
     const layout = await page.evaluate(() => {

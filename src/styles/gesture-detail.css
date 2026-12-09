@@ -695,13 +695,13 @@ body .guestbook-board-container:has(.gd-detail-root) {
 
 .gd-zone4-right {
   display: grid;
-  grid-template-columns: repeat(4, var(--gd-control-size)) minmax(72px, max-content);
+  grid-template-columns: repeat(3, var(--gd-control-size)) minmax(72px, max-content);
   align-items: center;
   margin-left: auto;
 }
 
 .gd-zone4-right .gd-more-drawer {
-  grid-column: 4;
+  grid-column: 3;
   grid-row: 1;
 }
 
@@ -743,7 +743,7 @@ body .guestbook-board-container:has(.gd-detail-root) {
 }
 
 .gd-icon-btn.is-reply-primary {
-  grid-column: 5;
+  grid-column: 4;
   grid-row: 1;
   padding: 0 8px;
   white-space: nowrap;
@@ -782,9 +782,14 @@ body .guestbook-board-container:has(.gd-detail-root) {
 .gd-agg-emoji-icons {
   display: inline-flex;
   align-items: center;
-  gap: 2px;
+  gap: 0;
   font-size: 16px;
   line-height: 1;
+}
+
+.gd-agg-emoji-pill {
+  gap: 5px;
+  padding-inline: 4px;
 }
 
 .gd-agg-emoji-count {
@@ -878,8 +883,19 @@ body .guestbook-board-container:has(.gd-detail-root) {
   overflow-wrap: anywhere;
 }
 
+.gd-breakdown-list.is-counts-only {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 6px;
+}
+
+.gd-breakdown-list.is-counts-only li {
+  display: block;
+  white-space: nowrap;
+}
+
 /* ============================================================================
-   6. BOOST MICRO-CAPSULES (20px AVATAR, <= 16 CHARS)
+   6. SCOPED BOOSTS
    ============================================================================ */
 .gd-zone3-boost {
   display: flex;
@@ -916,73 +932,8 @@ body .guestbook-board-container:has(.gd-detail-root) {
 
 .gd-boost-pill__content {
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.gd-boost-inline-form {
-  flex: 1 0 100%;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 4px;
-  font-size: 12px;
-  color: var(--gd-meta);
-}
-
-.gd-boost-form-icon {
-  flex-shrink: 0;
-  color: var(--gd-meta);
-}
-
-.gd-boost-inline-input {
-  min-width: 0;
-  min-block-size: var(--gd-control-size);
-  flex: 1;
-  border: 1px solid var(--gd-input-border);
-  border-radius: 8px;
-  padding: 6px 10px;
-  background: var(--gd-input-bg);
-  color: var(--gd-text);
-  font-size: 12.5px;
-  outline: none;
-  box-shadow: none;
-  transition: border-color 0.15s ease;
-}
-
-.gd-boost-inline-input:focus {
-  border-color: var(--gd-input-focus-border);
-}
-
-.gd-boost-inline-input[aria-invalid='true'] {
-  border-color: var(--gd-danger);
-}
-
-.gd-boost-char-hint {
-  font-variant-numeric: tabular-nums;
-  color: var(--gd-muted);
-  white-space: nowrap;
-}
-
-.gd-boost-char-hint.is-over-limit {
-  color: var(--gd-danger);
-}
-
-.gd-boost-inline-submit {
-  width: 28px;
-  height: 28px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border: none;
-  background: var(--gd-submit-bg);
-  border-radius: 6px;
-  color: var(--gd-submit-ink);
-  transition: background-color 0.15s ease, opacity 0.15s ease;
-}
-
-.gd-boost-inline-submit:hover:not(:disabled) {
-  background: var(--gd-submit-hover-bg);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 /* ============================================================================
@@ -1052,14 +1003,13 @@ body .guestbook-board-container:has(.gd-detail-root) {
 
 .gd-context-parent-collapse,
 .gd-context-collapse {
-  justify-self: center;
   position: relative;
   z-index: 1;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 22px;
-  height: 22px;
+  width: var(--gd-control-size);
+  height: var(--gd-control-size);
   padding: 0;
   box-sizing: border-box;
   border: var(--gd-collapse-btn-border);
@@ -1077,7 +1027,7 @@ body .guestbook-board-container:has(.gd-detail-root) {
   position: absolute;
   left: 15.5px;
   top: 24px;
-  bottom: 22px;
+  bottom: calc(var(--gd-control-size) / 2);
   width: 1px;
   background: var(--gd-rail);
   z-index: 0;
@@ -1086,7 +1036,7 @@ body .guestbook-board-container:has(.gd-detail-root) {
 
 .gd-reply-context.is-parent::before {
   top: 26px;
-  bottom: 30px;
+  bottom: calc(var(--gd-control-size) / 2 + 10px);
 }
 
 .gd-reply-context.is-children .gd-avatar,
@@ -1097,7 +1047,7 @@ body .guestbook-board-container:has(.gd-detail-root) {
 .gd-context-collapse,
 .gd-context-parent-collapse {
   margin-top: 2px;
-  margin-left: 5px;
+  margin-inline-start: calc(16px - var(--gd-control-size) / 2);
 }
 
 .gd-context-collapse:hover,
@@ -1820,6 +1770,20 @@ body .guestbook-board-container:has(.gd-detail-root) {
 .gd-char-count {
   font-size: 12px;
   color: var(--gd-faint);
+}
+
+.gd-publish-meta {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  min-width: 0;
+}
+
+.gd-publish-kind {
+  color: var(--gd-accent);
+  font-size: 13px;
+  font-weight: 700;
 }
 
 .gd-reply-composer .gd-submit-reply-btn {
@@ -2708,14 +2672,13 @@ body .guestbook-board-container:has(.gd-detail-root) {
 /* Reading rhythm and input targets, shared across both themes. */
 .gd-avatar--48 { width: 48px; height: 48px; font-size: 18px; }
 .gd-avatar--44 { width: 44px; height: 44px; font-size: 17px; }
-.is-sub-floor .gd-avatar-rail { padding-left: 2px; }
 .gd-role-badge, .gd-level-badge, .gd-author-meta-right { font-size: 13px; }
 .gd-zone1-tag.is-pinned { color: var(--gd-brand-accent); font-weight: 600; }
 
 /* Size action glyphs separately from their hit areas, including the drawer portal. */
 :is(.gd-icon-btn, .gd-back-btn, .gd-tl-top-btn, .gd-tl-glass-btn, .gd-topic-footer-btn,
     .gd-tm-actions button, .gd-md-toolbar > button, .gd-mobile-tl-top-jump,
-    .gd-mobile-tl-close, .gd-boost-inline-submit) > svg {
+    .gd-mobile-tl-close) > svg {
   width: var(--gd-action-icon-size);
   height: var(--gd-action-icon-size);
   flex-shrink: 0;
@@ -2748,9 +2711,6 @@ body .guestbook-board-container:has(.gd-detail-root) {
 .gd-mobile-tl-sheet { max-height: min(70dvh, 580px); overflow: auto; padding-bottom: max(20px, env(safe-area-inset-bottom)); }
 body:has(.gd-detail-root) .gd-mobile-tl-dock { bottom: calc(16px + env(safe-area-inset-bottom)); }
 .gd-detail-root:has(.gd-reply-textarea:focus) .gd-mobile-tl-dock { visibility: hidden; }
-@media (max-width: 768px) {
-  .is-sub-floor .gd-avatar-rail { padding-left: 0; }
-}
 
 /* Keep the existing mobile masthead controls beside the brand while reading. */
 @media (max-width: 430px) {

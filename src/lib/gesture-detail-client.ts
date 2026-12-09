@@ -26,6 +26,7 @@ export interface GestureNode {
   postType: 'gesture' | 'comment' | 'boost' | 'emoji';
   tag?: string;
   title?: string | null;
+  boostLimit?: number;
   tags?: string[];
   editCount?: number;
   viewsCount?: number;
@@ -157,7 +158,7 @@ export async function recordGestureLinkClick(rootId: string, linkKey: string): P
   } catch { /* Navigation must still work when click recording is unavailable. */ }
 }
 
-export async function replyToGesture(params: {
+export async function publishToGesture(params: {
   rootId: string;
   replyToId?: string | null;
   message: string;
@@ -165,12 +166,12 @@ export async function replyToGesture(params: {
   quoteId?: string | null;
   quote?: GestureQuote | null;
   identity?: CommentIdentity | null;
-}): Promise<{ ok: boolean; subGesture?: GestureNode; sessionToken?: string; error?: string }> {
+}): Promise<{ ok: boolean; subGesture?: GestureNode; boost?: GestureBoost; sessionToken?: string; error?: string }> {
   const res = await fetch('/api/gestures', {
     method: 'POST',
     headers: buildAuthHeaders(params.identity),
     body: JSON.stringify({
-      action: 'reply',
+      action: 'publish',
       rootId: params.rootId,
       replyToId: params.replyToId || params.rootId,
       message: params.message,
@@ -182,27 +183,6 @@ export async function replyToGesture(params: {
       authorName: params.identity?.name,
       authorAvatar: params.identity?.avatar,
       authorWebsite: params.identity?.website,
-    }),
-  });
-  return (await res.json()) as any;
-}
-
-export async function createScopedBoost(params: {
-  gestureId: string;
-  content: string;
-  identity?: CommentIdentity | null;
-}): Promise<{ ok: boolean; boost?: GestureBoost; error?: string }> {
-  const res = await fetch('/api/gestures', {
-    method: 'POST',
-    headers: buildAuthHeaders(params.identity),
-    body: JSON.stringify({
-      action: 'boost',
-      gestureId: params.gestureId,
-      content: params.content,
-      sessionToken: params.identity?.token || getOrCreateGestureSessionToken(),
-      authorId: params.identity?.id,
-      authorName: params.identity?.name,
-      authorAvatar: params.identity?.avatar,
     }),
   });
   return (await res.json()) as any;

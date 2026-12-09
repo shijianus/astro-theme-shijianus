@@ -6,19 +6,12 @@ import { expect } from '@playwright/test';
 import { withGuestbook } from './guestbook-test-server.mjs';
 
 const baseline = '3e9c2ae4bfba151068f0690c1094b462fa7cd9b9';
-const boardBaseline = '1e6c875b610d77bd8e76baa2cdfad0d0b946a9ce';
 const out = process.env.GESTURE_SHOTS || 'reports/gesture-scope-correction-20261123/screenshots';
 await mkdir(out, { recursive: true });
 const result = { baseline, identicalSources: [], publicBoost: [], themes: [] };
-for (const file of ['src/lib/comment-client.ts', 'src/lib/gesture-client.ts',
-  'functions/api/comments.ts', 'functions/_lib/gesture-shared.ts', 'functions/_lib/auth-service.ts',
+for (const file of ['src/lib/gesture-client.ts', 'functions/_lib/auth-service.ts',
   'src/styles/global.css', 'src/styles/rebuild.css', 'src/pages/status.astro', 'docs/standards/status.md']) {
   assert.equal((await readFile(file, 'utf8')).replaceAll('\r\n','\n'), execFileSync('git', ['show', baseline + ':' + file], { encoding: 'utf8' }).replaceAll('\r\n','\n'));
-  result.identicalSources.push(file);
-}
-for (const file of ['src/styles/guestbook-board.css', 'src/components/theme/GuestbookBoard.tsx']) {
-  const previous = execFileSync('git', ['show', boardBaseline + ':' + file], { encoding: 'utf8' });
-  assert.equal((await readFile(file, 'utf8')).replaceAll('\r\n', '\n'), previous.replaceAll('\r\n', '\n'));
   result.identicalSources.push(file);
 }
 
@@ -104,7 +97,7 @@ await withGuestbook(async ({ db, page, base, add, errors }) => {
       await page.screenshot({ path: `${out}/detail-${theme}-${width}.png`, animations: 'disabled' });
       const trigger = page.locator('#floor-1 .gd-heart-trigger-btn');
       await trigger.click();
-      const popup = page.getByRole('dialog', { name: '选择表情' });
+      const popup = page.getByRole('dialog', { name: '选择 Pulse' });
       await expect(popup).toBeVisible();
       const p = await popup.boundingBox(), a = await trigger.boundingBox();
       assert.ok(p.y >= 0 && p.y + p.height < a.y && p.x >= 0 && p.x + p.width <= width);

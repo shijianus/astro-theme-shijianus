@@ -1,4 +1,5 @@
 import type { AppEnv } from '../_lib/types';
+import { BOOST_LIMIT, isBoostLimit } from '../../src/lib/gesture-text.ts';
 import { jsonResponse, optionsResponse, safeReadJson } from '../_lib/http.ts';
 import { getUserBySessionToken } from '../_lib/auth-service.ts';
 import {
@@ -711,6 +712,11 @@ export async function onRequest(context: {
       authorWebsite = '';
     }
     const parentId = payload.parentId ? String(payload.parentId).trim() : null;
+    const isRootGesture = slug === 'guestbook' && postType === 'gesture' && !parentId;
+    if (payload.boostLimit !== undefined && (!isRootGesture || !isBoostLimit(payload.boostLimit))) {
+      return jsonResponse(request, env, { ok: false, error: 'Boost 字数上限须为 8–32 的整数，并且只能设置在主 Gesture 上' }, { status: 400 });
+    }
+    const boostLimit = isRootGesture ? payload.boostLimit ?? BOOST_LIMIT : null;
     if (parentId) {
       let parentPostType: string | null = null;
       if (env.DB) {
@@ -755,6 +761,7 @@ export async function onRequest(context: {
       post_type: postType,
       tag: tag,
       title: titleVal,
+      boost_limit: boostLimit,
       tags: tagsJson,
       edit_count: 0,
       views_count: 0,
@@ -783,13 +790,13 @@ export async function onRequest(context: {
       try {
         await env.DB.prepare(`
           INSERT INTO comments (
-            id, post_slug, parent_id, reply_to_id, quote_id, quote_source, post_type, tag, title, tags,
+            id, post_slug, parent_id, reply_to_id, quote_id, quote_source, post_type, tag, title, tags, boost_limit,
             edit_count, views_count, author_id, author_name,
             author_email, author_avatar, author_website, author_role, message, session_token,
             ip, ip_country, ip_location, show_location, user_agent, likes_count, reactions, status, created_at, updated_at
-          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 0, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, '{}', 'published', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 0, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, '{}', 'published', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
         `).bind(
-          commentId, slug, parentId, replyToId, quoteId, quoteSource, postType, tag, titleVal, tagsJson, authorId, authorName,
+          commentId, slug, parentId, replyToId, quoteId, quoteSource, postType, tag, titleVal, tagsJson, boostLimit, authorId, authorName,
           authorEmail, authorAvatar, authorWebsite, authorRole, rawMessage, effectiveSessionToken,
           clientIp, cfCountry, ipLocation, showLocation, userAgent
         ).run();

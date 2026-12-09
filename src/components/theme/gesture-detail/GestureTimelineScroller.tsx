@@ -460,19 +460,19 @@ export function GestureTimelineScroller({
             type="button"
             className={`gd-tl-glass-btn gd-tl-hot-btn ${hotOnly ? 'is-active' : ''}`}
             aria-pressed={hotOnly}
-            aria-label={hotOnly ? '查看全部回复' : '只看热门回复'}
-            title={hotOnly ? '查看全部回复' : '只看热门回复'}
+            aria-label={hotOnly ? '查看全部 SubGesture' : '只看热门 SubGesture'}
+            title={hotOnly ? '查看全部 SubGesture' : '只看热门 SubGesture'}
             onClick={onToggleHot}
           >
             <IconLayersFilled size={14} />
-            <span>熱門回覆</span>
+            <span>热门</span>
           </button>
 
           <button
             type="button"
             className="gd-tl-glass-btn gd-tl-icon-btn"
-            aria-label="回复主贴"
-            title="回复主贴"
+            aria-label="发布到主帖"
+            title="发布到主帖"
             onClick={onQuickReply}
           >
             <IconReplyFilled size={15} />
@@ -637,7 +637,7 @@ export function GestureTimelineScroller({
                   }}
                 >
                   <IconLayersFilled size={14} />
-                  <span>熱門回覆</span>
+                  <span>热门</span>
                 </button>
 
                 <button
@@ -649,7 +649,7 @@ export function GestureTimelineScroller({
                   }}
                 >
                   <IconReplyFilled size={14} />
-                  <span>回复</span>
+                  <span>发布</span>
                 </button>
 
                 <button

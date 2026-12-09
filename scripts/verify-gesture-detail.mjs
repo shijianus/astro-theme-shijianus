@@ -135,14 +135,14 @@ await withGuestbook(async ({ db, page, base, add, errors }) => {
   await shot('welcome-dark-1440', page.locator('.gd-topbar'));
 
   // 2. 6-Level Deep Reply Chain Stress Test (OP -> R1 -> R2 -> R3 -> R4 -> R5 -> R_sep -> R6 + R2_b, R3_b)
-  await add('chain', '6 层深链回复主贴：用于验证双向无限链永久锁定 Depth = 1 且零横向阶梯溢出。', {
+  await add('chain', '6 层深链发布到主帖：用于验证双向无限链永久锁定 Depth = 1 且零横向阶梯溢出。', {
     title: '6 层深链双向回复压测',
     status: 'pinned',
     author_name: '站长',
     author_role: 'admin',
     created_at: '2026-08-10T08:00:00Z',
   });
-  await add('c_r1', 'R1：直接回复主贴（OP 有 2 条直接回复：R1 与 R_sep）。', {
+  await add('c_r1', 'R1：直接发布到主帖（OP 有 2 条直接回复：R1 与 R_sep）。', {
     parent_id: 'chain',
     reply_to_id: 'chain',
     author_name: 'L1_Alpha',
@@ -202,18 +202,18 @@ await withGuestbook(async ({ db, page, base, add, errors }) => {
 
   // Adjacent floor anti-duplication (suppress_reply_directly_below):
   // R3 (#floor-5) has 1 reply (R4 at #floor-7? Wait: R3b is #floor-6, so R4 is #floor-7 non-adjacent to R3! R4 #floor-7 has 1 reply R5 #floor-8 directly below -> R4 suppresses!)
-  await expect(page.locator('#floor-1 .gd-direct-replies-btn')).toHaveText('2 条回复');
-  await expect(page.locator('#floor-2 .gd-direct-replies-btn')).toHaveText('2 条回复');
-  await expect(page.locator('#floor-3 .gd-direct-replies-btn')).toHaveText('2 条回复');
+  await expect(page.locator('#floor-1 .gd-direct-replies-btn')).toHaveText('2 条 SubGesture');
+  await expect(page.locator('#floor-2 .gd-direct-replies-btn')).toHaveText('2 条 SubGesture');
+  await expect(page.locator('#floor-3 .gd-direct-replies-btn')).toHaveText('2 条 SubGesture');
   await expect(page.locator('#floor-7 .gd-direct-replies-btn')).toHaveCount(0); // R4 -> sole reply R5 at #floor-8 directly below
-  await expect(page.locator('#floor-8 .gd-direct-replies-btn')).toHaveText('1 条回复'); // R5 -> R6 separated by R_sep
+  await expect(page.locator('#floor-8 .gd-direct-replies-btn')).toHaveText('1 条 SubGesture'); // R5 -> R6 separated by R_sep
 
   // Downward 1-to-N non-recursive jump: expand OP -> click "2 条后续回复 →" on R1 -> jumps to #floor-2 and expands R1's 1-to-N list
   await page.locator('#floor-1 .gd-direct-replies-btn').click();
   const opChildrenCtx = page.locator('#floor-1 .gd-reply-context.is-children');
   await expect(opChildrenCtx).toBeVisible();
   const followupBtn = opChildrenCtx.locator('.gd-context-followup-btn').first();
-  await expect(followupBtn).toContainText('2 条后续回复');
+  await expect(followupBtn).toContainText('2 条后续 SubGesture');
   await followupBtn.click();
   await expect(page.locator('.gd-return')).toBeVisible();
   await expect(page.locator('#floor-2')).toBeInViewport();
@@ -225,8 +225,8 @@ await withGuestbook(async ({ db, page, base, add, errors }) => {
   );
   await page.locator('.gd-return').click();
   await expect(page.locator('.gd-return')).toHaveCount(0);
-  await page.locator('#floor-1').getByLabel('收起直接回复', { exact: true }).click();
-  await page.locator('#floor-2').getByLabel('收起直接回复', { exact: true }).click();
+  await page.locator('#floor-1').getByLabel('收起 SubGesture', { exact: true }).click();
+  await page.locator('#floor-2').getByLabel('收起 SubGesture', { exact: true }).click();
 
   // Upward 1-to-1 flat vertical stacking: on R6 (#floor-10), expand R5 -> R4 -> R3 -> R2
   await page.locator('#floor-10 .gd-reply-target-pill').click();
@@ -441,7 +441,7 @@ await withGuestbook(async ({ db, page, base, add, errors }) => {
     if (width > 768) await expect(page.getByRole('button', {name:'回到主贴顶部', exact:true})).toHaveCount(1);
     else await expect(page.locator('.gd-tl-top-btn')).toHaveAttribute('aria-label','回到主贴顶部');
     assert.ok(geometry.footerBorderTop.startsWith('1px ') && !geometry.footerBorderTop.includes('rgba(0, 0, 0, 0)'), 'footer boundary');
-    assert.deepEqual(geometry.footerButtons, ['分享', '书签', '追踪', '回复']);
+    assert.deepEqual(geometry.footerButtons, ['分享', '书签', '追踪', '发布']);
 
     if (width > 768) {
       assert.ok(geometry.contentAxis >= geometry.avatarWidth + 12 && geometry.contentAxis <= geometry.avatarWidth + 20, 'avatar/text separation');
@@ -472,29 +472,27 @@ await withGuestbook(async ({ db, page, base, add, errors }) => {
   await expect(topicFooter.getByRole('button', { name: '已加书签' })).toHaveAttribute('aria-pressed', 'true');
   await topicFooter.getByRole('button', { name: '追踪' }).click();
   await expect(topicFooter.getByRole('button', { name: '追踪中' })).toHaveAttribute('aria-pressed', 'true');
-  await topicFooter.getByRole('button', { name: '回复' }).click();
+  await topicFooter.getByRole('button', { name: '发布' }).click();
   await expect(page.locator('.gd-reply-textarea')).toBeFocused();
 
-  // Upward Emoji, Boost & Edit/Delete checks
-  await op.getByLabel('发送 Boost 短评').click();
-  const boostInput = op.getByRole('textbox', { name: 'Boost 短评' });
-  await expect(boostInput).toHaveAttribute('maxlength', '16');
-  await boostInput.fill('字'.repeat(17));
-  assert.equal((await boostInput.inputValue()).length, 16);
+  // Upward Pulse picker, publishing & Edit/Delete checks
+  await op.getByLabel('发布到主帖').click();
+  const boostInput = page.getByRole('textbox', { name: '发布内容' });
   await boostInput.fill('读到这里');
-  await op.locator('.gd-boost-inline-submit').click();
-  await expect(op.locator('.gd-boost-inline-form')).toHaveCount(0);
+  await expect(page.locator('.gd-publish-kind')).toHaveText('Boost');
+  await page.locator('.gd-submit-reply-btn').click();
+  await expect(boostInput).toHaveValue('');
   await op.getByRole('button', { name: /还有 \d+ 条 Boost/ }).click();
   await expect(op.locator('.gd-zone3-boost')).toContainText('读到这里');
 
   const react = op.locator('.gd-agg-emoji-pill');
   await react.click();
-  const panel = page.getByRole('dialog', { name: '选择表情' });
+  const panel = page.getByRole('dialog', { name: '选择 Pulse' });
   await expect(panel).toBeVisible();
   const a = await react.boundingBox();
   const p = await panel.boundingBox();
   assert.ok(p.y >= 0 && p.y + p.height <= a.y - 5);
-  await panel.getByRole('button', { name: '🚀' }).click();
+  await panel.getByRole('button', { name: 'Pulse 🚀' }).click();
   await expect(react).toHaveAttribute('data-reacted', 'true');
 
   // 4. Silky pointer drag state machine

@@ -7,6 +7,7 @@ interface Props {
   onClose: () => void;
   onEnter?: () => void;
   onLeave?: () => void;
+  compact?: boolean;
   children: ReactNode;
 }
 
@@ -14,7 +15,7 @@ interface Props {
  * Strictly upward-opening popover (`bottom: calc(100% + 8px)`).
  * Never flips downward over content below the trigger.
  */
-export function GesturePopover({ anchor, label, onClose, onEnter, onLeave, children }: Props) {
+export function GesturePopover({ anchor, label, onClose, onEnter, onLeave, compact = false, children }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const close = useRef(onClose);
   close.current = onClose;
@@ -25,7 +26,7 @@ export function GesturePopover({ anchor, label, onClose, onEnter, onLeave, child
     if (!trigger || !el) return;
     const panel = el.firstElementChild as HTMLElement;
 
-    if (trigger.getBoundingClientRect().top < 190) {
+    if (!compact && trigger.getBoundingClientRect().top < 190) {
       trigger.scrollIntoView({ block: 'center', behavior: 'instant' });
     }
 
@@ -35,7 +36,7 @@ export function GesturePopover({ anchor, label, onClose, onEnter, onLeave, child
       panel.style.maxWidth = `${maxWidth}px`;
       panel.style.width = 'max-content';
       const measured = Math.ceil(panel.getBoundingClientRect().width) || 240;
-      const width = Math.min(maxWidth, Math.max(216, measured));
+      const width = Math.min(maxWidth, Math.max(compact ? rect.width : 216, measured));
       panel.style.width = '';
       el.style.width = `${width}px`;
       el.style.left = `${Math.max(12, Math.min(rect.left, document.documentElement.clientWidth - width - 12))}px`;
@@ -85,7 +86,7 @@ export function GesturePopover({ anchor, label, onClose, onEnter, onLeave, child
       document.removeEventListener('pointerdown', outside, true);
       document.removeEventListener('keydown', key);
     };
-  }, [anchor]);
+  }, [anchor, compact]);
 
   return createPortal(
     <div
