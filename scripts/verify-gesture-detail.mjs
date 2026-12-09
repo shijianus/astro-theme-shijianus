@@ -359,8 +359,6 @@ await withGuestbook(async ({ db, page, base, add, errors }) => {
       const mainX = rect('.gd-zone1-title').x;
       const textX = rect('#floor-1 .gd-floor-markdown').x;
       const shell = q('.gd-detail-shell');
-      const grid = q('.gd-detail-grid');
-      const gridStyle = getComputedStyle(grid);
       const canvas = q('.gd-reading-canvas');
       const canvasStyle = getComputedStyle(canvas);
       const topbar = q('.gd-topbar');
@@ -414,7 +412,7 @@ await withGuestbook(async ({ db, page, base, add, errors }) => {
         bodySize: parseFloat(cs('#floor-1 .gd-floor-markdown').fontSize),
         avatarWidth: rect('#floor-1 .gd-avatar-rail').width,
         asideBg: getComputedStyle(aside).backgroundColor,
-        gridGap: gridStyle.columnGap || gridStyle.gap,
+        gridGap: aside.getBoundingClientRect().left - canvas.getBoundingClientRect().right,
         ruleColor: cs('.gd-zone6-topic-map').borderTopColor,
         tlTrackColor: getComputedStyle(q('.gd-tl-rail'), '::before').backgroundColor,
         tlDateColor: cs('.gd-tl-latest').color,
@@ -445,7 +443,7 @@ await withGuestbook(async ({ db, page, base, add, errors }) => {
 
     if (width > 768) {
       assert.ok(geometry.contentAxis >= geometry.avatarWidth + 12 && geometry.contentAxis <= geometry.avatarWidth + 20, 'avatar/text separation');
-      assert.ok(parseFloat(geometry.gridGap)>=24 && parseFloat(geometry.gridGap)<=40, 'reading/timeline spacing');
+      assert.ok(geometry.gridGap >= 23.99 && geometry.gridGap <= 40, 'reading/timeline spacing');
       assert.ok(geometry.tlBellRight <= width - 8, `Timeline [🔔] clipped at ${width}: ${geometry.tlBellRight}`);
       assert.equal(geometry.tlBellClearOfRightside, true, `Timeline [🔔] overlaps #rightside at ${width}`);
       if (geometry.rightsideDisplay) assert.notEqual(geometry.rightsideDisplay, 'none');
