@@ -137,6 +137,15 @@ await withGuestbook(async ({ page, base, add, errors, ctx }) => {
   await expect(page.locator('#floor-3').getByTitle('加入书签')).toBeInViewport();
   await shot(page, 'mobile-actions');
   await page.locator('#floor-3').getByTitle('加入书签').click();
+  await page.locator('#floor-3 .is-reply-primary').click();
+  await page.locator('.gd-reply-composer input[type=file]').setInputFiles('public/favicon.png');
+  await expect(page.locator('.gd-thumb-item img')).toBeVisible();
+  await expect(kind).toHaveText('Gesture');
+  await submission.click();
+  const publishedImage = page.locator('#floor-5 .gd-floor-markdown img');
+  await expect(publishedImage).toBeVisible();
+  await expect.poll(() => publishedImage.evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
+  console.log('PASS: local image attachment published and loaded');
   await reader.close();
   assert.deepEqual(errors, []);
   console.log('PASS: independent author and reader, automatic publishing, own actions, Boost context, floor menus, drafts, bookmarks and Pulse');

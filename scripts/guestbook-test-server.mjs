@@ -21,8 +21,32 @@ export async function withGuestbook(test) {
   await stat(resolve(dist, 'guestbook/index.html'));
   const bundle = await build({
     stdin: {
-      contents:
-        "import {onRequest as comments} from './functions/api/comments.ts'; import {onRequest as gestures} from './functions/api/gestures.ts'; export default {fetch(request,env){return (new URL(request.url).pathname === '/api/gestures' ? gestures : comments)({request,env});}}",
+      contents: `
+        import { onRequest as comments } from './functions/api/comments.ts';
+        import { onRequest as gestures } from './functions/api/gestures.ts';
+        import { onRequest as upload } from './functions/api/upload-image.ts';
+        const images = new Map();
+        export default {
+          async fetch(request, env) {
+            const path = new URL(request.url).pathname;
+            if (path.startsWith('/api/local-image/')) {
+              const file = images.get(path);
+              return file ? new Response(file, { headers: { 'Content-Type': file.type, 'X-Content-Type-Options': 'nosniff' } })
+                : new Response(null, { status: 404 });
+            }
+            if (path === '/api/upload-image') {
+              const checked = await upload({ request: request.clone(), env });
+              if (!checked.ok || request.method !== 'POST') return checked;
+              const result = await checked.json();
+              if (!result.ok) return Response.json(result);
+              const url = '/api/local-image/' + crypto.randomUUID();
+              images.set(url, (await request.formData()).get('file'));
+              return Response.json({ ...result, url });
+            }
+            return (path === '/api/gestures' ? gestures : comments)({request, env});
+          }
+        };
+      `,
       resolveDir: process.cwd(),
     },
     bundle: true,
@@ -45,7 +69,8 @@ export async function withGuestbook(test) {
     server = createServer(async (req, res) => {
       try {
         const url = new URL(req.url, 'http://127.0.0.1:' + server.address().port);
-        if (['/api/comments', '/api/gestures'].includes(url.pathname)) {
+        if (['/api/comments', '/api/gestures', '/api/upload-image'].includes(url.pathname) ||
+            url.pathname.startsWith('/api/local-image/')) {
           const chunks = [];
           for await (const chunk of req) chunks.push(chunk);
           const r = await worker.dispatchFetch(url.href, {
