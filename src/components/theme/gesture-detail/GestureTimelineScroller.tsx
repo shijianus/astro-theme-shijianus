@@ -68,6 +68,8 @@ export function GestureTimelineScroller({
   const dragRailRectRef = useRef<{ top: number; height: number } | null>(null);
   const dragRafRef = useRef(0);
   const pendingRatioRef = useRef<number | null>(null);
+  const positions = useRef<{ floor: number; top: number; bottom: number }[]>([]);
+  const headerHeight = useRef(80);
 
   const total = Math.max(1, floors.length);
   const readingTop = () => (document.getElementById('nav')?.getBoundingClientRect().height || 60) + 20;
@@ -141,27 +143,37 @@ export function GestureTimelineScroller({
     const elements = Array.from(main.querySelectorAll<HTMLElement>('[data-floor-index]'));
     let frame = 0;
 
+    function measure() {
+      const y = window.scrollY;
+      headerHeight.current = readingTop();
+      positions.current = elements.map(el => {
+        const { top, bottom } = el.getBoundingClientRect();
+        return { floor: Number(el.dataset.floorIndex), top: top + y, bottom: bottom + y };
+      });
+      onScrollOrResize();
+    }
+
     function syncFromScroll() {
       frame = 0;
       if (isDraggingRef.current) return;
-      if (elements.length === 0) return;
+      const rows = positions.current;
+      if (!rows.length) return;
 
-      const headerBottom = readingTop();
+      const y = window.scrollY;
+      const headerBottom = y + headerHeight.current;
       const anchor = headerBottom + 48;
 
       let lo = 0;
-      let hi = elements.length;
+      let hi = rows.length;
       while (lo < hi) {
         const mid = (lo + hi) >>> 1;
-        if (elements[mid].getBoundingClientRect().top <= anchor) lo = mid + 1;
+        if (rows[mid].top <= anchor) lo = mid + 1;
         else hi = mid;
       }
 
       let idx = Math.max(0, lo - 1);
-      while (idx + 1 < elements.length) {
-        const curRect = elements[idx].getBoundingClientRect();
-        const nextRect = elements[idx + 1].getBoundingClientRect();
-        if (curRect.bottom <= headerBottom && nextRect.top < window.innerHeight * 0.85) {
+      while (idx + 1 < rows.length) {
+        if (rows[idx].bottom <= headerBottom && rows[idx + 1].top < y + window.innerHeight * 0.85) {
           idx += 1;
         } else {
           break;
@@ -169,14 +181,13 @@ export function GestureTimelineScroller({
       }
 
       // The site footer can extend far beyond the final floor.
-      const lastRect = elements[elements.length - 1].getBoundingClientRect();
-      if (window.scrollY > 80 && lastRect.bottom <= window.innerHeight + 8 &&
-          lastRect.top <= window.innerHeight * 0.4) {
-        idx = elements.length - 1;
+      const lastRect = rows[rows.length - 1];
+      if (y > 80 && lastRect.bottom <= y + window.innerHeight + 8 &&
+          lastRect.top <= y + window.innerHeight * 0.4) {
+        idx = rows.length - 1;
       }
 
-      const detected = Number(elements[idx]?.dataset.floorIndex || 1);
-      setCurrentFloor(detected);
+      setCurrentFloor(rows[idx].floor);
     }
 
     const onScrollOrResize = () => {
@@ -184,11 +195,14 @@ export function GestureTimelineScroller({
       if (!frame) frame = requestAnimationFrame(syncFromScroll);
     };
 
-    const resizeObserver = new ResizeObserver(onScrollOrResize);
+    const resizeObserver = new ResizeObserver(measure);
     resizeObserver.observe(main);
+    elements.forEach(el => resizeObserver.observe(el));
+    const nav = document.getElementById('nav');
+    if (nav) resizeObserver.observe(nav);
     window.addEventListener('scroll', onScrollOrResize, { passive: true });
     window.addEventListener('resize', onScrollOrResize);
-    syncFromScroll();
+    measure();
 
     return () => {
       resizeObserver.disconnect();
@@ -212,41 +226,33 @@ export function GestureTimelineScroller({
 
   const applyInstantScrollForRatio = useCallback(
     (ratio: number) => {
-      const main = content.current;
-      if (!main) return false;
-      const mounted = Array.from(main.querySelectorAll<HTMLElement>('[data-floor-index]'));
+      const mounted = positions.current;
       if (mounted.length === 0) return false;
 
-      const stickyOffset = readingTop();
+      const stickyOffset = headerHeight.current;
       const maxDocScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      const anchor = (top: number) => Math.max(0, Math.min(maxDocScroll, top - stickyOffset));
 
       if (mounted.length === total && !hotOnly) {
-        const anchors: number[] = [];
-        for (let i = 0; i < mounted.length; i += 1) {
-          const rawTop = window.scrollY + mounted[i].getBoundingClientRect().top - stickyOffset;
-          const clamped = Math.max(0, Math.min(maxDocScroll, rawTop));
-          anchors.push(i > 0 ? Math.max(anchors[i - 1], clamped) : clamped);
-        }
-        const pos = ratio * Math.max(0, anchors.length - 1);
+        const pos = ratio * (mounted.length - 1);
         const lo = Math.floor(pos);
-        const hi = Math.min(anchors.length - 1, Math.ceil(pos));
         const frac = pos - lo;
-        const targetScrollY = anchors[lo] + (anchors[hi] - anchors[lo]) * frac;
+        const start = anchor(mounted[lo].top);
+        const targetScrollY = start + (anchor(mounted[Math.ceil(pos)].top) - start) * frac;
         window.scrollTo({ top: targetScrollY, behavior: 'instant' });
         return true;
       }
 
       const targetFloor = total > 1 ? Math.round(ratio * (total - 1)) + 1 : 1;
-      const el = document.getElementById(`floor-${targetFloor}`);
+      const el = mounted.find(row => row.floor === targetFloor);
       if (el) {
-        const rawTop = window.scrollY + el.getBoundingClientRect().top - stickyOffset;
-        const targetScrollY = Math.max(0, Math.min(maxDocScroll, rawTop));
+        const targetScrollY = anchor(el.top);
         window.scrollTo({ top: targetScrollY, behavior: 'instant' });
         return true;
       }
       return false;
     },
-    [content, total, hotOnly],
+    [total, hotOnly],
   );
 
   const scheduleDragScroll = useCallback(
@@ -256,6 +262,7 @@ export function GestureTimelineScroller({
       dragRafRef.current = requestAnimationFrame(() => {
         dragRafRef.current = 0;
         if (pendingRatioRef.current !== null) {
+          setDragRatio(pendingRatioRef.current);
           applyInstantScrollForRatio(pendingRatioRef.current);
         }
       });
@@ -277,9 +284,7 @@ export function GestureTimelineScroller({
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!isDraggingRef.current) return;
-    const ratio = computeRatio(e.clientY);
-    setDragRatio(ratio);
-    scheduleDragScroll(ratio);
+    scheduleDragScroll(computeRatio(e.clientY));
   };
 
   const finishDrag = (e: React.PointerEvent<HTMLDivElement>, commit: boolean) => {
