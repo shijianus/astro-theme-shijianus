@@ -86,6 +86,8 @@ await withGuestbook(async ({ db, page, ctx, base, add, errors }) => {
   if(process.env.GESTURE_SERVE==='1') {
     const url=base+'/guestbook/#gesture-pinned_welcome_official';
     await open('pinned_welcome_official');
+    // The HTTP server and its database are independent of the smoke-test browser.
+    await ctx.browser().close();
     console.log('LOCAL_REVIEW_URL='+url);
     await new Promise(resolve=>process.once('SIGINT',resolve));
     return;
