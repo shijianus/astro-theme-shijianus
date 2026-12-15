@@ -2247,3 +2247,42 @@
     padding-top: 8px;
   }
 }
+.gb-ambient {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+}
+.gb-ambient i,
+[data-background='universe'] .gb-ambient::before {
+  position: absolute;
+  border-radius: 50%;
+  background: #dce8ff;
+}
+[data-background='universe'] .gb-ambient::before {
+  content: '';
+  width: 1.5px;
+  height: 1.5px;
+  box-shadow: var(--gb-stars);
+}
+[data-background='snow'] .gb-ambient i {
+  background: linear-gradient(145deg, #fff 30%, #eff7ff 57%, #8bacd2);
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-background='snow'] .gb-ambient i {
+    top: -8px !important;
+    animation: gb-snow-drift linear infinite;
+  }
+  [data-background='universe'] .gb-ambient i {
+    animation: gb-star-drift ease-in-out infinite alternate;
+  }
+}
+@keyframes gb-snow-drift {
+  from { transform: translate3d(-12px, 0, 0); }
+  45% { transform: translate3d(12px, 45vh, 0); }
+  to { transform: translate3d(-4px, calc(100vh + 16px), 0); }
+}
+@keyframes gb-star-drift {
+  to { transform: translate3d(10px, -6px, 0); opacity: .12; }
+}

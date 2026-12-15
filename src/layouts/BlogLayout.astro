@@ -433,6 +433,7 @@ const isMantleActiveOnThisPage = Boolean(
     <script>
       import { initThemeUniverse } from '../components/ThemeUniverse';
       import { initStarryUniverse } from '../lib/starry-universe';
+      import { initGuestbookAmbient } from '../lib/guestbook-ambient';
 
       let snowCleanup: (() => void) | undefined;
       let starryCleanup: (() => void) | undefined;
@@ -441,6 +442,11 @@ const isMantleActiveOnThisPage = Boolean(
         if (snowCleanup) snowCleanup();
         if (starryCleanup) starryCleanup();
 
+        if (document.getElementById('guestbook-dashboard')) {
+          snowCleanup = initGuestbookAmbient();
+          starryCleanup = undefined;
+          return;
+        }
         const cfg = (window as any).__SNOW_MANTLE_CONFIG__;
         snowCleanup = initThemeUniverse(cfg);
         starryCleanup = initStarryUniverse();
