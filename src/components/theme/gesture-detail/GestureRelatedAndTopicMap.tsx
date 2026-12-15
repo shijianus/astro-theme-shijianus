@@ -219,8 +219,8 @@ export function GestureRelatedAndTopicMap({ relatedLinks, topicMap, gesture, sub
 
       {summaryOpen && (
         <section className="gd-digest" aria-label="讨论摘录">
-          <h2>讨论速览 · {subGestures.length} 条 SubGesture</h2>
-          <p className="gd-digest-source">按原文节选主帖与 Pulse 较多的 SubGesture。</p>
+          <h2>讨论速览 · {subGestures.length} 条 Gesture</h2>
+          <p className="gd-digest-source">按原文节选主帖与 Pulse 较多的 Gesture。</p>
           {[gesture, ...highlights].map((node) => {
             const plain = stripDigestMarkdown(node.message);
             return (

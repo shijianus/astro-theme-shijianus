@@ -12,7 +12,7 @@ interface Props {
   totalLikes: number;
   userReaction?: string | null;
   mode?: 'summary' | 'trigger';
-  onReact: (emoji: string) => void | Promise<void>;
+  onReact?: (emoji: string) => void | Promise<void>;
 }
 
 export function EmojiReactionCluster({
@@ -44,7 +44,7 @@ export function EmojiReactionCluster({
   useEffect(() => () => clearTimeout(timer.current), []);
 
   async function react(emoji: string) {
-    if (pending) return;
+    if (pending || !onReact) return;
     const fromKeyboard = Boolean(
       document.activeElement instanceof HTMLElement &&
         document.activeElement.matches(':focus-visible'),
@@ -88,7 +88,7 @@ export function EmojiReactionCluster({
         onPointerLeave={leave}
         onClick={() => {
           cancelClose();
-          setPanel((p) => (p === 'picker' ? null : 'picker'));
+          setPanel((p) => onReact ? (p === 'picker' ? null : 'picker') : (p ? null : 'details'));
         }}
       >
         {isTrigger ? (
@@ -116,7 +116,7 @@ export function EmojiReactionCluster({
           onEnter={cancelClose}
           onLeave={leave}
         >
-          {panel === 'picker' && (
+          {panel === 'picker' && onReact && (
             <div className="gd-quick-emoji-bar">
               {QUICK_EMOJIS.map((emoji) => (
                 <button

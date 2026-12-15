@@ -1,13 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { BlogComment, CommentIdentity } from '../../../lib/comment-client';
-import {
-  IconArrowLeftBold,
-  IconBellFilled,
-  IconBookmarkFilled,
-  IconCheckBold,
-  IconLinkBold,
-  IconReplyFilled,
-} from './GestureIcons';
+import { IconArrowLeftBold } from './GestureIcons';
 import { BOOST_LIMIT, normalizeStarterMessage, parseGestureHash } from '../../../lib/gesture-text';
 import {
   deleteGestureNode,
@@ -20,7 +13,6 @@ import {
   toggleGestureSubscription,
   type GestureDetailResponse,
   type GestureNode,
-  type GestureQuote,
 } from '../../../lib/gesture-detail-client';
 import { GestureHeaderZone } from './GestureHeaderZone';
 import { GestureFloorCard } from './GestureFloorCard';
@@ -36,7 +28,7 @@ interface Props {
   channels: readonly { id: string; label: string }[];
   identity: CommentIdentity | null;
   bookmarkedPostIds: string[];
-  onToggleBookmark: (id: string) => void;
+  onToggleBookmark: (id: string, isOwn?: boolean) => void;
   onBackToList: () => void;
   onToast: (message: string) => void;
   onZoomImage: (src: string) => void;
@@ -46,7 +38,7 @@ const PAGE_SIZE = 40;
 const EMPTY_NODES: GestureNode[] = [];
 
 export function GestureDetailPage(props: Props) {
-  return <GestureDetailThread key={props.gestureId} {...props} />;
+  return <GestureDetailThread key={`${props.gestureId}:${props.identity?.id || 'visitor'}`} {...props} />;
 }
 
 function GestureDetailThread({
@@ -68,20 +60,18 @@ function GestureDetailThread({
   const [origin, setOrigin] = useState<{ floor: number; offset: number } | null>(null);
   const [fading, setFading] = useState(false);
   const [highlight, setHighlight] = useState(0);
-  const [contact, setContact] = useState<GestureNode | null>(null);
-  const [quote, setQuote] = useState<GestureQuote | null>(null);
+  const [editor, setEditor] = useState<{ id: string; seq: number } | null>(null);
+  const publishing = useRef(false);
+  const trigger = useRef<HTMLElement | null>(null);
   const [visitorSessionToken, setVisitorSessionToken] = useState('');
   const [autoExpandSignal, setAutoExpandSignal] = useState<{ nodeId: string; seq: number } | null>(null);
-  const [footerCopied, setFooterCopied] = useState(false);
 
-  const textarea = useRef<HTMLTextAreaElement>(null);
   const reader = useRef<HTMLDivElement>(null);
   const content = useRef<HTMLElement>(null);
   const restoreFrame = useRef(0);
   const expansionMemory = useRef(new Map<string, { parent: boolean; parentDepth?: number; children: boolean }>());
   const loadVersion = useRef(0);
   const viewed = useRef(false);
-  const draftTargetsRestored = useRef(false);
 
   // Keep the reader's sticky geometry in step with the existing site navigation.
   // All state lives on the reader; unmount/Astro swaps leave no document state behind.
@@ -112,8 +102,37 @@ function GestureDetailThread({
   );
   const floors = useMemo(() => (op ? [op, ...replies] : []), [op, replies]);
 
+  const boostNodes = useMemo(() => {
+    const parents = new Map(floors.map((floor) => [floor.id, floor]));
+    return Object.values(thread?.boostsByGestureId || {}).flat().map((boost): GestureNode => {
+      const parent = parents.get(boost.gestureId);
+      return {
+        id: boost.id,
+        postSlug: 'guestbook',
+        parentId: boost.gestureId,
+        replyToId: boost.gestureId,
+        quoteId: null,
+        postType: 'boost',
+        tag: parent?.tag || 'general',
+        title: null,
+        tags: [],
+        floorIndex: parent?.floorIndex || 1,
+        authorId: boost.userId,
+        authorName: boost.authorName,
+        authorAvatar: boost.authorAvatar,
+        authorRole: 'reader',
+        message: boost.content,
+        likesCount: 0,
+        reactions: { summary: {}, users: {} },
+        status: 'published',
+        createdAt: boost.createdAt,
+        isOwn: Boolean(boost.isOwn || (identity?.id && identity.id === boost.userId)),
+      };
+    });
+  }, [thread?.boostsByGestureId, floors, identity?.id]);
+
   const { byId, children } = useMemo(() => {
-    const idMap = new Map(floors.map((n) => [n.id, n]));
+    const idMap = new Map([...floors, ...boostNodes].map((n) => [n.id, n]));
     const childMap = new Map<string, GestureNode[]>();
     for (const n of replies) {
       const parent = n.replyToId || n.parentId;
@@ -122,17 +141,10 @@ function GestureDetailThread({
       childMap.get(parent)!.push(n);
     }
     return { byId: idMap, children: childMap };
-  }, [floors, replies]);
+  }, [floors, replies, boostNodes]);
 
-  useLayoutEffect(() => {
-    if (!op || draftTargetsRestored.current) return;
-    draftTargetsRestored.current = true;
-    try {
-      const saved = JSON.parse(sessionStorage.getItem(`gesture-reply-draft:${gestureId}`) || '{}');
-      if (saved.replyToId) setContact(byId.get(saved.replyToId) || null);
-      if (saved.quote?.id && byId.has(saved.quote.id)) setQuote(saved.quote);
-    } catch { /* An unavailable or invalid draft does not block reading. */ }
-  }, [op, byId, gestureId]);
+  const isMine = (node: GestureNode) => Boolean(node.isOwn || (identity?.id && identity.id === node.authorId));
+  const target = editor && byId.get(editor.id);
 
   const filtered = useMemo(
     () => (hot ? replies.filter((n) => n.likesCount >= 3 || children.has(n.id)) : replies),
@@ -266,12 +278,6 @@ function GestureDetailThread({
     return () => clearTimeout(t);
   }, [fading]);
 
-  useEffect(() => {
-    if (!footerCopied) return;
-    const t = setTimeout(() => setFooterCopied(false), 1800);
-    return () => clearTimeout(t);
-  }, [footerCopied]);
-
   function crossJump(target: number, source: number) {
     const el = document.getElementById(`floor-${source}`);
     if (el && source !== target) {
@@ -324,9 +330,76 @@ function GestureDetailThread({
     }
   }
 
-  function focusComposer() {
-    document.getElementById('detail-reply-composer')?.scrollIntoView({ block: 'center' });
-    textarea.current?.focus({ preventScroll: true });
+  function openReply(node: GestureNode) {
+    if (publishing.current || isMine(node)) return;
+    const active = document.activeElement;
+    if (active instanceof HTMLElement && !active.closest('#detail-reply-composer')) trigger.current = active;
+    setEditor((prev) => ({ id: node.id, seq: (prev?.seq ?? 0) + 1 }));
+  }
+
+  function closeEditor() {
+    setEditor(null);
+    trigger.current?.focus({ preventScroll: true });
+  }
+
+  async function submitReply(
+    node: GestureNode,
+    payload: { message: string; quoteId: string | null },
+  ): Promise<boolean> {
+    if (publishing.current || !editor || node.id !== editor.id || isMine(node)) return false;
+    publishing.current = true;
+    try {
+      const res = await publishToGesture({
+        ...payload,
+        rootId: gestureId,
+        replyToId: node.id,
+        tag: op?.tag,
+        identity,
+      });
+      if (!res.ok || (!res.subGesture && !res.boost)) {
+        onToast(res.error || '发布失败');
+        return false;
+      }
+      if (res.boost) {
+        await refresh();
+        closeEditor();
+        onToast('Boost 已发布');
+        return true;
+      }
+      if (!res.subGesture) return false;
+      onSyncNewComment({
+        ...res.subGesture,
+        showLocation: false,
+        quote: res.subGesture.quote
+          ? {
+              id: res.subGesture.quote.id,
+              authorName: res.subGesture.quote.authorName,
+              text: res.subGesture.quote.excerpt,
+            }
+          : null,
+      });
+      const data = await refresh();
+      const created = data?.subGestures?.find((node) => node.id === res.subGesture?.id);
+      closeEditor();
+      setHot(false);
+      if (created?.floorIndex) {
+        setPage(Math.floor((created.floorIndex - 2) / PAGE_SIZE));
+        setJump({ floor: created.floorIndex });
+      }
+      onToast('Gesture 已发布');
+      return true;
+    } catch {
+      onToast('发布失败，请重试');
+      return false;
+    } finally {
+      publishing.current = false;
+    }
+  }
+
+  function toggleSubscription() {
+    if (op && !isMine(op)) {
+      void mutate(toggleGestureSubscription({ gestureId, identity }), thread?.subscribed ? '已取消追踪' : '已追踪此 Gesture');
+    }
   }
 
   function renderFloor(
@@ -336,6 +409,7 @@ function GestureDetailThread({
   ) {
     const floor = node.floorIndex!;
     const user = identity?.id || visitorSessionToken;
+    const own = isMine(node);
     return (
       <GestureFloorCard
         key={node.id}
@@ -345,14 +419,20 @@ function GestureDetailThread({
         floorIndex={floor}
         isOp={floor === 1}
         bodyMarkdown={body}
-        boosts={thread?.boostsByGestureId?.[node.id] || []}
+        boosts={(thread?.boostsByGestureId?.[node.id] || []).map((boost) => ({
+          ...boost, isOwn: byId.get(boost.id)?.isOwn,
+        }))}
         directReplies={children.get(node.id) || []}
         childrenMap={children}
         byId={byId}
         replyParentNode={byId.get(node.replyToId || node.parentId || '') || null}
         quotedNode={byId.get(node.quoteId || '') || null}
         isHighlighted={highlight === floor}
-        isBookmarked={bookmarkedPostIds.includes(gestureId)}
+        isBookmarked={!own && bookmarkedPostIds.includes(node.id)}
+        isOwn={own}
+        isSubscribed={Boolean(thread?.subscribed)}
+        onToggleSubscribe={floor === 1 && !own ? toggleSubscription : undefined}
+        onToast={onToast}
         canManage={
           node.canManage ??
           (identity?.role === 'admin' || Boolean(identity?.id && identity.id === node.authorId))
@@ -362,16 +442,17 @@ function GestureDetailThread({
         initialExpansion={expansionMemory.current.get(node.id)}
         onRememberExpansion={(state) => expansionMemory.current.set(node.id, state)}
         onReact={async (id, emoji) => {
-          await mutate(reactToGesture({ id, emoji, identity }));
+          if (!own && id === node.id) await mutate(reactToGesture({ id, emoji, identity }));
         }}
-        onReplyFloor={(target) => {
-          setContact(target);
-          focusComposer();
+        onReplyFloor={openReply}
+        onReplyBoost={(boost) => {
+          const target = byId.get(boost.id);
+          if (target) openReply(target);
         }}
         onJumpToFloor={crossJump}
         onJumpAndExpandChildren={jumpAndExpandChildren}
         onCopyLink={copy}
-        onToggleBookmark={() => onToggleBookmark(gestureId)}
+        onToggleBookmark={(id) => onToggleBookmark(id, own)}
         onZoomImage={(image) => onZoomImage(image.currentSrc || image.src)}
         onEditSave={(id, message, title) =>
           mutate(editGestureNode({ id, message, title, identity }), '修改已保存')
@@ -480,7 +561,7 @@ function GestureDetailThread({
               />
             )}
 
-            {hot && filtered.length === 0 && <p className="gd-empty-box">暂无热门 SubGesture</p>}
+            {hot && filtered.length === 0 && <p className="gd-empty-box">暂无热门 Gesture</p>}
 
             {slice.map((n, idx) =>
               renderFloor(
@@ -491,7 +572,7 @@ function GestureDetailThread({
             )}
 
             {pages > 1 && (
-              <nav className="gd-pages" aria-label="SubGesture 分页">
+              <nav className="gd-pages" aria-label="Gesture 分页">
                 <button
                   type="button"
                   disabled={activePage === 0}
@@ -512,113 +593,6 @@ function GestureDetailThread({
               </nav>
             )}
 
-            <footer className="gd-topic-footer" aria-label="贴文底部操作">
-              <div className="gd-topic-footer__group">
-                <button
-                  type="button"
-                  className={`gd-topic-footer-btn ${footerCopied ? 'is-active' : ''}`}
-                  onClick={async () => {
-                    if (await copy(1)) setFooterCopied(true);
-                  }}
-                  aria-label="分享链接"
-                >
-                  {footerCopied ? <IconCheckBold size={14} /> : <IconLinkBold size={14} />}
-                  <span>{footerCopied ? '已复制' : '分享'}</span>
-                </button>
-
-                <button
-                  type="button"
-                  className={`gd-topic-footer-btn ${bookmarkedPostIds.includes(gestureId) ? 'is-active' : ''}`}
-                  aria-pressed={bookmarkedPostIds.includes(gestureId)}
-                  onClick={() => onToggleBookmark(gestureId)}
-                >
-                  <IconBookmarkFilled size={14} />
-                  <span>{bookmarkedPostIds.includes(gestureId) ? '已加书签' : '书签'}</span>
-                </button>
-
-                <button
-                  type="button"
-                  className={`gd-topic-footer-btn ${thread.subscribed ? 'is-active' : ''}`}
-                  aria-pressed={Boolean(thread.subscribed)}
-                  onClick={() => void mutate(toggleGestureSubscription({ gestureId, identity }))}
-                >
-                  <IconBellFilled size={14} />
-                  <span>{thread.subscribed ? '追踪中' : '追踪'}</span>
-                </button>
-
-                <button
-                  type="button"
-                  className="gd-topic-footer-reply-btn"
-                  onClick={() => {
-                    setContact(null);
-                    focusComposer();
-                  }}
-                >
-                  <IconReplyFilled size={14} />
-                  <span>发布</span>
-                </button>
-              </div>
-            </footer>
-
-            <GestureInlineReplyComposer
-              draftKey={`gesture-reply-draft:${gestureId}`}
-              replyTarget={contact}
-              boostLimit={op.boostLimit ?? BOOST_LIMIT}
-              quoteTarget={quote}
-              textareaRef={textarea}
-              onToast={onToast}
-              onClearReplyTarget={() => setContact(null)}
-              onClearQuoteTarget={() => setQuote(null)}
-              onSubmit={async (payload) => {
-                try {
-                  const res = await publishToGesture({
-                    ...payload,
-                    rootId: gestureId,
-                    tag: op.tag,
-                    identity,
-                  });
-                  if (!res.ok || (!res.subGesture && !res.boost)) {
-                    onToast(res.error || '发布失败');
-                    return false;
-                  }
-                  if (res.boost) {
-                    await refresh();
-                    const target = byId.get(res.boost.gestureId);
-                    if (target?.floorIndex) go(target.floorIndex);
-                    setContact(null);
-                    setQuote(null);
-                    onToast('Boost 已发布');
-                    return true;
-                  }
-                  if (!res.subGesture) return false;
-                  onSyncNewComment({
-                    ...res.subGesture,
-                    showLocation: false,
-                    quote: res.subGesture.quote
-                      ? {
-                          id: res.subGesture.quote.id,
-                          authorName: res.subGesture.quote.authorName,
-                          text: res.subGesture.quote.excerpt,
-                        }
-                      : null,
-                  });
-                  const data = await refresh();
-                  const created = data?.subGestures?.find((n) => n.id === res.subGesture?.id);
-                  setContact(null);
-                  setQuote(null);
-                  setHot(false);
-                  if (created?.floorIndex) {
-                    setPage(Math.floor((created.floorIndex - 2) / PAGE_SIZE));
-                    setJump({ floor: created.floorIndex });
-                  }
-                  onToast('SubGesture 已发布');
-                  return true;
-                } catch {
-                  onToast('发布失败，请重试');
-                  return false;
-                }
-              }}
-            />
           </main>
 
           <GestureTimelineScroller
@@ -630,15 +604,13 @@ function GestureDetailThread({
             fading={fading}
             hotOnly={hot}
             subscribed={Boolean(thread.subscribed)}
+            canQuickReply={!isMine(op)}
             onToggleHot={() => {
               setHot((prev) => !prev);
               setPage(0);
             }}
-            onQuickReply={() => {
-              setContact(null);
-              focusComposer();
-            }}
-            onToggleSubscribe={() => void mutate(toggleGestureSubscription({ gestureId, identity }))}
+            onQuickReply={() => openReply(op)}
+            onToggleSubscribe={toggleSubscription}
             onJump={go}
             onReturn={() => {
               if (origin) {
@@ -649,6 +621,18 @@ function GestureDetailThread({
           />
         </div>
       </div>
+      {editor && target && !isMine(target) && (
+        <GestureInlineReplyComposer
+          key={`${identity?.id || 'visitor'}:${target.id}`}
+          draftKey={`gesture-reply-draft:${identity?.id || 'visitor'}:${gestureId}:${target.id}`}
+          replyTarget={target}
+          openSequence={editor.seq}
+          boostLimit={op.boostLimit ?? BOOST_LIMIT}
+          onClose={closeEditor}
+          onToast={onToast}
+          onSubmit={(payload) => submitReply(target, payload)}
+        />
+      )}
     </div>
   );
 }

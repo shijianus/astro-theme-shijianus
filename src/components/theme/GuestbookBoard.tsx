@@ -42,6 +42,7 @@ import { renderCommentMarkdown } from '../../lib/comment-markdown';
 import { BOOST_LIMIT, MAX_BOOST_LIMIT, MIN_BOOST_LIMIT, PULSE_LABEL, isBoostLimit } from '../../lib/gesture-text';
 import { resolveAuthorBadges } from '../../lib/gesture-client';
 import { GestureDetailPage } from './gesture-detail/GestureDetailPage';
+import { getOrCreateGestureSessionToken } from '../../lib/gesture-detail-client';
 
 // Board topic channels / dimensions configuration
 export const CHANNELS = [
@@ -97,11 +98,11 @@ const STARTER_BOOSTS: BlogComment[] = [
     authorId: 'reader_1',
     authorName: '星河漫游者',
     authorAvatar: '/media/shijianus/avatar.jpg',
-    authorRole: 'member',
+    authorRole: 'reader',
     message: '🌟 尺素寸心，愿我们的独立思考在边缘节点恒久闪烁！',
     likesCount: 5,
     reactions: { summary: { '❤️': 3, '🚀': 2 }, users: {} },
-    status: 'approved',
+    status: 'published',
     createdAt: '2026-10-31T01:00:00.000Z',
     showLocation: true,
     ipCountryFlag: '🇨🇳',
@@ -116,11 +117,11 @@ const STARTER_BOOSTS: BlogComment[] = [
     tag: 'ideas',
     authorId: 'reader_4',
     authorName: 'DesignCrafter',
-    authorRole: 'member',
+    authorRole: 'reader',
     message: '🎨 设计中留白的克制感往往比繁复的修饰更打动人心。',
     likesCount: 6,
     reactions: { summary: { '💡': 4, '✨': 2 }, users: {} },
-    status: 'approved',
+    status: 'published',
     createdAt: '2026-10-31T02:15:00.000Z',
     showLocation: true,
     ipCountryFlag: '🇯🇵',
@@ -135,11 +136,11 @@ const STARTER_BOOSTS: BlogComment[] = [
     tag: 'tech',
     authorId: 'reader_7',
     authorName: 'Rustacean',
-    authorRole: 'member',
+    authorRole: 'reader',
     message: '🦀 边缘运行时轻量可靠，低延迟交互让全站讨论流畅如飞。',
     likesCount: 4,
     reactions: { summary: { '⚡': 4 }, users: {} },
-    status: 'approved',
+    status: 'published',
     createdAt: '2026-10-31T03:00:00.000Z',
     showLocation: true,
     ipCountryFlag: '🇩🇪',
@@ -156,11 +157,11 @@ const STARTER_BOOSTS: BlogComment[] = [
     tag: 'tech',
     authorId: 'reader_2',
     authorName: 'KernelHacker',
-    authorRole: 'member',
+    authorRole: 'reader',
     message: '⚡ 边缘计算的毫秒级落盘体验非常丝滑，短句观点随手记录毫无负担！',
     likesCount: 4,
     reactions: { summary: { '🔥': 4 }, users: {} },
-    status: 'approved',
+    status: 'published',
     createdAt: '2026-10-31T01:30:00.000Z',
     showLocation: true,
     ipCountryFlag: '🇸🇬',
@@ -175,11 +176,11 @@ const STARTER_BOOSTS: BlogComment[] = [
     tag: 'feedback',
     authorId: 'reader_5',
     authorName: 'CodePilot',
-    authorRole: 'member',
+    authorRole: 'reader',
     message: '💻 刚刚重构完分布式边缘函数，低延迟架构确实让人赏心悦目。',
     likesCount: 2,
     reactions: { summary: { '🎉': 2 }, users: {} },
-    status: 'approved',
+    status: 'published',
     createdAt: '2026-10-31T02:40:00.000Z',
     showLocation: true,
     ipCountryFlag: '🇺🇸',
@@ -194,11 +195,11 @@ const STARTER_BOOSTS: BlogComment[] = [
     tag: 'life',
     authorId: 'reader_8',
     authorName: '青空与海',
-    authorRole: 'member',
+    authorRole: 'reader',
     message: '🌊 无论身处何地，敲下几句此刻的想法，都是给世界的信号。',
     likesCount: 5,
     reactions: { summary: { '✨': 3, '❤️': 2 }, users: {} },
-    status: 'approved',
+    status: 'published',
     createdAt: '2026-10-31T03:20:00.000Z',
     showLocation: true,
     ipCountryFlag: '🇨🇦',
@@ -215,11 +216,11 @@ const STARTER_BOOSTS: BlogComment[] = [
     tag: 'life',
     authorId: 'reader_3',
     authorName: '晨光微熹',
-    authorRole: 'member',
+    authorRole: 'reader',
     message: '☕ 清晨喝一杯手冲曼特宁，阅读博主的工程规范，收获满满。',
     likesCount: 3,
     reactions: { summary: { '👍': 3 }, users: {} },
-    status: 'approved',
+    status: 'published',
     createdAt: '2026-10-31T02:00:00.000Z',
     showLocation: true,
     ipCountryFlag: '🇨🇳',
@@ -234,11 +235,11 @@ const STARTER_BOOSTS: BlogComment[] = [
     tag: 'chat',
     authorId: 'reader_6',
     authorName: '极客漫步',
-    authorRole: 'member',
+    authorRole: 'reader',
     message: '📖 博客的排版与字体读起来非常舒适，期待更多深度好文！',
     likesCount: 7,
     reactions: { summary: { '💯': 4, '👍': 3 }, users: {} },
-    status: 'approved',
+    status: 'published',
     createdAt: '2026-10-31T02:50:00.000Z',
     showLocation: true,
     ipCountryFlag: '🇨🇳',
@@ -253,11 +254,11 @@ const STARTER_BOOSTS: BlogComment[] = [
     tag: 'ideas',
     authorId: 'reader_9',
     authorName: 'PixelArtist',
-    authorRole: 'member',
+    authorRole: 'reader',
     message: '🌱 保持好奇与专注，每一行代码都是与数字世界的真诚对话。',
     likesCount: 3,
     reactions: { summary: { '🎨': 3 }, users: {} },
-    status: 'approved',
+    status: 'published',
     createdAt: '2026-10-31T03:40:00.000Z',
     showLocation: true,
     ipCountryFlag: '🇦🇺',
@@ -308,11 +309,11 @@ const STARTER_PINNED_REPLIES: BlogComment[] = [
     tag: 'tech',
     authorId: 'reader_alice',
     authorName: 'Alice',
-    authorRole: 'member',
+    authorRole: 'reader',
     message: '刚刚把旧博客的 Markdown 笔记迁移过来，静下心写长文时还是纯文字流最耐看，代码片段和公式排版也很利落。',
     likesCount: 3,
     reactions: { summary: { '👍': 3 }, users: {} },
-    status: 'approved',
+    status: 'published',
     createdAt: '2026-10-31T00:15:00.000Z',
     showLocation: true,
     ipCountryFlag: '🇨🇳',
@@ -327,11 +328,11 @@ const STARTER_PINNED_REPLIES: BlogComment[] = [
     tag: 'tech',
     authorId: 'reader_bob',
     authorName: 'Bob_Dev',
-    authorRole: 'member',
+    authorRole: 'reader',
     message: '补充一个 wrangler 本地开发小技巧：把 .dev.vars 放在根目录后，本地模拟 D1 和加密环境变量都能直接跑通。',
     likesCount: 4,
     reactions: { summary: { '🚀': 2, '❤️': 2 }, users: {} },
-    status: 'approved',
+    status: 'published',
     createdAt: '2026-10-31T00:45:00.000Z',
     showLocation: true,
     ipCountryFlag: '🇺🇸',
@@ -346,11 +347,11 @@ const STARTER_PINNED_REPLIES: BlogComment[] = [
     tag: 'tech',
     authorId: 'reader_carol',
     authorName: 'Carol_UI',
-    authorRole: 'member',
+    authorRole: 'reader',
     message: '同感，尤其是把草稿先在本地沙盒跑一遍构建检查，能提前拦住不少静态导出路径问题。',
     likesCount: 2,
     reactions: { summary: { '💡': 2 }, users: {} },
-    status: 'approved',
+    status: 'published',
     createdAt: '2026-10-31T01:10:00.000Z',
     showLocation: true,
     ipCountryFlag: '🇨🇳',
@@ -385,28 +386,25 @@ export function GuestbookBoard() {
   const dimensionDropdownRef = useRef<HTMLDivElement>(null);
 
   // Local storage lists for read & bookmarked posts
-  const [readPostIds, setReadPostIds] = useState<string[]>(() => {
-    if (typeof window === 'undefined') return [];
-    try {
-      return JSON.parse(localStorage.getItem('shijianus_guestbook_reads') || '[]');
-    } catch {
-      return [];
+  const [readPostIds, setReadPostIds] = useState<string[]>([]);
+  const [storedBookmarkIds, setStoredBookmarkIds] = useState<string[]>([]);
+  useEffect(() => {
+    function loadIds(key: string): string[] {
+      try {
+        const saved = JSON.parse(localStorage.getItem(key) || '[]');
+        return Array.isArray(saved) ? saved.filter((id) => typeof id === 'string') : [];
+      } catch {
+        return [];
+      }
     }
-  });
-
-  const [bookmarkedPostIds, setBookmarkedPostIds] = useState<string[]>(() => {
-    if (typeof window === 'undefined') return [];
-    try {
-      return JSON.parse(localStorage.getItem('shijianus_guestbook_bookmarks') || '[]');
-    } catch {
-      return [];
-    }
-  });
+    setReadPostIds(loadIds('shijianus_guestbook_reads'));
+    setStoredBookmarkIds(loadIds('shijianus_guestbook_bookmarks'));
+  }, []);
 
   // DB comments
   const [dbComments, setDbComments] = useState<BlogComment[]>([]);
   const [loading, setLoading] = useState(true);
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [toast, setToast] = useState<{ message: string; isError: boolean } | null>(null);
   const [zoomedImage, setZoomedImage] = useState<string | null>(null);
   const [identity, setIdentity] = useState<CommentIdentity | null>(null);
 
@@ -531,7 +529,7 @@ export function GuestbookBoard() {
   const gestureTextareaRef = useRef<HTMLTextAreaElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const showToast = (msg: string) => setToastMessage(msg);
+  const showToast = (message: string, isError = false) => setToast({ message, isError });
 
   // Close dropdowns on outside click
   useEffect(() => {
@@ -557,25 +555,34 @@ export function GuestbookBoard() {
 
   // Load identity & fetch comments
   useEffect(() => {
-    setIdentity(readCommentIdentity());
+    let requestVersion = 0;
 
-    async function loadData() {
+    async function loadData(nextIdentity: CommentIdentity | null) {
+      const version = ++requestVersion;
+      setIdentity(nextIdentity);
       try {
         setLoading(true);
-        const res = await fetchComments('guestbook');
-        if (Array.isArray(res)) {
-          setDbComments(res);
-        } else if ((res as any)?.ok && Array.isArray((res as any).comments)) {
-          setDbComments((res as any).comments);
-        }
+        const token = nextIdentity?.token || getOrCreateGestureSessionToken();
+        const res = await fetchComments('guestbook', 'new', token ? { token } : undefined);
+        if (version !== requestVersion) return;
+        setDbComments(Array.isArray(res) ? res : []);
       } catch (err) {
-        console.error('Failed to load guestbook comments:', err);
+        if (version === requestVersion) console.error('Failed to load guestbook comments:', err);
       } finally {
-        setLoading(false);
+        if (version === requestVersion) setLoading(false);
       }
     }
 
-    loadData();
+    void loadData(readCommentIdentity());
+    const handleAccountChange = (event: Event) => {
+      const detail = (event as CustomEvent<CommentIdentity | null>).detail;
+      void loadData(detail ?? readCommentIdentity());
+    };
+    window.addEventListener('shijianus:comment-account-change', handleAccountChange);
+    return () => {
+      requestVersion += 1;
+      window.removeEventListener('shijianus:comment-account-change', handleAccountChange);
+    };
   }, []);
 
   // Sync with URL hash for direct links (e.g., #gesture-<id> or #gesture-<id>-floor-<n>)
@@ -617,26 +624,12 @@ export function GuestbookBoard() {
     });
   }, []);
 
-  // Toggle bookmark
-  const toggleBookmark = useCallback((id: string, e?: React.MouseEvent) => {
-    e?.stopPropagation();
-    setBookmarkedPostIds((prev) => {
-      const isBookmarked = prev.includes(id);
-      const next = isBookmarked ? prev.filter((item) => item !== id) : [id, ...prev];
-      try {
-        localStorage.setItem('shijianus_guestbook_bookmarks', JSON.stringify(next));
-      } catch {}
-      showToast(isBookmarked ? '🔖 已移出书签' : '⭐ 已加入书签');
-      return next;
-    });
-  }, []);
-
   // Toast timer
   useEffect(() => {
-    if (!toastMessage) return;
-    const t = setTimeout(() => setToastMessage(null), 3200);
+    if (!toast) return;
+    const t = setTimeout(() => setToast(null), 3200);
     return () => clearTimeout(t);
-  }, [toastMessage]);
+  }, [toast]);
 
   // Merge starter Boosts with DB Boosts
   const allBoostComments = useMemo(() => {
@@ -682,6 +675,39 @@ export function GuestbookBoard() {
     }
     return list;
   }, [dbComments]);
+
+  // The server can identify visitors and site owners even when their author IDs differ.
+  const ownGestureIds = useMemo(() => {
+    const ids = new Set<string>();
+    for (const comment of allGestureCommentsWithPinned) {
+      const isOwn = comment.isOwn ?? (
+        (identity?.id && identity.id === comment.authorId) ||
+        (identity?.role === 'admin' && comment.authorId === 'admin')
+      );
+      if (isOwn) ids.add(comment.id);
+    }
+    return ids;
+  }, [allGestureCommentsWithPinned, identity]);
+
+  // Hide old self-bookmarks without removing another account's bookmarks on this device.
+  const bookmarkedPostIds = useMemo(
+    () => storedBookmarkIds.filter((id) => !ownGestureIds.has(id)),
+    [storedBookmarkIds, ownGestureIds],
+  );
+
+  const toggleBookmark = (id: string, isOwn = false) => {
+    if (!id || isOwn || ownGestureIds.has(id)) return;
+    const isBookmarked = storedBookmarkIds.includes(id);
+    const next = isBookmarked ? storedBookmarkIds.filter((item) => item !== id) : [id, ...storedBookmarkIds];
+    try {
+      localStorage.setItem('shijianus_guestbook_bookmarks', JSON.stringify(next));
+    } catch {
+      showToast('书签保存失败，请检查浏览器存储设置', true);
+      return;
+    }
+    setStoredBookmarkIds(next);
+    showToast(isBookmarked ? '已移出书签' : '已加入书签');
+  };
 
   // Intelligent Dynamic Type Detection for Floating Composer:
   // - < 8 chars: definitely Boost
@@ -805,14 +831,7 @@ export function GuestbookBoard() {
         break;
 
       case 'my':
-        // My posts
-        if (!identity?.id) {
-          list = [];
-        } else {
-          list = list.filter(
-            (c) => c.authorId === identity.id || c.authorName === identity.name
-          );
-        }
+        list = list.filter((c) => ownGestureIds.has(c.id));
         break;
 
       case 'read':
@@ -821,8 +840,11 @@ export function GuestbookBoard() {
         break;
 
       case 'bookmarked':
-        // Bookmarked posts
-        list = list.filter((c) => bookmarkedPostIds.includes(c.id));
+        // Include the thread when any Gesture floor in it is bookmarked.
+        list = list.filter((gesture) =>
+          bookmarkedPostIds.includes(gesture.id) ||
+          (repliesByParent[gesture.id] || []).some((reply) => bookmarkedPostIds.includes(reply.id)),
+        );
         break;
     }
 
@@ -833,7 +855,7 @@ export function GuestbookBoard() {
     selectedDimension,
     searchQuery,
     repliesByParent,
-    identity,
+    ownGestureIds,
     readPostIds,
     bookmarkedPostIds,
   ]);
@@ -968,6 +990,7 @@ export function GuestbookBoard() {
           postType: 'gesture',
           boostLimit,
           tag: composerDimension !== 'all' ? composerDimension : 'tech',
+          sessionToken: identity?.token || getOrCreateGestureSessionToken(),
           author: identity || undefined,
         });
 
@@ -1063,10 +1086,10 @@ export function GuestbookBoard() {
   return (
     <div className="guestbook-board-container">
       {/* Toast Notification */}
-      {toastMessage && (
+      {toast && (
         <div className="gb-toast" role="status">
-          <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-          <span>{toastMessage}</span>
+          {toast.isError ? <AlertCircle className="w-4 h-4 text-rose-400" /> : <CheckCircle2 className="w-4 h-4 text-emerald-400" />}
+          <span>{toast.message}</span>
         </div>
       )}
 
@@ -1283,14 +1306,14 @@ export function GuestbookBoard() {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="搜索留言..."
+              placeholder="搜索 Gesture…"
               className="gb-search-input"
             />
             {searchQuery && (
               <button
                 type="button"
                 className="gb-search-clear"
-                aria-label="清除留言搜索"
+                aria-label="清除 Gesture 搜索"
                 onClick={() => setSearchQuery('')}
               >
                 <X className="w-3 h-3" />
@@ -1304,7 +1327,7 @@ export function GuestbookBoard() {
             onClick={openFloatingComposer}
           >
             <Pencil className="w-4 h-4 mr-1.5" />
-            <span>发布留言</span>
+            <span>发布 Gesture</span>
           </button>
         </div>
       </nav>
@@ -1344,7 +1367,7 @@ export function GuestbookBoard() {
             <div className="gb-empty-state">
               <div className="gb-empty-icon">🌱</div>
               <h3 className="gb-empty-title">
-                {searchQuery ? '未找到匹配的留言' : '暂无留言'}
+                {searchQuery ? '未找到匹配的 Gesture' : '暂无 Gesture'}
               </h3>
               <p className="gb-empty-desc">
                 {searchQuery
@@ -1356,7 +1379,7 @@ export function GuestbookBoard() {
                 className="gb-new-gesture-btn"
                 onClick={openFloatingComposer}
               >
-                <Pencil className="w-4 h-4 mr-1.5" /> 发起第一条留言
+                <Pencil className="w-4 h-4 mr-1.5" /> 发起第一条 Gesture
               </button>
             </div>
           ) : (
@@ -1364,6 +1387,8 @@ export function GuestbookBoard() {
               {displayedGestures.map((item) => {
                 const isPinned = item.status === 'pinned';
                 const isBookmarked = bookmarkedPostIds.includes(item.id);
+                const isOwn = ownGestureIds.has(item.id);
+                const bookmarkLabel = isOwn ? '不能收藏自己的 Gesture' : isBookmarked ? '移出书签' : '加入书签';
                 const isRead = readPostIds.includes(item.id);
                 const replies = repliesByParent[item.id] || [];
                 const channel = CHANNELS.find((c) => c.id === item.tag) || CHANNELS[2];
@@ -1455,7 +1480,7 @@ export function GuestbookBoard() {
                     {/* Right: Metrics & Bookmark */}
                     <div className="gb-gesture-row__right">
                       {/* Replies count */}
-                      <div className="gb-gesture-metric is-replies" title="SubGesture 数量">
+                      <div className="gb-gesture-metric is-replies" title="Gesture 数量">
                         <MessageSquare className="w-4 h-4 mr-1 text-indigo-500" />
                         <span>{replies.length}</span>
                       </div>
@@ -1470,9 +1495,14 @@ export function GuestbookBoard() {
                       <button
                         type="button"
                         className={`gb-bookmark-toggle ${isBookmarked ? 'is-bookmarked' : ''}`}
-                        title={isBookmarked ? '移出书签' : '加入书签'}
+                        title={bookmarkLabel}
+                        aria-label={bookmarkLabel}
                         aria-pressed={isBookmarked}
-                        onClick={(e) => toggleBookmark(item.id, e)}
+                        disabled={isOwn}
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          toggleBookmark(item.id, isOwn);
+                        }}
                       >
                         <Bookmark className="w-4 h-4" />
                       </button>
@@ -1484,7 +1514,7 @@ export function GuestbookBoard() {
               {/* 20-Item Display Cap Notice */}
               {filteredGestures.length > 20 && (
                 <div className="gb-list-cap-notice">
-                  <span>共 {filteredGestures.length} 篇留言</span>
+                  <span>共 {filteredGestures.length} 篇 Gesture</span>
                 </div>
               )}
             </div>
@@ -1518,7 +1548,7 @@ export function GuestbookBoard() {
           - 低于 30 字且无标题、无自定义 Tag、无特定分类：默认智能识别为 Boost
           - 其余情况（包含标题、选择专属分类、输入 Tag、或达到 30 字以上）：自动转为 Gesture
           ======================================================== */}
-      {showComposer && (
+      {activeView === 'list' && showComposer && (
         isComposerMinimized ? (
           <div
             className="gb-composer-minimized-pill"
@@ -1587,7 +1617,7 @@ export function GuestbookBoard() {
                 >
                   <GripVertical className="w-4 h-4" />
                 </button>
-                <span className="gb-composer-title-main">发表留言</span>
+                <span className="gb-composer-title-main">发表 Gesture</span>
               </div>
 
               <div className="gb-composer-window-tools">

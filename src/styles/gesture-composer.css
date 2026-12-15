@@ -1,0 +1,178 @@
+/* Opened by a specific floor or Boost. Leave the underlying discussion scrollable. */
+.gd-detail-root:has(.gd-reply-composer) { padding-bottom: var(--gd-dock-height); }
+.gd-detail-root:has(.gd-reply-composer) .gd-mobile-tl-dock { display: none; }
+body:has(.gd-reply-composer[data-minimized='false']) :is(.shijianus-music-pocket, #rightside, .theme-snow-foreground) {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+.gd-reply-composer {
+  position: fixed;
+  z-index: 9960;
+  inset: auto 0 0;
+  display: flex;
+  flex-direction: column;
+  margin: auto;
+  width: min(calc(100% - 64px), 1260px);
+  height: clamp(282px, 34dvh, 390px);
+  max-height: calc(100dvh - var(--gd-nav-height, 60px) - 8px);
+  padding: 0 16px max(8px, env(safe-area-inset-bottom));
+  border: 1px solid var(--gd-divider);
+  border-bottom: 0;
+  border-radius: 10px 10px 0 0;
+  box-shadow: 0 -8px 36px rgb(18 34 60 / 14%);
+  background: color-mix(in srgb, var(--gd-surface-elevated) 92%, transparent);
+  backdrop-filter: blur(24px) saturate(120%);
+  color: var(--gd-text);
+  font-size: 14px;
+  line-height: 1.5;
+  text-align: left;
+  box-sizing: border-box;
+}
+.gd-reply-composer[data-maximized='true'] { height: 100dvh; }
+.gd-reply-composer[data-minimized='true'] {
+  width: min(420px, 100%);
+  height: auto;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.gd-composer-grip {
+  display: grid;
+  flex: none;
+  height: 14px;
+  cursor: ns-resize;
+  touch-action: none;
+  place-items: center;
+}
+.gd-composer-grip::after {
+  content: '';
+  width: 48px;
+  height: 4px;
+  border-radius: 4px;
+  background: var(--gd-control-outline);
+}
+.gd-composer-grip:hover::after { background: var(--gd-accent); }
+.gd-reply-composer button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-block-size: 44px;
+  min-inline-size: 44px;
+  padding: 0 6px;
+  border-radius: 5px;
+  border: 0;
+  color: var(--gd-meta);
+  font: inherit;
+  background: transparent;
+  white-space: nowrap;
+}
+.gd-reply-composer button:is(:hover:not(:disabled), [aria-pressed='true']) {
+  background: var(--gd-surface-hover);
+  color: var(--gd-accent);
+}
+.gd-reply-composer__head,
+.gd-reply-composer__foot,
+.gd-md-toolbar,
+.gd-composer-feedback { display: flex; align-items: center; gap: 3px; }
+.gd-reply-composer__head { padding-bottom: 4px; }
+.gd-reply-composer[data-minimized='true'] .gd-reply-composer__head { padding-block: 5px; }
+.gd-reply-composer .gd-composer-target { min-width: 0; margin-right: auto; gap: 8px; }
+.gd-composer-target strong { color: var(--gd-text); font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
+.gd-composer-target > :not(strong) { flex-shrink: 0; }
+.gd-composer-target > span:last-child { font-size: 12px; }
+.gd-preview-empty { color: var(--gd-muted); font-size: 14px; }
+.gd-publish-kind { color: var(--gd-accent); margin-right: 10px; font-weight: 600; }
+.gd-composer-source {
+  padding: 4px 10px;
+  color: var(--gd-muted);
+  background-color: var(--gd-quote-bg);
+  border-inline-start: 2px solid var(--gd-control-outline);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 13px;
+  flex: none;
+}
+.gd-composer-source[data-quoted='true'] { border-color: var(--gd-accent); }
+.gd-reply-composer form {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+.gd-composer-workspace { display: flex; flex: 1; min-height: 60px; border-inline-start: 2px solid transparent; }
+.gd-reply-textarea,
+.gd-reply-preview {
+  flex: 1 1 0;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 0;
+  resize: none;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 12px 8px;
+  border: 0;
+  border-radius: 0;
+  background: var(--gd-input-bg);
+  color: var(--gd-text);
+  box-shadow: none;
+  font: 16px/1.65 var(--font-sans, system-ui, sans-serif);
+}
+.gd-composer-workspace .gd-reply-preview {
+  border-inline-start: 1px solid var(--gd-divider);
+  padding-inline: 14px;
+  font-size: 16px;
+  line-height: 1.65;
+}
+.gd-reply-preview > div > :first-child { margin-top: 0; }
+.gd-reply-textarea::placeholder { color: var(--gd-muted); opacity: .84; }
+.gd-detail-root .gd-reply-textarea:focus-visible { outline: none; box-shadow: none; }
+.gd-composer-workspace:focus-within { border-color: var(--gd-accent); }
+.gd-composer-feedback {
+  min-height: 21px;
+  padding: 0 6px 3px;
+  color: var(--gd-danger);
+  font-size: 12px;
+  flex: none;
+}
+.gd-char-count { margin-left: auto; white-space: nowrap; color: var(--gd-muted); font-variant-numeric: tabular-nums; }
+.gd-char-count[data-invalid='true'] { color: var(--gd-danger); }
+.gd-reply-composer__foot {
+  flex: none;
+  border-top: 1px solid var(--gd-divider);
+  padding-top: 7px;
+  gap: 6px;
+}
+.gd-md-toolbar {
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.gd-md-toolbar > button { flex-shrink: 0; }
+.gd-reply-composer .gd-submit-reply-btn {
+  padding: 0 16px;
+  color: var(--gd-submit-ink);
+  background: var(--gd-submit-bg);
+  font-weight: 600;
+}
+.gd-reply-composer .gd-submit-reply-btn:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--gd-submit-bg) 90%, var(--gd-text));
+  color: var(--gd-submit-ink);
+}
+.gd-reply-composer .gd-submit-reply-btn:disabled { opacity: .48; cursor: not-allowed; }
+
+@media (max-width: 768px) {
+  .gd-detail-root .gd-reply-composer { width: 100%; padding-inline: 10px; }
+  .gd-reply-composer { height: clamp(284px, 43dvh, 380px); }
+  .gd-composer-target > span:last-child { max-width: 66px; white-space: normal; }
+  .gd-composer-target .gd-avatar { display: none; }
+  .gd-composer-feedback { flex-wrap: wrap; }
+  .gd-reply-composer__head, .gd-reply-composer__foot { gap: 0; }
+  .gd-reply-composer .gd-composer-target { gap: 5px; padding-inline: 2px; }
+  .gd-md-toolbar { gap: 0; scrollbar-width: none; }
+  .gd-composer-workspace[data-preview='true'] .gd-reply-textarea { display: none; }
+  .gd-composer-workspace .gd-reply-preview { border: 0; padding-inline: 8px; }
+  .gd-reply-composer .gd-submit-reply-btn { padding-inline: 12px; }
+  .gd-reply-composer .gd-discard-draft { margin-inline: 4px; }
+}

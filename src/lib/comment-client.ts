@@ -35,6 +35,7 @@ export type BlogComment = {
   quoteId?: string | null;
   quote?: CommentQuote | null;
   postType: PostType;
+  isOwn?: boolean;
   boostLimit?: number;
   tag?: string;
   authorId: string;

@@ -1089,8 +1089,17 @@
   color: #cbd5e1;
 }
 
-.gb-bookmark-toggle:hover,
-:root[data-theme='dark'] .gb-bookmark-toggle:hover {
+.gb-bookmark-toggle:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.gb-bookmark-toggle:disabled > svg {
+  pointer-events: none;
+}
+
+.gb-bookmark-toggle:enabled:hover,
+:root[data-theme='dark'] .gb-bookmark-toggle:enabled:hover {
   color: #f59e0b;
   background: rgba(245, 158, 11, 0.08);
 }

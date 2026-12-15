@@ -9,6 +9,7 @@ export interface ReactionDetailItem {
 
 export interface GestureQuote {
   id: string;
+  type?: 'gesture' | 'boost';
   floorIndex?: number;
   authorName: string;
   authorAvatar?: string;
@@ -23,6 +24,8 @@ export interface GestureNode {
   replyToId?: string | null;
   quoteId?: string | null;
   quote?: GestureQuote | null;
+  replyToBoost?: GestureQuote | null;
+  isOwn?: boolean;
   postType: 'gesture' | 'comment' | 'boost' | 'emoji';
   tag?: string;
   title?: string | null;
@@ -52,6 +55,7 @@ export interface GestureNode {
 
 export interface GestureBoost {
   id: string;
+  isOwn?: boolean;
   gestureId: string;
   userId: string;
   authorName: string;
@@ -160,11 +164,10 @@ export async function recordGestureLinkClick(rootId: string, linkKey: string): P
 
 export async function publishToGesture(params: {
   rootId: string;
-  replyToId?: string | null;
+  replyToId: string;
   message: string;
   tag?: string;
   quoteId?: string | null;
-  quote?: GestureQuote | null;
   identity?: CommentIdentity | null;
 }): Promise<{ ok: boolean; subGesture?: GestureNode; boost?: GestureBoost; sessionToken?: string; error?: string }> {
   const res = await fetch('/api/gestures', {
@@ -173,11 +176,10 @@ export async function publishToGesture(params: {
     body: JSON.stringify({
       action: 'publish',
       rootId: params.rootId,
-      replyToId: params.replyToId || params.rootId,
+      replyToId: params.replyToId,
       message: params.message,
       tag: params.tag || 'general',
       quoteId: params.quoteId || null,
-      quote: params.quote || null,
       sessionToken: params.identity?.token || getOrCreateGestureSessionToken(),
       authorId: params.identity?.id,
       authorName: params.identity?.name,

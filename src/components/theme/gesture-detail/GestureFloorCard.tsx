@@ -1,4 +1,5 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Rocket } from 'lucide-react';
 import { gestureTimestamp } from '../../../lib/gesture-text';
 import {
   formatMonthDay,
@@ -9,6 +10,7 @@ import {
 import { renderGestureMarkdown } from '../../../lib/gesture-markdown';
 import { GestureAvatar } from './GestureAvatar';
 import {
+  IconBellFilled,
   IconBookmarkFilled,
   IconCaretDownFilled,
   IconCaretUpFilled,
@@ -35,12 +37,14 @@ interface GestureFloorCardProps {
   bodyMarkdown: string;
   boosts: GestureBoost[];
   directReplies: GestureNode[];
-  childrenMap?: Map<string, GestureNode[]>;
+  onReplyBoost: (boost: GestureBoost) => void;
+  childrenMap: Map<string, GestureNode[]>;
   byId?: Map<string, GestureNode>;
   replyParentNode: GestureNode | null;
   quotedNode: GestureNode | null;
   isHighlighted: boolean;
   isBookmarked: boolean;
+  isOwn: boolean;
   canManage: boolean;
   currentUserReaction?: string | null;
   forceExpandChildrenSeq?: number;
@@ -48,12 +52,15 @@ interface GestureFloorCardProps {
   onRememberExpansion: (state: { parent: boolean; parentDepth?: number; children: boolean }) => void;
   onReact: (nodeId: string, emoji: string) => void;
   onReplyFloor: (node: GestureNode) => void;
+  isSubscribed?: boolean;
+  onToggleSubscribe?: () => void;
   onJumpToFloor: (targetFloorIndex: number, originFloorIndex: number) => void;
   onJumpAndExpandChildren?: (targetFloorIndex: number, targetNodeId: string, originFloorIndex: number) => void;
   onToggleBookmark: (nodeId: string) => void;
   onEditSave: (nodeId: string, newMessage: string, newTitle?: string) => Promise<boolean>;
   onDelete: (nodeId: string) => Promise<void>;
   onCopyLink: (floorIndex: number, isOp: boolean) => Promise<boolean>;
+  onToast: (message: string) => void;
   onZoomImage: (image: HTMLImageElement) => void;
 }
 
@@ -66,12 +73,14 @@ export function GestureFloorCard({
   bodyMarkdown,
   boosts,
   directReplies,
+  onReplyBoost,
   childrenMap,
   byId,
   replyParentNode,
   quotedNode,
   isHighlighted,
   isBookmarked,
+  isOwn,
   canManage,
   currentUserReaction,
   forceExpandChildrenSeq = 0,
@@ -79,12 +88,15 @@ export function GestureFloorCard({
   onRememberExpansion,
   onReact,
   onReplyFloor,
+  isSubscribed = false,
+  onToggleSubscribe,
   onJumpToFloor,
   onJumpAndExpandChildren,
   onToggleBookmark,
   onEditSave,
   onDelete,
   onCopyLink,
+  onToast,
   onZoomImage,
 }: GestureFloorCardProps) {
   const [parentChainDepth, setParentChainDepth] = useState(
@@ -115,7 +127,7 @@ export function GestureFloorCard({
   const showReplyTargetBadge =
     !isOp && Boolean(replyParentNode && replyParentNode.id !== rootId);
 
-  // The next floor already shows the only directly linked SubGesture.
+  // The next floor already shows the only direct reply.
   const isSingleReplyDirectlyBelow =
     directReplies.length === 1 &&
     (directReplies[0].floorIndex === floorIndex + 1 ||
@@ -172,7 +184,8 @@ export function GestureFloorCard({
     if (trigger?.matches(':focus-visible')) {
       moreMenuRef.current?.querySelector<HTMLElement>('.gd-more-drawer__items button, .gd-more-drawer__items a')?.focus({ preventScroll: true });
     }
-    const onPointerDown = (event: PointerEvent) => {
+    // Collapse after the other control receives its click so the row cannot move under the pointer.
+    const onOutsideClick = (event: MouseEvent) => {
       if (!moreMenuRef.current?.contains(event.target as Node)) {
         setMoreMenuOpen(false);
       }
@@ -183,10 +196,10 @@ export function GestureFloorCard({
         trigger?.focus({ preventScroll: true });
       }
     };
-    document.addEventListener('pointerdown', onPointerDown, true);
+    document.addEventListener('click', onOutsideClick, true);
     document.addEventListener('keydown', onKeyDown);
     return () => {
-      document.removeEventListener('pointerdown', onPointerDown, true);
+      document.removeEventListener('click', onOutsideClick, true);
       document.removeEventListener('keydown', onKeyDown);
     };
   }, [moreMenuOpen]);
@@ -244,6 +257,22 @@ export function GestureFloorCard({
 
   const handleCopyFloorLink = async () => setCopiedJustNow(await onCopyLink(floorIndex, isOp));
 
+  const handleShare = async () => {
+    const url = location.origin + '/guestbook/#gesture-' + rootId + (floorIndex > 1 ? `-floor-${floorIndex}~${node.id}` : '');
+    setMoreMenuOpen(false);
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: node.title || 'Gesture', text: `${node.authorName}: ${node.message.replace(/\s+/gu, ' ').slice(0, 180)}`, url });
+      } else {
+        const ok = await onCopyLink(floorIndex, isOp);
+        if (!ok) return;
+      }
+    } catch (error) {
+      if (error instanceof DOMException && error.name === 'AbortError') return;
+      onToast('分享失败，请重试');
+    }
+  };
+
   const handleBodyClick = (e: React.MouseEvent<HTMLDivElement>) => {
     const target = e.target as HTMLElement;
     if (target instanceof HTMLImageElement) {
@@ -267,6 +296,7 @@ export function GestureFloorCard({
   return (
     <article
       id={`floor-${floorIndex}`}
+      aria-label={`第 ${floorIndex} 楼 · ${node.authorName} 的 Gesture`}
       data-gesture-id={node.id}
       data-floor-index={floorIndex}
       className={`gd-floor-article ${isOp ? 'is-op-floor' : 'is-sub-floor'} ${isHighlighted ? 'is-jump-highlighted' : ''}`}
@@ -340,16 +370,16 @@ export function GestureFloorCard({
             />
           )}
 
-          {(node.quote || quotedNode) && (
+          {(node.replyToBoost || node.quote || quotedNode) && (
             <QuoteEmbedCard
               quote={
-                node.quote || {
+                node.replyToBoost || node.quote || {
                   id: quotedNode!.id,
                   authorName: quotedNode!.authorName,
                   excerpt: quotedNode!.message.slice(0, 100),
                 }
               }
-              quotedNode={quotedNode}
+              quotedNode={node.replyToBoost ? replyParentNode : quotedNode}
               currentFloorIndex={floorIndex}
               onJumpToFloor={onJumpToFloor}
             />
@@ -418,7 +448,7 @@ export function GestureFloorCard({
             details={node.reactions?.details}
             totalLikes={node.likesCount || 0}
             userReaction={currentUserReaction}
-            onReact={(emoji) => onReact(node.id, emoji)}
+            onReact={isOwn ? undefined : (emoji) => onReact(node.id, emoji)}
           />
 
           {showDirectRepliesToggle && (
@@ -432,94 +462,126 @@ export function GestureFloorCard({
               }}
               aria-expanded={directRepliesExpanded}
             >
-              <span>{directReplies.length} 条 SubGesture</span>
+              <span>{directReplies.length} 条回复</span>
               {directRepliesExpanded ? <IconCaretUpFilled size={12} /> : <IconCaretDownFilled size={12} />}
             </button>
           )}
         </div>
 
         <div className="gd-zone4-right">
-          <EmojiReactionCluster
-            mode="trigger"
-            summary={node.reactions?.summary}
-            details={node.reactions?.details}
-            totalLikes={node.likesCount || 0}
-            userReaction={currentUserReaction}
-            onReact={(emoji) => onReact(node.id, emoji)}
-          />
+          {!isOwn && (
+            <EmojiReactionCluster
+              mode="trigger"
+              summary={node.reactions?.summary}
+              details={node.reactions?.details}
+              totalLikes={node.likesCount || 0}
+              userReaction={currentUserReaction}
+              onReact={(emoji) => onReact(node.id, emoji)}
+            />
+          )}
 
           <button
             type="button"
             className={`gd-icon-btn ${copiedJustNow ? 'is-success' : ''}`}
             onClick={handleCopyFloorLink}
-            title="复制贴文锚点链接"
-            aria-label="复制贴文锚点链接"
+            title="复制 Gesture 链接"
+            aria-label="复制 Gesture 链接"
           >
             {copiedJustNow ? <IconCheckBold size={15} /> : <IconLinkBold size={15} />}
           </button>
 
-          {(isOp || canManage) && (
-            <div ref={moreMenuRef} className={`gd-more-drawer ${moreMenuOpen ? 'is-open' : ''}`}>
-              <div
-                className={`gd-more-drawer__tray ${moreMenuOpen ? 'is-open' : ''}`}
-                aria-hidden={!moreMenuOpen}
-              >
-                <div className="gd-more-drawer__items">
-                  {isOp && (
+          {!isOwn && boosts.length === 0 && (
+            <button type="button" className="gd-icon-btn gd-boost-trigger" title="发布 Boost"
+              aria-label="发布 Boost" onClick={() => onReplyFloor(node)}>
+              <Rocket size={16} fill="currentColor" />
+            </button>
+          )}
+
+          <div ref={moreMenuRef} className="gd-more-drawer"
+            onBlur={(event) => {
+              if (event.relatedTarget instanceof HTMLElement && event.relatedTarget.matches(':focus-visible') &&
+                  !event.currentTarget.contains(event.relatedTarget)) setMoreMenuOpen(false);
+            }}>
+            {moreMenuOpen && (
+              <div className="gd-more-drawer__tray" id={`gesture-actions-${node.id}`}>
+                <div className="gd-more-drawer__items" role="group" aria-label="更多 Gesture 操作">
+                  {!isOwn && (
                     <>
                       <a
                         className="gd-icon-btn"
                         href="/community/reporting-and-appeals/"
                         target="_blank"
                         rel="noopener noreferrer"
-                        tabIndex={moreMenuOpen ? 0 : -1}
-                        title="举报与申诉"
-                        aria-label="举报与申诉"
+                        tabIndex={0}
+                        title="举报 Gesture"
+                        aria-label="举报 Gesture"
                       >
                         <IconFlagFilled size={14} />
                       </a>
                       <button
                         type="button"
                         className={`gd-icon-btn ${isBookmarked ? 'is-bookmarked' : ''}`}
-                        tabIndex={moreMenuOpen ? 0 : -1}
                         onClick={() => {
                           onToggleBookmark(node.id);
                           setMoreMenuOpen(false);
                         }}
                         title={isBookmarked ? '移出书签' : '加入书签'}
-                        aria-label="书签"
+                        aria-label={isBookmarked ? '移出书签' : '加入书签'}
+                        aria-pressed={isBookmarked}
                       >
                         <IconBookmarkFilled size={14} />
                       </button>
+                      {isOp && onToggleSubscribe && (
+                        <button
+                          type="button"
+                          className={`gd-icon-btn ${isSubscribed ? 'is-active' : ''}`}
+                          onClick={() => {
+                            onToggleSubscribe();
+                            setMoreMenuOpen(false);
+                          }}
+                          title={isSubscribed ? '取消追踪 Gesture' : '追踪 Gesture'}
+                          aria-label={isSubscribed ? '取消追踪 Gesture' : '追踪 Gesture'}
+                          aria-pressed={isSubscribed}
+                        >
+                          <IconBellFilled size={14} />
+                        </button>
+                      )}
                     </>
                   )}
+                  <button
+                    type="button"
+                    className="gd-icon-btn"
+                    onClick={handleShare}
+                    title="分享 Gesture"
+                    aria-label="分享 Gesture"
+                  >
+                    <IconShareForwardFilled size={14} />
+                  </button>
                   {canManage && (
                     <>
                       <button
                         type="button"
                         className="gd-icon-btn"
-                        tabIndex={moreMenuOpen ? 0 : -1}
                         onClick={() => {
                           setEditDraft(node.message);
                           setEditTitleDraft(node.title || '');
                           setIsEditing((prev) => !prev);
                           setMoreMenuOpen(false);
                         }}
-                        title="编辑贴文"
-                        aria-label="编辑贴文"
+                        title="编辑 Gesture"
+                        aria-label="编辑 Gesture"
                       >
                         <IconPencilFilled size={14} />
                       </button>
                       <button
                         type="button"
                         className="gd-icon-btn is-danger"
-                        tabIndex={moreMenuOpen ? 0 : -1}
                         onClick={() => {
                           setMoreMenuOpen(false);
                           onDelete(node.id);
                         }}
-                        title="删除贴文"
-                        aria-label="删除贴文"
+                        title="删除 Gesture"
+                        aria-label="删除 Gesture"
                       >
                         <IconTrashFilled size={14} />
                       </button>
@@ -527,36 +589,46 @@ export function GestureFloorCard({
                   )}
                 </div>
               </div>
+            )}
 
-              <button
-                type="button"
-                className={`gd-icon-btn ${moreMenuOpen ? 'is-active' : ''}`}
-                onClick={() => setMoreMenuOpen((prev) => !prev)}
-                title="更多操作"
-                aria-expanded={moreMenuOpen}
-                aria-label="更多操作"
-              >
-                <IconMoreDotsFilled size={16} />
-              </button>
-            </div>
+            <button
+              type="button"
+              className={`gd-icon-btn ${moreMenuOpen ? 'is-active' : ''}`}
+              onClick={() => setMoreMenuOpen((prev) => !prev)}
+              title="更多操作"
+              aria-expanded={moreMenuOpen}
+              aria-controls={moreMenuOpen ? `gesture-actions-${node.id}` : undefined}
+              aria-label="更多操作"
+            >
+              <IconMoreDotsFilled size={16} />
+            </button>
+          </div>
+
+          {!isOwn && (
+            <button
+              type="button"
+              className="gd-icon-btn is-reply-primary"
+              onClick={() => onReplyFloor(node)}
+              title={isOp ? '发布到主帖' : '发布到该楼层'}
+              aria-label={isOp ? '发布到主帖' : '发布到该楼层'}
+            >
+              <IconReplyFilled size={15} />
+              <span>发布</span>
+            </button>
           )}
-
-          <button
-            type="button"
-            className="gd-icon-btn is-reply-primary"
-            onClick={() => onReplyFloor(node)}
-            title={isOp ? '发布到主帖' : '发布到该楼层'}
-            aria-label={isOp ? '发布到主帖' : '发布到该楼层'}
-          >
-            <IconReplyFilled size={15} />
-            <span>发布</span>
-          </button>
         </div>
       </div>
+
 
       {/* Boost follows the shared content axis and wraps within the reading column. */}
       <GestureBoostSection
         boosts={boosts}
+        floorIndex={floorIndex}
+        childrenMap={childrenMap}
+        onReply={onReplyBoost}
+        onBoost={isOwn ? undefined : () => onReplyFloor(node)}
+        onJump={onJumpToFloor}
+        onJumpAndExpandChildren={onJumpAndExpandChildren}
       />
 
       {/* Direct replies keep one flat context level on the shared content axis. */}

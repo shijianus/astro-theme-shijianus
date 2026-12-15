@@ -59,7 +59,7 @@ export function GestureReplyContext({
   return (
     <div
       className={`gd-reply-context is-${variant}`}
-      aria-label={isParent ? '关联楼层' : '直接关联的 SubGesture'}
+      aria-label={isParent ? '关联楼层' : '直接回复的 Gesture'}
     >
       {visibleNodes.map((node, idx) => {
         const nestedCount = !isParent && childrenMap ? (childrenMap.get(node.id)?.length || 0) : 0;
@@ -135,10 +135,10 @@ export function GestureReplyContext({
                     <button
                       type="button"
                       className="gd-context-followup-btn"
-                      aria-label={`跳至第 ${node.floorIndex} 楼并查看 ${nestedCount} 条后续 SubGesture`}
+                      aria-label={`跳至第 ${node.floorIndex} 楼并查看 ${nestedCount} 条后续 Gesture`}
                       onClick={() => onJumpAndExpandChildren?.(node.floorIndex!, node.id, origin)}
                     >
-                      <span>{nestedCount} 条后续 SubGesture</span>
+                      <span>{nestedCount} 条后续 Gesture</span>
                       <span aria-hidden="true">→</span>
                     </button>
                   )}
@@ -167,15 +167,15 @@ export function GestureReplyContext({
               className="gd-context-more-btn"
               onClick={() => setLimit((prev) => prev + 8)}
             >
-              查看更多 SubGesture
+              查看更多 Gesture
             </button>
           )}
           <button
             type="button"
             className="gd-context-collapse"
             onClick={onCollapse}
-            aria-label="收起 SubGesture"
-            title="收起 SubGesture"
+            aria-label="收起 Gesture"
+            title="收起 Gesture"
           >
             <IconCaretUpFilled size={12} />
           </button>

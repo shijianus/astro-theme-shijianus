@@ -24,6 +24,7 @@ interface Props {
   fading: boolean;
   hotOnly: boolean;
   subscribed: boolean;
+  canQuickReply: boolean;
   onToggleHot: () => void;
   onQuickReply: () => void;
   onToggleSubscribe: () => void;
@@ -48,6 +49,7 @@ export function GestureTimelineScroller({
   fading,
   hotOnly,
   subscribed,
+  canQuickReply,
   onToggleHot,
   onQuickReply,
   onToggleSubscribe,
@@ -166,14 +168,11 @@ export function GestureTimelineScroller({
         }
       }
 
-      const atDocBottom =
-        window.scrollY > 80 &&
-        window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 8;
-      if (atDocBottom) {
-        const lastRect = elements[elements.length - 1].getBoundingClientRect();
-        if (lastRect.bottom <= window.innerHeight + 8 && lastRect.top < window.innerHeight * 0.75) {
-          idx = elements.length - 1;
-        }
+      // The site footer can extend far beyond the final floor.
+      const lastRect = elements[elements.length - 1].getBoundingClientRect();
+      if (window.scrollY > 80 && lastRect.bottom <= window.innerHeight + 8 &&
+          lastRect.top <= window.innerHeight * 0.4) {
+        idx = elements.length - 1;
       }
 
       const detected = Number(elements[idx]?.dataset.floorIndex || 1);
@@ -460,34 +459,38 @@ export function GestureTimelineScroller({
             type="button"
             className={`gd-tl-glass-btn gd-tl-hot-btn ${hotOnly ? 'is-active' : ''}`}
             aria-pressed={hotOnly}
-            aria-label={hotOnly ? '查看全部 SubGesture' : '只看热门 SubGesture'}
-            title={hotOnly ? '查看全部 SubGesture' : '只看热门 SubGesture'}
+            aria-label={hotOnly ? '查看全部 Gesture' : '只看热门 Gesture'}
+            title={hotOnly ? '查看全部 Gesture' : '只看热门 Gesture'}
             onClick={onToggleHot}
           >
             <IconLayersFilled size={14} />
             <span>热门</span>
           </button>
 
-          <button
-            type="button"
-            className="gd-tl-glass-btn gd-tl-icon-btn"
-            aria-label="发布到主帖"
-            title="发布到主帖"
-            onClick={onQuickReply}
-          >
-            <IconReplyFilled size={15} />
-          </button>
+          {canQuickReply && (
+            <button
+              type="button"
+              className="gd-tl-glass-btn gd-tl-icon-btn"
+              aria-label="发布到主帖"
+              title="发布到主帖"
+              onClick={onQuickReply}
+            >
+              <IconReplyFilled size={15} />
+            </button>
+          )}
 
-          <button
-            type="button"
-            className={`gd-tl-glass-btn gd-tl-icon-btn ${subscribed ? 'is-active' : ''}`}
-            aria-pressed={subscribed}
-            aria-label={subscribed ? '已订阅讨论' : '订阅讨论'}
-            title={subscribed ? '已订阅讨论' : '订阅讨论'}
-            onClick={onToggleSubscribe}
-          >
-            <IconBellFilled size={15} />
-          </button>
+          {canQuickReply && (
+            <button
+              type="button"
+              className={`gd-tl-glass-btn gd-tl-icon-btn ${subscribed ? 'is-active' : ''}`}
+              aria-pressed={subscribed}
+              aria-label={subscribed ? '取消追踪主帖' : '追踪主帖'}
+              title={subscribed ? '取消追踪主帖' : '追踪主帖'}
+              onClick={onToggleSubscribe}
+            >
+              <IconBellFilled size={15} />
+            </button>
+          )}
         </div>
       </aside>
 
@@ -640,27 +643,31 @@ export function GestureTimelineScroller({
                   <span>热门</span>
                 </button>
 
-                <button
-                  type="button"
-                  className="gd-tl-glass-btn gd-mobile-sheet-btn"
-                  onClick={() => {
-                    setMobileSheetOpen(false);
-                    onQuickReply();
-                  }}
-                >
-                  <IconReplyFilled size={14} />
-                  <span>发布</span>
-                </button>
+                {canQuickReply && (
+                  <button
+                    type="button"
+                    className="gd-tl-glass-btn gd-mobile-sheet-btn"
+                    onClick={() => {
+                      setMobileSheetOpen(false);
+                      onQuickReply();
+                    }}
+                  >
+                    <IconReplyFilled size={14} />
+                    <span>发布到主帖</span>
+                  </button>
+                )}
 
-                <button
-                  type="button"
-                  className={`gd-tl-glass-btn gd-mobile-sheet-btn gd-mobile-sheet-btn--icon ${subscribed ? 'is-active' : ''}`}
-                  aria-pressed={subscribed}
-                  aria-label={subscribed ? '已订阅讨论' : '订阅讨论'}
-                  onClick={onToggleSubscribe}
-                >
-                  <IconBellFilled size={15} />
-                </button>
+                {canQuickReply && (
+                  <button
+                    type="button"
+                    className={`gd-tl-glass-btn gd-mobile-sheet-btn gd-mobile-sheet-btn--icon ${subscribed ? 'is-active' : ''}`}
+                    aria-pressed={subscribed}
+                    aria-label={subscribed ? '取消追踪主帖' : '追踪主帖'}
+                    onClick={onToggleSubscribe}
+                  >
+                    <IconBellFilled size={15} />
+                  </button>
+                )}
               </div>
             </section>
           </div>,

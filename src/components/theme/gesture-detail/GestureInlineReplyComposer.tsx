@@ -1,304 +1,288 @@
-import { GesturePopover } from './GesturePopover';
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react';
 import {
-  Bold,
-  Code,
-  Image as ImageIcon,
-  Italic,
-  Link as LinkIcon,
-  List,
-  Quote,
-  Smile,
+  Bold, Code, Eye, Image as ImageIcon, Italic, Link, List, Maximize2, Minimize2,
+  Minus, Pencil, Quote, Rocket, Smile, X,
 } from 'lucide-react';
 import { uploadCommentImage } from '../../../lib/comment-client';
 import { renderGestureMarkdown } from '../../../lib/gesture-markdown';
 import { boostLength, discussionPostType } from '../../../lib/gesture-text';
-import type { GestureNode, GestureQuote } from '../../../lib/gesture-detail-client';
-import { IconCloseBold, IconCommentFilled, IconSendFilled } from './GestureIcons';
+import type { GestureNode } from '../../../lib/gesture-detail-client';
+import { GesturePopover } from './GesturePopover';
+import { IconReplyFilled } from './GestureIcons';
+import { GestureAvatar } from './GestureAvatar';
 
-const COMPACT_EMOJI_LIST = [
-  '😀', '😄', '😅', '😊', '🤔', '🥳', '😎', '👍', '❤️',
-  '🚀', '💡', '🔥', '✨', '🎉', '👏', '☕', '💻', '🌟',
-];
+const EMOJI = ['😀', '😄', '😅', '😊', '🤔', '🥳', '😎', '👍', '❤️', '🚀', '💡', '🔥', '✨', '🎉', '👏', '☕', '💻', '🌟'];
+const FORMATS = [
+  ['粗体', Bold, '**', '**'], ['斜体', Italic, '*', '*'], ['超链接', Link, '[', '](https://)'],
+  ['引用', Quote, '\n> ', '\n'], ['代码块', Code, '\n```\n', '\n```\n'], ['列表', List, '\n- ', ''],
+] as const;
 
-interface GestureInlineReplyComposerProps {
+interface Props {
   draftKey: string;
   boostLimit: number;
-  replyTarget: GestureNode | null;
-  quoteTarget: GestureQuote | null;
-  onClearReplyTarget: () => void;
-  onClearQuoteTarget: () => void;
-  onSubmit: (payload: {
-    message: string;
-    replyToId: string | null;
-    quoteId: string | null;
-    quote: GestureQuote | null;
-  }) => Promise<boolean>;
+  replyTarget: GestureNode;
+  openSequence: number;
+  onClose: () => void;
+  onSubmit: (payload: { message: string; quoteId: string | null }) => Promise<boolean>;
   onToast: (msg: string) => void;
-  textareaRef: React.RefObject<HTMLTextAreaElement | null>;
+}
+
+function readDraft(key: string) {
+  try {
+    const data = JSON.parse(sessionStorage.getItem(key) || '{}');
+    return {
+      message: typeof data.message === 'string' ? data.message as string : '',
+      images: Array.isArray(data.images) ? data.images.filter((v: unknown): v is string => typeof v === 'string') as string[] : [],
+      quoted: data.quoted === true,
+    };
+  } catch { return { message: '', images: [], quoted: false }; }
 }
 
 export function GestureInlineReplyComposer({
-  draftKey,
-  boostLimit,
-  replyTarget,
-  quoteTarget,
-  onClearReplyTarget,
-  onClearQuoteTarget,
-  onSubmit,
-  onToast,
-  textareaRef,
-}: GestureInlineReplyComposerProps) {
-  const [savedDraft] = useState(() => {
-    try { return JSON.parse(sessionStorage.getItem(draftKey) || '{}'); } catch { return {}; }
-  });
-  const [message, setMessage] = useState(typeof savedDraft.message === 'string' ? savedDraft.message : '');
-  const [images, setImages] = useState<string[]>(Array.isArray(savedDraft.images) ? savedDraft.images.filter((v: unknown) => typeof v === 'string') : []);
-  const [uploading, setUploading] = useState(false);
-  const [previewTab, setPreviewTab] = useState<'write' | 'preview'>('write');
+  draftKey, boostLimit, replyTarget: target, openSequence, onClose, onSubmit, onToast,
+}: Props) {
+  const [draft] = useState(() => readDraft(draftKey));
+  const [message, setMessage] = useState(draft.message);
+  const [images, setImages] = useState(draft.images);
+  const [quoted, setQuoted] = useState(draft.quoted);
+  const [compact, setCompact] = useState(() => window.innerWidth <= 768);
+  const [preview, setPreview] = useState(!compact);
+  const previewOnly = preview && compact;
+  const [minimized, setMinimized] = useState(false);
+  const [maximized, setMaximized] = useState(false);
+  const [height, setHeight] = useState<number>();
   const [showEmoji, setShowEmoji] = useState(false);
+  const [uploading, setUploading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const [submitError, setSubmitError] = useState('');
+  const [failed, setFailed] = useState(false);
   const inFlight = useRef(false);
+  const editor = useRef<HTMLElement>(null);
+  const textarea = useRef<HTMLTextAreaElement>(null);
   const emojiButton = useRef<HTMLButtonElement>(null);
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  const fileInput = useRef<HTMLInputElement>(null);
+  const drag = useRef<{ y: number; height: number } | null>(null);
+  const toBoost = target.postType === 'boost';
+  const body = (message.trim() + images.map((src) => `\n![图片](${src})`).join('')).trim();
   const length = boostLength(message);
-  const body = message.trim() + images.map((src) => `\n![图片](${src})`).join('');
-  const kind = discussionPostType(body, boostLimit, Boolean(quoteTarget)) === 'boost' ? 'Boost' : 'SubGesture';
+  const busy = submitting || uploading;
+  const invalid = body.length > 5000;
+  const isBoost = !toBoost && discussionPostType(body, boostLimit, quoted) === 'boost';
+  const name = target.authorName || '访客';
+  const context = `${toBoost ? 'Boost · ' : ''}第 ${target.floorIndex} 楼`;
+  const excerpt = target.message.replace(/^#{1,6}\s+/, '').replace(/!\[[^\]]*\]\([^)]*\)/g, '[图片]').replace(/\s+/gu, ' ').slice(0, 140);
 
   useEffect(() => {
     try {
-      if (message || images.length) sessionStorage.setItem(draftKey, JSON.stringify({ message, images, replyToId: replyTarget?.id, quote: quoteTarget }));
+      if (message || images.length) sessionStorage.setItem(draftKey, JSON.stringify({ message, images, quoted }));
       else sessionStorage.removeItem(draftKey);
-    } catch { /* Drafts remain in component state if storage is unavailable. */ }
-  }, [draftKey, message, images, replyTarget, quoteTarget]);
+    } catch { /* Storage is optional. */ }
+  }, [draftKey, message, images, quoted]);
 
-  const insertMarkdown = (prefix: string, suffix = '') => {
-    const el = textareaRef.current;
+  useEffect(() => {
+    const media = window.matchMedia('(max-width: 768px)');
+    const change = () => { setCompact(media.matches); setPreview(!media.matches); };
+    media.addEventListener('change', change);
+    return () => media.removeEventListener('change', change);
+  }, []);
+
+  useLayoutEffect(() => {
+    setMinimized(false);
+    if (compact) setPreview(false);
+  }, [openSequence, compact]);
+
+  useLayoutEffect(() => {
+    if (!minimized && !previewOnly) textarea.current?.focus({ preventScroll: true });
+  }, [minimized, previewOnly, openSequence]);
+
+  // Reserve only the space covered by the open dock. Reading and changing targets stay possible.
+  useLayoutEffect(() => {
+    const dock = editor.current;
+    const root = dock?.closest<HTMLElement>('.gd-detail-root');
+    if (!dock || !root) return;
+    const measure = () => root.style.setProperty('--gd-dock-height', `${dock.offsetHeight}px`);
+    const observer = new ResizeObserver(measure);
+    observer.observe(dock);
+    measure();
+    return () => { observer.disconnect(); root.style.removeProperty('--gd-dock-height'); };
+  }, []);
+
+  function clearDraft() {
+    try { sessionStorage.removeItem(draftKey); } catch { /* No local draft. */ }
+  }
+
+  function discard() {
+    if ((body || message) && !window.confirm('舍弃这条未发送的草稿？')) return;
+    clearDraft();
+    onClose();
+  }
+
+  function insert(prefix: string, suffix = '') {
+    const el = textarea.current;
     if (!el) return;
-    const start = el.selectionStart;
-    const end = el.selectionEnd;
-    const val = el.value;
-    const selected = val.substring(start, end);
-    const next = val.substring(0, start) + prefix + selected + suffix + val.substring(end);
-    setMessage(next);
-    setTimeout(() => {
-      el.focus();
+    const { selectionStart: start, selectionEnd: end, value } = el;
+    setMessage(value.slice(0, start) + prefix + value.slice(start, end) + suffix + value.slice(end));
+    requestAnimationFrame(() => {
+      el.focus({ preventScroll: true });
       el.setSelectionRange(start + prefix.length, end + prefix.length);
-    }, 30);
-  };
+    });
+  }
 
-  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  async function upload(file?: File) {
+    if (!file || busy) return;
+    setUploading(true);
     try {
-      setUploading(true);
       const res = await uploadCommentImage(file);
-      if (res.ok && res.url) {
-        setImages((prev) => [...prev, res.url!]);
-        onToast('🖼️ 图片上传成功');
-      } else {
-        onToast(res.error || '图片上传失败');
-      }
-    } catch (err: any) {
-      onToast(err?.message || '上传失败');
-    } finally {
-      setUploading(false);
-      e.target.value = '';
-    }
-  };
+      if (res.ok && res.url) setImages((prev) => [...prev, res.url!]);
+      else onToast(res.error || '图片上传失败');
+    } catch { onToast('图片上传失败，请重试'); }
+    finally { setUploading(false); }
+  }
 
-  const handleFormSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (inFlight.current || uploading) return;
-    if (!body.trim()) {
-      onToast('请输入发布内容');
-      return;
-    }
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    if (busy || inFlight.current || invalid || !body || target.isOwn) return;
     inFlight.current = true;
     setSubmitting(true);
-    setSubmitError('');
+    setFailed(false);
     try {
-      const ok = await onSubmit({
-      message: body,
-      replyToId: replyTarget?.id || null,
-      quoteId: quoteTarget?.id || null,
-      quote: quoteTarget || null,
-    });
-      if (ok) {
-        setMessage('');
-        setImages([]);
-        setPreviewTab('write');
-      } else setSubmitError('发布失败，内容已保留，请重试。');
-    } catch { setSubmitError('网络异常，内容已保留，请重试。'); }
+      const ok = await onSubmit({ message: body, quoteId: quoted || toBoost ? target.id : null });
+      if (ok) clearDraft();
+      else setFailed(true);
+    } catch { setFailed(true); }
     finally { inFlight.current = false; setSubmitting(false); }
+  }
+
+  const toggleMinimize = () => {
+    setShowEmoji(false);
+    setMinimized((v) => !v);
+  };
+  const resize = (value: number) => {
+    setMaximized(false);
+    setHeight(Math.max(216, Math.min(window.innerHeight - 80, value)));
   };
 
   return (
-    <section id="detail-reply-composer" className="gd-reply-composer">
+    <section ref={editor} id="detail-reply-composer" className="gd-reply-composer"
+      aria-label={`发布 · ${name} · ${context}`} data-target-id={target.id} data-mode={isBoost ? 'boost' : 'gesture'}
+      data-minimized={minimized} data-maximized={maximized}
+      style={!minimized && !maximized && height ? { height } : undefined}
+      onKeyDown={(event) => {
+        if (event.key === 'Escape' && !showEmoji && !busy) {
+          event.stopPropagation();
+          if (previewOnly) setPreview(false);
+          else if (maximized) setMaximized(false);
+          else onClose();
+        }
+      }}>
+      {!minimized && (
+        <div role="separator" tabIndex={0} aria-label="调整编辑器高度" aria-orientation="horizontal"
+          className="gd-composer-grip"
+          onPointerDown={(e) => {
+            drag.current = { y: e.clientY, height: editor.current!.offsetHeight };
+            e.currentTarget.setPointerCapture(e.pointerId);
+          }}
+          onPointerMove={(e) => { if (drag.current) resize(drag.current.height + drag.current.y - e.clientY); }}
+          onLostPointerCapture={() => { drag.current = null; }}
+          onKeyDown={(e) => {
+            if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+            e.preventDefault();
+            resize(editor.current!.offsetHeight + (e.key === 'ArrowUp' ? 32 : -32));
+          }} />
+      )}
       <div className="gd-reply-composer__head">
-        <span className="gd-reply-composer__title">
-          <IconCommentFilled size={15} />
-          <span>发布到讨论</span>
-        </span>
-
-        <div className="gd-reply-composer__targets">
-          {replyTarget && (
-            <span className="gd-composer-chip">
-              <span>发布到 @{replyTarget.authorName}</span>
-              <button type="button" onClick={onClearReplyTarget} aria-label="清除发布对象">
-                <IconCloseBold size={11} />
-              </button>
-            </span>
-          )}
-          {quoteTarget && (
-            <span className="gd-composer-chip is-quote">
-              <span>引用 @{quoteTarget.authorName}</span>
-              <button type="button" onClick={onClearQuoteTarget} aria-label="取消引用">
-                <IconCloseBold size={11} />
-              </button>
-            </span>
-          )}
-        </div>
+        <button type="button" className="gd-composer-target" onClick={toggleMinimize}
+          title={minimized ? '继续编辑' : '最小化'} aria-expanded={!minimized}>
+          <IconReplyFilled size={16} />
+          <GestureAvatar name={name} avatar={target.authorAvatar} size={24} />
+          <strong>@{name}</strong><span>{context}</span>
+        </button>
+        {!minimized && !toBoost && (
+          <button type="button" title={quoted ? '取消引用原文' : '引用原文'} aria-pressed={quoted}
+            disabled={busy} onClick={() => setQuoted(!quoted)}><Quote size={16} /></button>
+        )}
+        {!minimized && (
+          <button type="button" title={maximized ? '还原编辑器' : '最大化编辑器'}
+            onClick={() => setMaximized(!maximized)}>{maximized ? <Minimize2 size={16} /> : <Maximize2 size={16} />}</button>
+        )}
+        <button type="button" title={minimized ? '继续编辑' : '最小化编辑器'} onClick={toggleMinimize}>
+          {minimized ? <Pencil size={16} /> : <Minus size={16} />}
+        </button>
+        <button type="button" title="关闭并保留草稿" disabled={busy} onClick={onClose}><X size={17} /></button>
       </div>
-
-      <form onSubmit={handleFormSubmit}>
-        <div className="gd-md-toolbar">
-          <button type="button" title="粗体" onClick={() => insertMarkdown('**', '**')}>
-            <Bold className="w-3.5 h-3.5" strokeWidth={2.25} />
-          </button>
-          <button type="button" title="斜体" onClick={() => insertMarkdown('*', '*')}>
-            <Italic className="w-3.5 h-3.5" strokeWidth={2.25} />
-          </button>
-          <button type="button" title="代码块" onClick={() => insertMarkdown('\n```\n', '\n```\n')}>
-            <Code className="w-3.5 h-3.5" strokeWidth={2.25} />
-          </button>
-          <button type="button" title="引用" onClick={() => insertMarkdown('\n> ', '\n')}>
-            <Quote className="w-3.5 h-3.5" strokeWidth={2.25} />
-          </button>
-          <button type="button" title="列表" onClick={() => insertMarkdown('\n- ', '\n')}>
-            <List className="w-3.5 h-3.5" strokeWidth={2.25} />
-          </button>
-          <button type="button" title="超链接" onClick={() => insertMarkdown('[说明](', ')')}>
-            <LinkIcon className="w-3.5 h-3.5" strokeWidth={2.25} />
-          </button>
-
-          <span className="gd-toolbar-sep" />
-
-          <button ref={emojiButton} aria-expanded={showEmoji} type="button" title="表情" onClick={() => setShowEmoji((p) => !p)}>
-            <Smile className="w-3.5 h-3.5" strokeWidth={2.25} />
-          </button>
-          <button
-            type="button"
-            title={uploading ? '上传中...' : '上传图片'}
-            disabled={uploading}
-            onClick={() => fileInputRef.current?.click()}
-          >
-            <ImageIcon className="w-3.5 h-3.5" strokeWidth={2.25} />
-          </button>
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="image/*"
-            style={{ display: 'none' }}
-            onChange={handleImageUpload}
-          />
-
-          <div className="gd-composer-tabs">
-            <button
-              type="button"
-              className={previewTab === 'write' ? 'is-active' : ''}
-              onClick={() => setPreviewTab('write')}
-            >
-              编辑
+      {!minimized && (
+        <form onSubmit={submit}>
+          <div className="gd-composer-source" data-quoted={quoted || toBoost} title={excerpt}>
+            {quoted && !toBoost && '引用 · '}{excerpt}
+          </div>
+          <div className="gd-composer-workspace" data-preview={preview}>
+            <textarea ref={textarea} aria-label="发布内容" value={message}
+              readOnly={submitting} onChange={(e) => { setMessage(e.target.value); setFailed(false); }}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && !e.nativeEvent.isComposing && (e.metaKey || e.ctrlKey)) {
+                  e.preventDefault();
+                  e.currentTarget.form?.requestSubmit();
+                }
+              }}
+              onPaste={(e) => {
+                if (e.clipboardData.files[0]?.type.startsWith('image/')) {
+                  e.preventDefault();
+                  void upload(e.clipboardData.files[0]);
+                }
+              }}
+              onDragOver={(e) => { if (e.dataTransfer.types.includes('Files')) e.preventDefault(); }}
+              onDrop={(e) => {
+                if (e.dataTransfer.files.length) {
+                  e.preventDefault();
+                  if (e.dataTransfer.files[0].type.startsWith('image/')) void upload(e.dataTransfer.files[0]);
+                }
+              }}
+              placeholder={`写给 @${name}${toBoost ? ' 的 Boost' : ''}…`}
+              className="gd-reply-textarea" />
+            {preview && <div className="gd-reply-preview gd-markdown-body" aria-label="发布预览">
+              {!body ? <span className="gd-preview-empty">预览</span> : isBoost ? <span>{body}</span> :
+                <div dangerouslySetInnerHTML={{ __html: renderGestureMarkdown(body) }} />}
+            </div>}
+          </div>
+          {images.length > 0 && <div className="gd-attached-thumbs">
+            {images.map((src, i) => <div key={`${src}:${i}`} className="gd-thumb-item">
+              <img src={src} alt="附件" />
+              <button type="button" disabled={busy} title="移除附件" onClick={() => setImages(images.filter((_, idx) => idx !== i))}><X size={14} /></button>
+            </div>)}
+          </div>}
+          <div className="gd-composer-feedback" role="status">
+            {failed ? '发布失败，草稿已保留。' : uploading ? '图片上传中…' : invalid ? '内容不能超过 5000 字' : ''}
+            <span className="gd-char-count" data-invalid={invalid}>
+              <strong className="gd-publish-kind">{!body && !toBoost && !quoted ? 'Boost / Gesture' : isBoost ? 'Boost' : 'Gesture'}</strong>
+              {length} 字{!toBoost && !quoted && !images.length && ` · Boost 上限 ${boostLimit} 字`}
+            </span>
+          </div>
+          <div className="gd-reply-composer__foot">
+            <div className="gd-md-toolbar" role="group" aria-label="编辑工具">
+              <button type="button" title={preview ? (compact ? '继续编辑' : '收起预览') : '预览'} aria-pressed={preview}
+                onClick={() => { setPreview(!preview); setShowEmoji(false); }}>{previewOnly ? <Pencil size={16} /> : <Eye size={16} />}</button>
+              {!previewOnly && FORMATS.map(([title, Icon, prefix, suffix]) => (
+                <button key={title} type="button" title={title} disabled={busy} onClick={() => insert(prefix, suffix)}><Icon size={16} /></button>
+              ))}
+              {!previewOnly && <button type="button" title="上传图片" disabled={busy} onClick={() => fileInput.current?.click()}><ImageIcon size={16} /></button>}
+              {!previewOnly && <button ref={emojiButton} aria-expanded={showEmoji} type="button" title="表情" disabled={busy}
+                onClick={() => setShowEmoji(!showEmoji)}><Smile size={16} /></button>}
+            </div>
+            <input ref={fileInput} type="file" accept="image/*" hidden onChange={(e) => {
+              void upload(e.target.files?.[0]);
+              e.target.value = '';
+            }} />
+            <button type="button" className="gd-discard-draft" disabled={busy} onClick={discard}>舍弃</button>
+            <button type="submit" disabled={busy || !body || invalid} className="gd-submit-reply-btn" title="Ctrl / ⌘ + Enter">
+              {isBoost ? <Rocket size={16} /> : <IconReplyFilled size={16} />}{submitting ? '发布中…' : '发布'}
             </button>
-            <button
-              type="button"
-              className={previewTab === 'preview' ? 'is-active' : ''}
-              onClick={() => setPreviewTab('preview')}
-            >
-              预览
-            </button>
           </div>
-        </div>
-
-        {showEmoji && (
-          <GesturePopover anchor={emojiButton} label="插入表情" onClose={() => setShowEmoji(false)}><div className="gd-emoji-grid">
-            {COMPACT_EMOJI_LIST.map((em) => (
-              <button
-                key={em}
-                type="button"
-                className="gd-emoji-item"
-                onClick={() => {
-                  insertMarkdown(em);
-                  setShowEmoji(false);
-                }}
-              >
-                {em}
-              </button>
-            ))}
-          </div></GesturePopover>
-        )}
-
-        {previewTab === 'write' ? (
-          <textarea
-            ref={textareaRef}
-            aria-label="发布内容"
-            rows={3}
-            value={message}
-            onChange={(e) => setMessage(e.target.value)}
-            placeholder={
-              replyTarget
-                ? `发布到 @${replyTarget.authorName}…（支持 Markdown，可用 # / ## 排版）`
-                : '写下你想发布的内容…（支持 Markdown，可用 # / ## 排版）'
-            }
-            className="gd-reply-textarea"
-          />
-        ) : (
-          <div className="gd-reply-preview">
-            {message.trim() ? (
-              <div
-                className="gd-markdown-body"
-                dangerouslySetInnerHTML={{ __html: renderGestureMarkdown(message) }}
-              />
-            ) : (
-              <span className="gd-preview-empty">暂无预览内容</span>
-            )}
-          </div>
-        )}
-
-        {images.length > 0 && (
-          <div className="gd-attached-thumbs">
-            {images.map((src, i) => (
-              <div key={i} className="gd-thumb-item">
-                <img src={src} alt="附件" />
-                <button
-                  type="button"
-                  onClick={() => setImages((prev) => prev.filter((_, idx) => idx !== i))}
-                >
-                  <IconCloseBold size={10} />
-                </button>
-              </div>
-            ))}
-          </div>
-        )}
-
-        {submitError && <p className="gd-error-banner" role="alert">{submitError}</p>}
-        <div className="gd-reply-composer__foot">
-          <div className="gd-publish-meta">
-            <span className="gd-publish-kind" role="status">{body.trim() ? kind : 'Boost / SubGesture'}</span>
-            <span className="gd-char-count">{length} 字 · Boost 上限 {boostLimit} 字</span>
-          </div>
-          <button
-            type="submit"
-            disabled={submitting || uploading || !body.trim()}
-            className="gd-submit-reply-btn"
-          >
-            <IconSendFilled size={13} />
-            <span>{submitting ? '发布中…' : '发布'}</span>
-          </button>
-        </div>
-      </form>
+          {showEmoji && <GesturePopover anchor={emojiButton} label="插入表情" onClose={() => setShowEmoji(false)}>
+            <div className="gd-emoji-grid">{EMOJI.map((em) => (
+              <button key={em} type="button" onClick={() => { insert(em); setShowEmoji(false); }}>{em}</button>
+            ))}</div>
+          </GesturePopover>}
+        </form>
+      )}
     </section>
   );
 }
