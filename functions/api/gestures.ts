@@ -16,7 +16,10 @@ import { getUserBySessionToken } from '../_lib/auth-service.ts';
 import {
   buildReactionDetails,
   ensureGestureTables,
+  findComment,
+  findScopedBoost,
   generateSecureId,
+  isVisibleGesture,
   mapRowToClientComment,
   memoryBoostsStore,
   memoryFallbackStore,
@@ -24,6 +27,8 @@ import {
   memoryLinkVisits,
   parseReactionsColumn,
   resolveCountryInfo,
+  resolveGestureOwnership,
+  resolveGestureSession,
   syncDevStore,
   type RawBoostRow,
   type RawCommentRow,
@@ -42,32 +47,7 @@ export async function onRequest(context: {
   }
 
   const url = new URL(request.url);
-  const headerAdminToken = request.headers.get('X-Admin-Token')?.trim();
-  const authHeader = request.headers.get('Authorization')?.replace(/^Bearer\s+/i, '')?.trim();
-  const sessionTokenHeader = request.headers.get('X-Comment-Session-Token')?.trim();
-  const querySessionToken = url.searchParams.get('session_token')?.trim();
-
-  const secureHeaderToken = headerAdminToken || authHeader;
-  let isAdmin = Boolean(env.ADMIN_TOKEN && secureHeaderToken && secureHeaderToken === env.ADMIN_TOKEN);
-
-  const candidateToken = secureHeaderToken || sessionTokenHeader || querySessionToken;
-  let authUser: any = null;
-  let currentUserId = '';
-  if (candidateToken) {
-    try {
-      authUser = await getUserBySessionToken(candidateToken, env);
-      if (authUser) {
-        currentUserId = authUser.id;
-        if (authUser.role === 'admin' && Boolean(secureHeaderToken || sessionTokenHeader)) {
-          isAdmin = true;
-        }
-      } else {
-        currentUserId = candidateToken;
-      }
-    } catch {
-      currentUserId = candidateToken;
-    }
-  }
+  const { candidateToken, authUser, isAdmin, currentUserId } = await resolveGestureSession(request, env);
 
   // ---------------------------------------------------------------------------
   // GET /api/gestures?id=<rootId>
@@ -101,7 +81,7 @@ export async function onRequest(context: {
 
       const subRes = await env.DB.prepare(`
         SELECT * FROM comments
-        WHERE parent_id = ? AND post_type != 'boost' AND status IN ('published','pinned')
+        WHERE parent_id = ? AND post_slug = 'guestbook' AND post_type != 'boost' AND status IN ('published','pinned')
         ORDER BY julianday(created_at), id
       `).bind(rootId).all<RawCommentRow>();
       replyRows = subRes.results || [];
@@ -122,7 +102,7 @@ export async function onRequest(context: {
         opRow.views_count = (opRow.views_count || 0) + 1;
       }
       replyRows = Array.from(memoryFallbackStore.values())
-        .filter((r) => r.parent_id === rootId && r.post_type !== 'boost' && ['published','pinned'].includes(r.status))
+        .filter((r) => r.parent_id === rootId && isVisibleGesture(r))
         .sort((a, b) => Date.parse(gestureTimestamp(a.created_at)) - Date.parse(gestureTimestamp(b.created_at)) || a.id.localeCompare(b.id));
 
       if (currentUserId) {
@@ -140,11 +120,11 @@ export async function onRequest(context: {
       quote_source: normalizeStarterQuoteSource(row.id, row.quote_source),
     }));
     const boostsGrouped = await fetchThreadBoosts(env.DB, rootId);
-    const canManage = (row: RawCommentRow) => isAdmin || Boolean(authUser?.id && authUser.id === row.author_id) ||
-      Boolean(candidateToken && row.session_token && candidateToken === row.session_token);
+    const ownership = await resolveGestureOwnership(authUser, candidateToken, isAdmin);
     const mapFloor = (row: RawCommentRow, floor: number) => ({
       ...mapRowToClientComment(row, isAdmin, currentUserId, floor),
-      canManage: canManage(row),
+      isOwn: ownership.ownsComment(row),
+      canManage: isAdmin || ownership.ownsComment(row),
     });
     const opMapped = mapFloor(cleanOpRow, 1);
     const subMapped = cleanReplyRows.map((row,i) => mapFloor(row,i+2));
@@ -153,6 +133,7 @@ export async function onRequest(context: {
       id: string;
       gestureId: string;
       userId: string;
+      isOwn: boolean;
       authorName: string;
       authorAvatar: string;
       content: string;
@@ -164,6 +145,7 @@ export async function onRequest(context: {
         id: b.id,
         gestureId: b.gesture_id || id,
         userId: b.user_id,
+        isOwn: ownership.ownsBoost(b),
         authorName: b.author_name,
         authorAvatar: b.author_avatar || '',
         content: normalizeBoostDisplay(b.content, b.id),
@@ -287,7 +269,7 @@ export async function onRequest(context: {
         estimatedReadMinutes: Math.max(1, Math.ceil(totalChars / 400)),
         latestReplyAt,
       },
-      subscribed: isSubscribed,
+      subscribed: !opMapped.isOwn && isSubscribed,
     });
   }
 
@@ -296,8 +278,7 @@ export async function onRequest(context: {
   // ---------------------------------------------------------------------------
   const payload = (await safeReadJson<any>(request)) || {};
   const action = (payload.action || url.searchParams.get('action') || '').toLowerCase();
-  const headerSessionToken = request.headers.get('X-Comment-Session-Token')?.trim();
-  const sessionToken = (payload.sessionToken || headerSessionToken || candidateToken || '').trim();
+  const sessionToken = String(candidateToken || payload.sessionToken || '').trim();
 
   const clientIp =
     request.headers.get('cf-connecting-ip') ||
@@ -311,20 +292,15 @@ export async function onRequest(context: {
     'GLOBAL'
   ).toUpperCase();
 
-  let postAuthUser: any = authUser;
-  let authorRole: 'admin' | 'reader' | 'visitor' = 'visitor';
-  if (isAdmin) {
-    authorRole = 'admin';
-  } else if (sessionToken && !postAuthUser) {
-    postAuthUser = await getUserBySessionToken(sessionToken, env).catch(() => null);
-  }
-  if (postAuthUser) {
-    authorRole = postAuthUser.role === 'admin' ? 'admin' : 'reader';
-  }
+  const postAuthUser = authUser || (!candidateToken && sessionToken
+    ? await getUserBySessionToken(sessionToken, env).catch(() => null)
+    : null);
+  const authorRole = isAdmin || postAuthUser?.role === 'admin' ? 'admin' : postAuthUser ? 'reader' : 'visitor';
 
-  const guestId = !postAuthUser && !isAdmin && sessionToken
-    ? 'vis_' + (await sha256Hex('guestbook/' + sessionToken)).slice(0,24)
-    : generateSecureId('vis', 8);
+  const posting = action === 'boost' || action === 'publish' || action === 'reply';
+  const effectiveSessionToken = sessionToken || (posting ? generateSecureId('st', 16) : '');
+  const ownership = await resolveGestureOwnership(postAuthUser, effectiveSessionToken, isAdmin);
+  const guestId = ownership.actorId;
   const resolveActor = () => {
     const rawName = (payload.authorName || (authorRole === 'visitor' ? '访客' : '读者')).trim().slice(0, 50);
     let authorName = rawName;
@@ -407,19 +383,28 @@ export async function onRequest(context: {
     }
     return jsonResponse(request, env, {
       ok: true,
+      ...(sessionToken ? {} : { sessionToken: effectiveSessionToken }),
       boost: {
-        id: row.id, gestureId, userId: row.user_id, authorName: row.author_name,
+        id: row.id, gestureId, userId: row.user_id, isOwn: true, authorName: row.author_name,
         authorAvatar: row.author_avatar, content: row.content, createdAt: row.created_at,
       },
     });
   };
 
+  const saveExplicitBoost = (gestureId: string, message: string, limit: number) => {
+    const raw = String(message || '');
+    if (!raw.trim()) return jsonResponse(request, env, { ok: false, error: 'Boost 短语不能为空' }, { status: 400 });
+    if (!validBoost(raw, limit)) {
+      return jsonResponse(request, env, { ok: false, error: `Boost 限单行、最多 ${limit} 字` }, { status: 400 });
+    }
+    return saveBoost(gestureId, raw.trim());
+  };
+
   if (action === 'publish' || action === 'reply') {
     const rootId = String(payload.rootId || payload.parentId || '').trim();
-    const replyToId = payload.replyToId ? String(payload.replyToId).trim() : rootId;
+    const quoteId = String(payload.quoteId || (!payload.replyToId && payload.quote?.id) || '').trim() || null;
+    const replyToId = String(payload.replyToId || quoteId || rootId).trim();
     const rawMessage = String(payload.message || '').trim();
-    const quoteId = payload.quoteId ? String(payload.quoteId).trim() : null;
-
 
     if (!rootId) {
       return jsonResponse(request, env, { ok: false, error: '缺少主贴文 ID (rootId)' }, { status: 400 });
@@ -432,27 +417,46 @@ export async function onRequest(context: {
     }
 
     if (env.DB) await ensureGestureTables(env.DB);
-    const findNode = async (id: string) => env.DB
-      ? env.DB.prepare('SELECT * FROM comments WHERE id=?').bind(id).first<RawCommentRow>()
-      : memoryFallbackStore.get(id);
-    const root = await findNode(rootId);
-    if (!root || root.post_slug !== 'guestbook' || root.parent_id || root.post_type === 'boost' || !['published','pinned'].includes(root.status)) {
+    const root = await findComment(env.DB, rootId);
+    if (!isVisibleGesture(root) || root.parent_id) {
       return jsonResponse(request, env, { ok: false, error: '讨论不存在' }, { status: 404 });
     }
-    const inThread = (n?: RawCommentRow | null) => n && n.post_slug === 'guestbook' && (n.id === rootId || n.parent_id === rootId) && n.post_type !== 'boost' && ['published','pinned'].includes(n.status);
-    const parent = replyToId === rootId ? root : await findNode(replyToId);
-    const quoted = quoteId ? (quoteId === replyToId ? parent : await findNode(quoteId)) : null;
-    if (!inThread(parent) || (quoteId && !inThread(quoted))) {
+    const inThread = (row?: RawCommentRow | null) => isVisibleGesture(row) && (row.id === rootId || row.parent_id === rootId);
+    const findNode = (id: string) => id === rootId ? root : findComment(env.DB, id);
+    const parent = await findNode(replyToId);
+    const replyBoost = parent ? null : await findScopedBoost(env.DB, replyToId);
+    const quoted = quoteId && quoteId !== replyToId ? await findNode(quoteId) : quoteId ? parent : null;
+    const quotedBoost = quoteId && quoteId !== replyToId && !quoted ? await findScopedBoost(env.DB, quoteId) : null;
+    const contextBoost = replyBoost || quotedBoost;
+    const boostParent = contextBoost?.gesture_id ? await findNode(contextBoost.gesture_id) : null;
+    // Older clients may send the containing Gesture as parent and put the Boost in quoteId.
+    // Never persist a reply and a quote pointing at two different Boosts.
+    if ((!replyBoost && !inThread(parent)) || (quoteId && quoteId !== replyToId && !quotedBoost && !inThread(quoted)) ||
+        (contextBoost && !inThread(boostParent)) || (replyBoost && quoteId && quoteId !== replyToId) ||
+        (quotedBoost && replyToId !== rootId && replyToId !== quotedBoost.gesture_id)) {
       return jsonResponse(request, env, { ok: false, error: '引用或回复目标不在当前讨论中' }, { status: 400 });
     }
-    if (action === 'publish' && discussionPostType(rawMessage, root.boost_limit ?? BOOST_LIMIT, Boolean(quoteId)) === 'boost') {
-      return saveBoost(replyToId, rawMessage);
+    if (contextBoost && ownership.ownsBoost(contextBoost)) {
+      return jsonResponse(request, env, { ok: false, error: '不能回复或引用自己的 Boost' }, { status: 403 });
     }
-    const quoteSource = quoted ? JSON.stringify({ id: quoted.id, authorName: quoted.author_name, authorAvatar: quoted.author_avatar, excerpt: quoted.message.slice(0, 100) }) : '';
+    if (!contextBoost && ((parent && ownership.ownsComment(parent)) || (quoted && ownership.ownsComment(quoted)))) {
+      return jsonResponse(request, env, { ok: false, error: '不能回复或 Boost 自己的 Gesture' }, { status: 403 });
+    }
+    const mode = payload.publishMode || payload.postType;
+    if (!contextBoost && action === 'publish' && mode !== 'gesture' && mode !== 'reply') {
+      const limit = root.boost_limit ?? BOOST_LIMIT;
+      if (mode === 'boost') return saveExplicitBoost(replyToId, payload.message, limit);
+      if (discussionPostType(rawMessage, limit, Boolean(quoteId)) === 'boost') return saveBoost(replyToId, rawMessage);
+    }
+    // Snapshot verified context only, including the floor for discussions with multiple Boosts.
+    const quoteSource = contextBoost
+      ? JSON.stringify({ id: contextBoost.id, type: 'boost', gestureId: contextBoost.gesture_id,
+          authorName: contextBoost.author_name.slice(0, 50), authorAvatar: (contextBoost.author_avatar || '').slice(0, 500),
+          excerpt: normalizeBoostDisplay(contextBoost.content, contextBoost.id).slice(0, 100) })
+      : quoted ? JSON.stringify({ id: quoted.id, authorName: quoted.author_name, authorAvatar: quoted.author_avatar, excerpt: quoted.message.slice(0, 100) }) : '';
 
     const actor = resolveActor();
     const replyId = generateSecureId('sg', 8);
-    const effectiveSessionToken = sessionToken || generateSecureId('st', 16);
     const countryInfo = resolveCountryInfo(cfCountry);
     const nowIso = new Date().toISOString();
 
@@ -460,8 +464,8 @@ export async function onRequest(context: {
       id: replyId,
       post_slug: 'guestbook',
       parent_id: rootId,
-      reply_to_id: replyToId,
-      quote_id: quoteId,
+      reply_to_id: contextBoost?.id || replyToId,
+      quote_id: contextBoost?.id || quoteId,
       quote_source: quoteSource,
       post_type: 'gesture',
       tag: String(payload.tag || 'general').slice(0, 32),
@@ -538,31 +542,48 @@ export async function onRequest(context: {
 
     return jsonResponse(request, env, {
       ok: true,
-      subGesture: { ...mapRowToClientComment(newRow, false, actor.authorId, floorIndex), canManage: true },
+      subGesture: { ...mapRowToClientComment(newRow, false, actor.authorId, floorIndex), isOwn: true, canManage: true },
       sessionToken: effectiveSessionToken,
     });
   }
 
-  // 2. CREATE SCOPED BOOST (gesture_id strictly required and isolated from home plaza)
-  if (action === 'boost') {
+  // 2. Explicit Boost and subscription both address a specific visible Gesture.
+  if (action === 'boost' || action === 'subscribe') {
     const gestureId = String(payload.gestureId || '').trim();
-    const content = String(payload.content || '').trim();
-
     if (!gestureId) {
-      return jsonResponse(request, env, { ok: false, error: 'Boost 必须绑定到具体的 Gesture 或 SubGesture' }, { status: 400 });
+      return jsonResponse(request, env, { ok: false, error: '缺少 Gesture ID' }, { status: 400 });
     }
-    if (!content) {
-      return jsonResponse(request, env, { ok: false, error: 'Boost 短语不能为空' }, { status: 400 });
-    }
-    if (!validBoost(String(payload.content || ''))) {
-      return jsonResponse(request, env, { ok: false, error: 'Boost 限单行、最多 16 字' }, { status: 400 });
-    }
-
     if (env.DB) await ensureGestureTables(env.DB);
-    const target = env.DB ? await env.DB.prepare('SELECT post_slug, status, post_type FROM comments WHERE id=?').bind(gestureId).first<RawCommentRow>() : memoryFallbackStore.get(gestureId);
-    if (!target || target.post_slug !== 'guestbook' || target.post_type === 'boost' || !['published','pinned'].includes(target.status))
+    const target = await findComment(env.DB, gestureId);
+    const root = target?.parent_id ? await findComment(env.DB, target.parent_id) : target;
+    if (!isVisibleGesture(target) || !isVisibleGesture(root) || root.parent_id) {
       return jsonResponse(request, env, { ok: false, error: '目标楼层不存在' }, { status: 404 });
-    return saveBoost(gestureId, content);
+    }
+    if (payload.rootId && String(payload.rootId).trim() !== root.id) {
+      return jsonResponse(request, env, { ok: false, error: '目标楼层不在当前讨论中' }, { status: 400 });
+    }
+    if (ownership.ownsComment(target)) {
+      return jsonResponse(request, env, { ok: false, error: '不能 Boost 或追踪自己的 Gesture' }, { status: 403 });
+    }
+    if (action === 'boost') return saveExplicitBoost(gestureId, payload.content, root.boost_limit ?? BOOST_LIMIT);
+
+    const userId = postAuthUser?.id || (isAdmin ? 'admin' : sessionToken || `vis_${clientIp}`);
+    if (env.DB) {
+      const existing = await env.DB.prepare(
+        `SELECT subscribed FROM gesture_subscriptions WHERE gesture_id = ? AND user_id = ?`
+      ).bind(gestureId, userId).first<{ subscribed: number }>();
+      const next = existing?.subscribed ? 0 : 1;
+      await env.DB.prepare(`
+        INSERT INTO gesture_subscriptions (gesture_id, user_id, subscribed, created_at)
+        VALUES (?, ?, ?, CURRENT_TIMESTAMP)
+        ON CONFLICT(gesture_id, user_id) DO UPDATE SET subscribed = excluded.subscribed
+      `).bind(gestureId, userId, next).run();
+      return jsonResponse(request, env, { ok: true, subscribed: Boolean(next) });
+    }
+    const key = `${gestureId}:${userId}`;
+    const next = !memorySubscriptionsStore.get(key);
+    memorySubscriptionsStore.set(key, next);
+    return jsonResponse(request, env, { ok: true, subscribed: next });
   }
 
   // 3. REACT (EMOJI AGGREGATION & USER BREAKDOWN)
@@ -607,6 +628,7 @@ export async function onRequest(context: {
       for (let attempt = 0; attempt < 5; attempt++) {
         const row = await env.DB.prepare("SELECT * FROM comments WHERE id=? AND post_slug='guestbook' AND status IN ('published','pinned')").bind(targetId).first<RawCommentRow>();
         if (!row) return jsonResponse(request, env, { ok: false, error: '楼层不存在' }, { status: 404 });
+        if (ownership.ownsComment(row)) return jsonResponse(request, env, { ok: false, error: '不能对自己的 Gesture 发送 Pulse' }, { status: 403 });
         const { rx, totalLikes, newUserEmoji } = applyReactionMutation(row);
         const updated = await env.DB.prepare(`UPDATE comments SET likes_count=?, reactions=?
           WHERE id=? AND reactions IS ? AND status IN ('published','pinned') RETURNING id`)
@@ -623,6 +645,7 @@ export async function onRequest(context: {
     if (!row || row.post_slug !== 'guestbook' || !['published','pinned'].includes(row.status)) {
       return jsonResponse(request, env, { ok: false, error: '楼层不存在' }, { status: 404 });
     }
+    if (ownership.ownsComment(row)) return jsonResponse(request, env, { ok: false, error: '不能对自己的 Gesture 发送 Pulse' }, { status: 403 });
     const { rx, totalLikes, newUserEmoji } = applyReactionMutation(row);
     row.likes_count = totalLikes;
     row.reactions = JSON.stringify(rx);
@@ -730,33 +753,7 @@ export async function onRequest(context: {
     return jsonResponse(request, env, { ok: true });
   }
 
-  // 6. SUBSCRIBE TOGGLE
-  if (action === 'subscribe') {
-    const gestureId = String(payload.gestureId || '').trim();
-    if (!gestureId) {
-      return jsonResponse(request, env, { ok: false, error: '缺少 Gesture ID' }, { status: 400 });
-    }
-    const userId = postAuthUser?.id || sessionToken || `vis_${clientIp}`;
-    if (env.DB) {
-      await ensureGestureTables(env.DB);
-      const existing = await env.DB.prepare(
-        `SELECT subscribed FROM gesture_subscriptions WHERE gesture_id = ? AND user_id = ?`
-      ).bind(gestureId, userId).first<{ subscribed: number }>();
-      const next = existing?.subscribed ? 0 : 1;
-      await env.DB.prepare(`
-        INSERT INTO gesture_subscriptions (gesture_id, user_id, subscribed, created_at)
-        VALUES (?, ?, ?, CURRENT_TIMESTAMP)
-        ON CONFLICT(gesture_id, user_id) DO UPDATE SET subscribed = excluded.subscribed
-      `).bind(gestureId, userId, next).run();
-      return jsonResponse(request, env, { ok: true, subscribed: Boolean(next) });
-    }
-    const key = `${gestureId}:${userId}`;
-    const next = !memorySubscriptionsStore.get(key);
-    memorySubscriptionsStore.set(key, next);
-    return jsonResponse(request, env, { ok: true, subscribed: next });
-  }
-
-  // 7. REPORT GESTURE
+  // 6. REPORT GESTURE
   if (action === 'report') {
     return jsonResponse(request, env, { ok: true, message: '请按站点举报与申诉说明提交反馈', url: '/community/reporting-and-appeals/' });
   }

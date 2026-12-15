@@ -26,13 +26,13 @@ export async function fetchThreadBoosts(db: AppEnv['DB'] | undefined, rootId: st
   const rows = db
     ? (await db.prepare(`
         SELECT * FROM boosts WHERE gesture_id = ? OR gesture_id IN (
-          SELECT id FROM comments WHERE parent_id = ? AND status IN ('published', 'pinned') AND post_type != 'boost'
+          SELECT id FROM comments WHERE parent_id = ? AND post_slug = 'guestbook' AND status IN ('published', 'pinned') AND post_type != 'boost'
         ) ORDER BY julianday(created_at), id
       `).bind(rootId, rootId).all<RawBoostRow>()).results || []
     : [...memoryBoostsStore.values()].filter(boost => {
         if (boost.gesture_id === rootId) return true;
         const post = boost.gesture_id && memoryFallbackStore.get(boost.gesture_id);
-        return post && post.parent_id === rootId && post.post_type !== 'boost' && ['published', 'pinned'].includes(post.status);
+        return post && post.parent_id === rootId && post.post_slug === 'guestbook' && post.post_type !== 'boost' && ['published', 'pinned'].includes(post.status);
       }).sort((a, b) => Date.parse(gestureTimestamp(a.created_at)) - Date.parse(gestureTimestamp(b.created_at)) || a.id.localeCompare(b.id));
   const grouped: Record<string, RawBoostRow[]> = {};
   for (const row of rows) {

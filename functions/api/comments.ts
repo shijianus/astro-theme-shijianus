@@ -2,12 +2,17 @@ import type { AppEnv } from '../_lib/types';
 import { BOOST_LIMIT, isBoostLimit } from '../../src/lib/gesture-text.ts';
 import { jsonResponse, optionsResponse, safeReadJson } from '../_lib/http.ts';
 import { getUserBySessionToken } from '../_lib/auth-service.ts';
+import { onRequest as onGestureRequest } from './gestures.ts';
 import {
   ensureGestureTables,
+  findComment,
+  findScopedBoost,
   generateSecureId,
   mapRowToClientComment,
   memoryFallbackStore,
   resolveCountryInfo,
+  resolveGestureOwnership,
+  resolveGestureSession,
   syncDevStore,
   type RawCommentRow,
 } from '../_lib/gesture-shared.ts';
@@ -84,38 +89,19 @@ export async function onRequest(context: {
   }
 
   const url = new URL(request.url);
-  const headerAdminToken = request.headers.get('X-Admin-Token')?.trim();
-  const authHeader = request.headers.get('Authorization')?.replace(/^Bearer\s+/i, '')?.trim();
-  const sessionTokenHeader = request.headers.get('X-Comment-Session-Token')?.trim();
-  const querySessionToken = url.searchParams.get('session_token')?.trim();
-
-  // Strict Privilege Separation: ADMIN_TOKEN is strictly ONLY accepted via secure HTTP request headers
-  const secureHeaderToken = headerAdminToken || authHeader;
-  let isAdmin = Boolean(env.ADMIN_TOKEN && secureHeaderToken && secureHeaderToken === env.ADMIN_TOKEN);
-
-  const candidateToken = secureHeaderToken || sessionTokenHeader || querySessionToken;
-  let currentUserId = '';
-  let authUser: any = null;
-  if (candidateToken) {
-    try {
-      authUser = await getUserBySessionToken(candidateToken, env);
-      if (authUser) {
-        currentUserId = authUser.id;
-        if (authUser.role === 'admin' && Boolean(secureHeaderToken || sessionTokenHeader)) {
-          isAdmin = true;
-        }
-      } else {
-        currentUserId = candidateToken;
-      }
-    } catch {
-      currentUserId = candidateToken;
-    }
-  }
+  const { candidateToken, authUser, isAdmin, currentUserId } = await resolveGestureSession(request, env);
 
   // ----------------------------------------------------
   // GET: Fetch real comments for a post slug, OR user interaction feed & notifications
   // ----------------------------------------------------
   if (method === 'GET') {
+    const ownership = await resolveGestureOwnership(authUser, candidateToken, isAdmin);
+    const mapComment = (row: RawCommentRow, viewerId = currentUserId) => {
+      const mapped = mapRowToClientComment(row, isAdmin, viewerId);
+      if (row.post_slug !== 'guestbook') return mapped;
+      const isOwn = ownership.ownsComment(row);
+      return { ...mapped, isOwn, canManage: isAdmin || isOwn };
+    };
     const actionParam = url.searchParams.get('action')?.toLowerCase();
     const isUserFeed = actionParam === 'user_feed' || url.searchParams.get('feed') === 'user';
 
@@ -162,7 +148,7 @@ export async function onRequest(context: {
         try {
           // 1. Fetch user's own comments from D1
           const myCommentsQuery = `
-            SELECT id, post_slug, parent_id, quote_id, quote_source, post_type, author_id, author_name,
+            SELECT id, post_slug, parent_id, reply_to_id, quote_id, quote_source, post_type, boost_limit, author_id, author_name, session_token,
                    author_avatar, author_website, author_role, message, ip, ip_country, ip_location,
                    show_location, likes_count, reactions, status, created_at, updated_at
             FROM comments
@@ -178,7 +164,7 @@ export async function onRequest(context: {
           const myRes = await env.DB.prepare(myCommentsQuery)
             .bind(authorName, authorName, authorId, authorId, authorEmail, authorEmail, effectiveSessionToken, effectiveSessionToken)
             .all<RawCommentRow>();
-          const userComments = (myRes.results || []).map((r) => mapRowToClientComment(r, isAdmin, authorId || currentUserId));
+          const userComments = (myRes.results || []).map((r) => mapComment(r, authorId || currentUserId));
 
           // 2. Fetch notifications: comments that reply to or quote user's comments
           // Note: Strictly exclude any operations performed by user themselves!
@@ -294,7 +280,7 @@ export async function onRequest(context: {
           (effectiveSessionToken && c.session_token === effectiveSessionToken)
         )
         .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
-      const userComments = matchedComments.map((r) => mapRowToClientComment(r, isAdmin, authorId || currentUserId));
+      const userComments = matchedComments.map((r) => mapComment(r, authorId || currentUserId));
 
       const myCommentIds = new Set(userComments.map((c) => c.id));
       const notifications: any[] = [];
@@ -447,8 +433,8 @@ export async function onRequest(context: {
         }
 
         const query = `
-          SELECT id, post_slug, parent_id, reply_to_id, quote_id, quote_source, post_type, tag, title, tags,
-                 edit_count, views_count, author_id, author_name,
+          SELECT id, post_slug, parent_id, reply_to_id, quote_id, quote_source, post_type, tag, title, tags, boost_limit,
+                 edit_count, views_count, author_id, author_name, session_token,
                  author_avatar, author_website, author_role, message, ip, ip_country, ip_location,
                  show_location, likes_count, reactions, status, created_at, updated_at
           FROM comments
@@ -471,7 +457,7 @@ export async function onRequest(context: {
         return jsonResponse(request, env, {
           ok: true,
           sort,
-          comments: commentRows.map((r) => mapRowToClientComment(r, isAdmin, currentUserId)),
+          comments: commentRows.map((row) => mapComment(row)),
           likesCount: isMoment ? likerRows.length : undefined,
           likers: isMoment ? likers : undefined,
         });
@@ -498,7 +484,7 @@ export async function onRequest(context: {
         }
         return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
       })
-      .map((r) => mapRowToClientComment(r, isAdmin, currentUserId));
+      .map((row) => mapComment(row));
 
     const isMoment = slug.startsWith('moment_');
     const commentRows = isMoment ? list.filter((r) => r.postType !== 'moment_like') : list;
@@ -522,8 +508,7 @@ export async function onRequest(context: {
   // ----------------------------------------------------
   const payload = (await safeReadJson<any>(request)) || {};
   const action = (payload.action || url.searchParams.get('action') || (method === 'PUT' ? 'edit' : method === 'DELETE' ? 'delete' : 'create')).toLowerCase();
-  const headerSessionToken = request.headers.get('X-Comment-Session-Token');
-  const sessionToken = payload.sessionToken || headerSessionToken || '';
+  const sessionToken = String(candidateToken || payload.sessionToken || '').trim();
   const clientIp =
     request.headers.get('cf-connecting-ip') ||
     request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
@@ -548,6 +533,44 @@ export async function onRequest(context: {
       'comment'
     );
     const tag = (payload.tag || 'general').trim().slice(0, 32);
+    const parentId = String(payload.parentId || payload.rootId || '').trim() || null;
+    const replyToId = String(payload.replyToId || (slug === 'guestbook' && payload.gestureId) || '').trim() || null;
+    const quoteId = String(payload.quoteId || (slug === 'guestbook' && !replyToId && payload.quote?.id) || '').trim() || null;
+    if (parentId || replyToId || quoteId) {
+      if (env.DB) await ensureTable(env.DB);
+      const targetId = replyToId || quoteId || parentId!;
+      const target = await findComment(env.DB, targetId);
+      const parent = !parentId || parentId === targetId ? target : await findComment(env.DB, parentId);
+      const quoted = quoteId && quoteId !== targetId ? await findComment(env.DB, quoteId) : null;
+      const boost = target ? null : await findScopedBoost(env.DB, targetId);
+      const isGuestbook = slug === 'guestbook' || boost || [target, parent, quoted].some(row => row?.post_slug === 'guestbook') ||
+        (quoteId && quoteId !== targetId && !quoted && await findScopedBoost(env.DB, quoteId));
+      if (isGuestbook) {
+        // Preserve the public Boost no-reply policy; only scoped Boost rows are replyable.
+        if ([target, parent, quoted].some(row => row?.post_type === 'boost')) {
+          return jsonResponse(request, env, { ok: false, error: '公共 Boost 不支持跟帖回复，请发布 Gesture 展开讨论' }, { status: 400 });
+        }
+        if (slug !== 'guestbook') {
+          return jsonResponse(request, env, { ok: false, error: '回复目标不在当前讨论中' }, { status: 400 });
+        }
+        if (payload.boostLimit !== undefined) {
+          return jsonResponse(request, env, { ok: false, error: 'Boost 字数上限只能设置在主 Gesture 上' }, { status: 400 });
+        }
+        const scope = parent || target || (boost?.gesture_id ? await findComment(env.DB, boost.gesture_id) : null);
+        const rootId = scope?.parent_id || scope?.id;
+        if (!rootId || (parentId && !parent && parentId !== boost?.id) || (payload.rootId && String(payload.rootId).trim() !== rootId)) {
+          return jsonResponse(request, env, { ok: false, error: '回复目标不在当前讨论中' }, { status: 400 });
+        }
+        const forwarded = await onGestureRequest({ ...context, request: new Request(url, {
+          method: 'POST', headers: request.headers,
+          body: JSON.stringify({ ...payload, action: postType === 'boost' ? 'publish' : 'reply', rootId,
+            replyToId: targetId, quoteId, sessionToken }),
+        }) });
+        if (!forwarded.ok) return forwarded;
+        const result = await forwarded.json() as any;
+        return jsonResponse(request, env, { ...result, comment: result.subGesture || result.boost });
+      }
+    }
     let authUser: any = null;
     let authorRole: 'admin' | 'reader' | 'visitor' = 'visitor';
     if (isAdmin) {
@@ -711,7 +734,6 @@ export async function onRequest(context: {
     if (authorWebsite && !/^https?:\/\//i.test(authorWebsite)) {
       authorWebsite = '';
     }
-    const parentId = payload.parentId ? String(payload.parentId).trim() : null;
     const isRootGesture = slug === 'guestbook' && postType === 'gesture' && !parentId;
     if (payload.boostLimit !== undefined && (!isRootGesture || !isBoostLimit(payload.boostLimit))) {
       return jsonResponse(request, env, { ok: false, error: 'Boost 字数上限须为 8–32 的整数，并且只能设置在主 Gesture 上' }, { status: 400 });
@@ -739,9 +761,7 @@ export async function onRequest(context: {
       authorWebsite = fromSite;
     }
 
-    const quoteId = payload.quoteId ? String(payload.quoteId).trim() : null;
     const quoteSource = payload.quote ? JSON.stringify(payload.quote).slice(0, 500) : '';
-    const replyToId = payload.replyToId ? String(payload.replyToId).trim() : null;
     const titleVal = payload.title ? String(payload.title).trim().slice(0, 120) : null;
     const tagsJson = Array.isArray(payload.tags) ? JSON.stringify(payload.tags.slice(0, 5)) : '[]';
     // Visitors are forced to show location (1), registered users can toggle
@@ -827,7 +847,7 @@ export async function onRequest(context: {
 
     return jsonResponse(request, env, {
       ok: true,
-      comment: mapRowToClientComment(newRecord, false),
+      comment: { ...mapRowToClientComment(newRecord, false), ...(slug === 'guestbook' ? { isOwn: true, canManage: true } : {}) },
       sessionToken: effectiveSessionToken,
     });
   }
@@ -1072,7 +1092,8 @@ export async function onRequest(context: {
       }, { status: 403 });
     }
 
-    const effectiveUserId = authUser ? authUser.id : (isAdmin ? ((payload.authorId || '').trim() || 'admin') : (payload.authorId || '').trim());
+    const ownership = await resolveGestureOwnership(authUser, sessionToken, isAdmin);
+    const effectiveUserId = authUser?.id || (isAdmin ? 'admin' : '');
     if (!effectiveUserId) {
       return jsonResponse(request, env, { ok: false, error: '无法识别互动用户身份' }, { status: 400 });
     }
@@ -1088,11 +1109,14 @@ export async function onRequest(context: {
 
       for (let attempt = 0; attempt < 5; attempt++) {
         const row = await env.DB.prepare(
-          `SELECT id, likes_count, reactions FROM comments WHERE id = ?`
-        ).bind(id).first<{ id: string; likes_count: number; reactions?: string }>();
+          `SELECT * FROM comments WHERE id = ?`
+        ).bind(id).first<RawCommentRow>();
 
         if (!row) {
           return jsonResponse(request, env, { ok: false, error: '评论不存在' }, { status: 404 });
+        }
+        if (row.post_slug === 'guestbook' && ownership.ownsComment(row)) {
+          return jsonResponse(request, env, { ok: false, error: '不能对自己的 Gesture 发送 Pulse' }, { status: 403 });
         }
 
         const currentReactionsRaw = row.reactions ?? '';
@@ -1184,6 +1208,9 @@ export async function onRequest(context: {
     const item = memoryFallbackStore.get(id);
     if (!item) {
       return jsonResponse(request, env, { ok: false, error: '评论不存在' }, { status: 404 });
+    }
+    if (item.post_slug === 'guestbook' && ownership.ownsComment(item)) {
+      return jsonResponse(request, env, { ok: false, error: '不能对自己的 Gesture 发送 Pulse' }, { status: 403 });
     }
 
     let rxData: { summary: Record<string, number>; users: Record<string, string> } = {

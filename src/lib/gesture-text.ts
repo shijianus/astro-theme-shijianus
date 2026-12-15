@@ -8,7 +8,7 @@ export function isBoostLimit(value: unknown): value is number {
 }
 
 export function discussionPostType(message: string, limit = BOOST_LIMIT, hasQuote = false) {
-  return hasQuote || /!\[[^\]]*\]\(/u.test(message) || boostLength(message) > limit ? 'subGesture' : 'boost';
+  return hasQuote || /!\[[^\]]*\]\(/u.test(message) || !validBoost(message.trim(), limit) ? 'subGesture' : 'boost';
 }
 const graphemes = new Intl.Segmenter('und', { granularity: 'grapheme' });
 

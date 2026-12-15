@@ -6,6 +6,8 @@ import {
   CLEAN_STARTER_REPLIES,
 } from '../../src/lib/gesture-text.ts';
 import type { AppEnv, D1DatabaseLike } from './types';
+import { sha256Hex } from './hash.ts';
+import { getUserBySessionToken } from './auth-service.ts';
 
 export interface RawCommentRow {
   id: string;
@@ -49,6 +51,55 @@ export interface RawBoostRow {
   author_avatar: string;
   content: string;
   created_at: string;
+}
+
+// Resolve one identity for both reads and writes when a client also sends a visitor token.
+export async function resolveGestureSession(request: Request, env: AppEnv) {
+  const secureToken = request.headers.get('X-Admin-Token')?.trim() ||
+    request.headers.get('Authorization')?.replace(/^Bearer\s+/i, '').trim();
+  const commentToken = request.headers.get('X-Comment-Session-Token')?.trim();
+  const adminHeader = Boolean(env.ADMIN_TOKEN && secureToken === env.ADMIN_TOKEN);
+  let candidateToken = secureToken || commentToken || new URL(request.url).searchParams.get('session_token')?.trim() || '';
+  let authUser = candidateToken && !adminHeader ? await getUserBySessionToken(candidateToken, env).catch(() => null) : null;
+  if (!adminHeader && !authUser && commentToken && commentToken !== candidateToken) {
+    candidateToken = commentToken;
+    authUser = await getUserBySessionToken(candidateToken, env).catch(() => null);
+  }
+  const isAdmin = adminHeader || Boolean(authUser?.role === 'admin' && (secureToken || commentToken));
+  const currentUserId = authUser?.id || (adminHeader ? 'admin' : candidateToken);
+  return { candidateToken, authUser, isAdmin, currentUserId };
+}
+
+export interface GestureOwnership {
+  actorId: string;
+  ownsComment: (row: RawCommentRow) => boolean;
+  ownsBoost: (row: RawBoostRow) => boolean;
+}
+
+// Ownership uses verified account IDs or possession of a visitor session, never payload author fields.
+export async function resolveGestureOwnership(
+  user: { id: string; role: string } | null,
+  sessionToken = '',
+  isAdmin = false,
+): Promise<GestureOwnership> {
+  const visitorId = sessionToken ? 'vis_' + (await sha256Hex('guestbook/' + sessionToken)).slice(0, 24) : '';
+  const actorId = user?.id || (isAdmin ? 'admin' : visitorId);
+  const isSiteOwner = isAdmin || user?.role === 'admin';
+  const siteOwnerId = (id: string) => /^(?:admin|shijianus)$/i.test((id || '').trim());
+  const siteOwnerName = (name: string) => (name || '').toLowerCase().replace(/[\s_.-]+/g, '') === 'shijianus';
+  return {
+    actorId,
+    ownsComment: (row) => Boolean(
+      (user?.id && row.author_id === user.id) ||
+      (row.author_role === 'visitor' && sessionToken && row.session_token === sessionToken) ||
+      (isSiteOwner && (siteOwnerId(row.author_id) || (row.author_role === 'admin' && siteOwnerName(row.author_name))))
+    ),
+    ownsBoost: (row) => Boolean(
+      (user?.id && row.user_id === user.id) ||
+      (visitorId && row.user_id === visitorId) ||
+      (isSiteOwner && siteOwnerId(row.user_id))
+    ),
+  };
 }
 
 export interface ReactionDetailItem {
@@ -118,6 +169,18 @@ export const memoryBoostsStore: Map<string, RawBoostRow> =
 
 export const memorySubscriptionsStore: Map<string, boolean> =
   globalStores.__shijianusSubscriptionsStore || (globalStores.__shijianusSubscriptionsStore = new Map());
+
+export async function findComment(db: AppEnv['DB'], id: string) {
+  return db ? db.prepare('SELECT * FROM comments WHERE id=?').bind(id).first<RawCommentRow>() : memoryFallbackStore.get(id);
+}
+
+export async function findScopedBoost(db: AppEnv['DB'], id: string) {
+  return db ? db.prepare('SELECT * FROM boosts WHERE id=?').bind(id).first<RawBoostRow>() : memoryBoostsStore.get(id);
+}
+
+export function isVisibleGesture(row?: RawCommentRow | null): row is RawCommentRow {
+  return Boolean(row && row.post_slug === 'guestbook' && row.post_type !== 'boost' && ['published', 'pinned'].includes(row.status));
+}
 
 export function syncDevStore(action: 'load' | 'save') {
   if (typeof process === 'undefined' || !process.cwd || typeof process.versions?.node === 'undefined') return;
@@ -351,6 +414,17 @@ export function mapRowToClientComment(
     postSlug: row.post_slug,
     parentId: row.parent_id,
     replyToId: row.reply_to_id || null,
+    ...(row.post_slug === 'guestbook' ? {
+      replyToBoost: row.reply_to_id && quoteParsed?.type === 'boost' && quoteParsed.id === row.reply_to_id
+        ? {
+            id: row.reply_to_id, type: 'boost' as const,
+            ...(quoteParsed.gestureId ? { gestureId: String(quoteParsed.gestureId) } : {}),
+            authorName: String(quoteParsed.authorName || '').slice(0, 50),
+            authorAvatar: String(quoteParsed.authorAvatar || '').slice(0, 500),
+            excerpt: String(quoteParsed.excerpt || '').slice(0, 100),
+          }
+        : null,
+    } : {}),
     quoteId: row.quote_id,
     quote: quoteParsed,
     postType: row.post_type || 'comment',
