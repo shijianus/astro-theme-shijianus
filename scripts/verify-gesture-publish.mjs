@@ -2,6 +2,18 @@ import assert from 'node:assert/strict';
 import { expect } from '@playwright/test';
 import { withGuestbook } from './guestbook-test-server.mjs';
 
+async function assertMinimumTargets(scope, name) {
+  const targets = await scope.locator('button').evaluateAll((buttons) => buttons
+    .filter((button) => button.checkVisibility({ visibilityProperty: true }))
+    .map((button) => {
+      const rect = button.getBoundingClientRect();
+      return { label: button.getAttribute('aria-label') || button.title || button.textContent.trim(), width: rect.width, height: rect.height };
+    }));
+  assert.ok(targets.length, name + ' has visible controls');
+  assert.deepEqual(targets.filter(({ width, height }) => width < 43.99 || height < 43.99), [], JSON.stringify({ name, targets }));
+  return targets.length;
+}
+
 await withGuestbook(async ({ page, base, add, errors, ctx }) => {
   await add('legacy', '现有讨论的默认规则。');
   await add('outside', '另一条讨论。');
@@ -81,6 +93,10 @@ await withGuestbook(async ({ page, base, add, errors, ctx }) => {
     if (process.env.GESTURE_SHOTS) await p.screenshot({path: process.env.GESTURE_SHOTS + '/' + name + '.png'});
   };
   await page.locator('#floor-1 .gd-boost-trigger').click();
+  console.log('mobile composer: ' + await assertMinimumTargets(page.locator('.gd-reply-composer'), 'mobile composer') + ' touch targets at least 44 × 44');
+  await page.locator('.gd-reply-composer').getByTitle('表情').click();
+  console.log('emoji picker: ' + await assertMinimumTargets(page.locator('.gd-popover-panel'), 'emoji picker') + ' touch targets at least 44 × 44');
+  await page.keyboard.press('Escape');
   await draft.fill('👩‍💻'.repeat(8));
   await expect(kind).toHaveText('Boost');
   await shot(page, 'mobile');

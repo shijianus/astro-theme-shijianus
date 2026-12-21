@@ -58,16 +58,16 @@ await withGuestbook(async ({ page, ctx, base, add, errors }) => {
   const directReplies = page.locator('#floor-1 .gd-direct-replies-btn');
   const floorActions = [
     '.gd-heart-trigger-btn',
-    '[aria-label="复制贴文锚点链接"]',
+    '[aria-label="复制 Gesture 链接"]',
     '.is-reply-primary',
   ];
   for (const width of [320, 360, 390, 768, 769, 920, 1024, 1180, 1181, 1440, 1920]) {
     await page.setViewportSize({ width, height: 900 });
     const count = await assertTargets(page.locator('.gd-detail-root :is(button, summary, [role="slider"])'), String(width));
     await expect(reaction).toHaveCSS('width', '44px');
-    await expect(reaction.locator('svg')).toHaveCSS('width', '17px');
+    await expect(reaction.locator('svg')).toHaveCSS('width', '20px');
     await expect(reaction).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
-    await expect(reply.locator('svg')).toHaveCSS('width', '17px');
+    await expect(reply.locator('svg')).toHaveCSS('width', '20px');
     await expect(reply).toHaveCSS('font-size', '15px');
     await expect(reply).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
     await expect(directReplies).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
@@ -77,12 +77,12 @@ await withGuestbook(async ({ page, ctx, base, add, errors }) => {
       const { x, y, width, height } = element.getBoundingClientRect();
       return { x, y, width, height };
     })), floorActions);
-    for (const row of columns) {
+    for (const [index, row] of columns.entries()) {
       assert.ok(row.every((action) => action.y === row[0].y && action.height === 44), 'Post actions share one row');
       assert.equal(row[1].x - row[0].x, 44);
-      assert.equal(row[2].x - row[1].x, 88);
+      const hasBoost = await page.locator((index === 0 ? '#floor-1' : '#floor-2') + ' .gd-boost-trigger').count();
+      assert.equal(row[2].x - row[1].x, hasBoost ? 132 : 88);
     }
-    assert.deepEqual(columns[0].map(({ x, width }) => [x, width]), columns[1].map(({ x, width }) => [x, width]));
     const layout = await page.evaluate(() => {
       const viewport = document.documentElement.clientWidth;
       const bounds = (selector) => document.querySelector(selector).getBoundingClientRect();
@@ -174,7 +174,7 @@ await withGuestbook(async ({ page, ctx, base, add, errors }) => {
   await assertTargets(choices.getByRole('option'), 'mobile board filters');
   await clickNearEdge(choices.getByRole('option', { name: /技术探讨/ }), 'tap');
   await expect(phone.locator('.gb-dim-value')).toHaveText('技术探讨');
-  await clickNearEdge(phone.getByRole('button', { name: '发布留言' }).first(), 'tap');
+  await clickNearEdge(phone.getByRole('button', { name: '发布 Gesture' }).first(), 'tap');
   const composer = phone.locator('.gb-floating-composer');
   await expect(composer).toBeVisible();
   await expect(composer).toHaveCSS('transform', 'none');

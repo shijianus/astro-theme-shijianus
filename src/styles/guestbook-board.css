@@ -87,8 +87,8 @@
   position: absolute;
   top: 24px;
   right: 24px;
-  width: 40px;
-  height: 40px;
+  width: var(--gb-control-size);
+  height: var(--gb-control-size);
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.2);
   color: #fff;
@@ -1210,8 +1210,8 @@
 }
 
 .gb-md-toolbar button {
-  width: 28px;
-  height: 28px;
+  width: var(--gb-control-size);
+  height: var(--gb-control-size);
   border-radius: 5px;
   border: none;
   background: transparent;
@@ -1472,8 +1472,8 @@
 }
 
 .gb-minimized-btn {
-  width: 24px;
-  height: 24px;
+  width: var(--gb-control-size);
+  height: var(--gb-control-size);
   border-radius: 50%;
   border: none;
   background: rgba(0, 0, 0, 0.04);
@@ -1561,8 +1561,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
+  width: var(--gb-control-size);
+  height: var(--gb-control-size);
   padding: 0;
   border-radius: 6px;
   border: 1px solid #cbd5e1;
@@ -1606,8 +1606,8 @@
 }
 
 .gb-window-tool-btn {
-  width: 28px;
-  height: 28px;
+  width: var(--gb-control-size);
+  height: var(--gb-control-size);
   border-radius: 6px;
   border: none;
   background: transparent;
