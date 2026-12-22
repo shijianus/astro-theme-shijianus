@@ -184,9 +184,9 @@ body .guestbook-board-container:has(.gd-detail-root) {
   isolation: isolate;
   display: grid;
   /* Equal side tracks center the reading column while leaving space for the timeline. */
-  grid-template-columns: minmax(var(--gd-timeline-width), 1fr) minmax(0, 880px) minmax(var(--gd-timeline-width), 1fr);
+  grid-template-columns: minmax(var(--gd-timeline-width), 1fr) minmax(0, 840px) minmax(var(--gd-timeline-width), 1fr);
   column-gap: var(--gd-column-gap);
-  max-width: 1232px;
+  max-width: 1192px;
   margin-inline: auto;
   background: transparent;
   border: none;
@@ -313,7 +313,7 @@ body .guestbook-board-container:has(.gd-detail-root) {
 
 .gd-zone1-title {
   margin: 0;
-  font-size: clamp(28px, 2.2vw, 32px);
+  font-size: clamp(28px, 2vw, 30px);
   font-weight: 700;
   line-height: 1.36;
   letter-spacing: -0.015em;
@@ -485,12 +485,12 @@ body .guestbook-board-container:has(.gd-detail-root) {
 }
 
 /* ============================================================================
-   4. COMPACT EDITORIAL BODY TYPOGRAPHY (15.5px / 1.62, 6px–8px AUTHOR LOCK)
+   4. COMPACT EDITORIAL BODY TYPOGRAPHY (16px / 1.55, 6px–8px AUTHOR LOCK)
    ============================================================================ */
 .gd-markdown-body {
   min-width: 0;
-  font-size: 17px;
-  line-height: 1.76;
+  font-size: 16px;
+  line-height: 1.55;
   color: var(--gd-text);
   overflow-wrap: anywhere;
 }
@@ -934,9 +934,29 @@ body .guestbook-board-container:has(.gd-detail-root) {
 
 .gd-boost-reply-btn svg { flex: none; }
 .gd-boost-entry .gd-boost-pill {
+  position: relative;
+  isolation: isolate;
   min-block-size: var(--gd-control-size);
-  padding-block: 8px;
+  padding-block: 0;
   line-height: 1.35;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+.gd-boost-entry .gd-boost-reply-btn::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 7px 0;
+  pointer-events: none;
+  border-radius: inherit;
+  border: var(--gd-boost-border);
+  background: var(--gd-boost-bg);
+  box-shadow: var(--gd-boost-shadow);
+  transition: background-color 0.15s ease;
+}
+.gd-boost-entry .gd-boost-reply-btn:is(:hover, :focus-visible)::before {
+  background: var(--gd-boost-hover-bg);
 }
 .gd-boost-entry .gd-boost-reply-btn:is(:hover, :focus-visible) { color: var(--gd-accent); }
 .gd-boost-reply-count {
@@ -1986,8 +2006,8 @@ body .guestbook-board-container:has(.gd-detail-root) {
   }
 
   .gd-markdown-body {
-    font-size: 17px;
-    line-height: 1.75;
+    font-size: 16px;
+    line-height: 1.6;
   }
 
   /* 2. Single-column full-width floor stream (0px left axis, zero 56px dead gutter) */
