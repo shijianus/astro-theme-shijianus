@@ -7037,4 +7037,9 @@
      - 点击“📥 登记入表”成功向生产 Cloudflare Pages Functions 发起提交，表格实时追加第 04 行并完成外链与成功横幅渲染；
      - 审查 Cloudflare D1 生产数据库 `DB` (`a18b4c38-5da0-415e-a7de-ee3aee0b856f`)，成功检索出刚落盘的持久化记录并完成闭环验证。
 
+### Task 139: Gesture 阅读比例与点击区视觉分离校正 (`93b25ad`)
+- [x] **LinuxDo 同视口尺寸对照 (1440 × 900)**：LinuxDo 正文 16px / 24px、正文排版宽约 779px、标题约 28px、图标操作约 37px、回复按钮约 41px；本地上一版为正文 17px / 29.92px、排版宽 816px、标题约 32px，且 Boost 胶囊本体撑满 44px。
+- [x] **Gesture 视觉比例收敛 (`93b25ad02a6d94a95c1db46f4bdf135a7b87bea7`)**：桌面正文排版宽降至 776px、正文 16px / 24.8px、标题约 29px；可见 Boost 胶囊缩至约 30px 高，44px 命中区继续保留。
+- [x] **构建与本机浏览器核对**：`$env:BLOG_BUILD_TARGET='static'; $env:SITE_URL='https://blog.epocanvas.com'; .\node_modules\.bin\astro.cmd build --outDir dist-gesture-targeted` 退出码 0，构建 136 页；本机 `http://127.0.0.1:55836/guestbook/#gesture-pinned_welcome_official` 在 1440 × 900 与 390 × 844 下核对完成，移动端无横向溢出，图标按钮命中高度为 44px。截图记录：`.playwright-mcp/page-2026-12-22T05-21-44-119Z.png` 与 `.playwright-mcp/page-2026-12-22T07-19-38-522Z.png`。
+
 
