@@ -4,6 +4,44 @@
 
 ---
 
+## 🔒 深空星海背景冻结令 (Starry Universe Background · FROZEN) —— 最高优先级，先读这一节
+
+> **自 2026-12-26 起，"深空星海"背景星空相关代码已被站长明令锁死。任何 Agent、任何理由、任何"顺手优化"都不得改动。**
+> 起因：这段代码先后在 `02fd903`（Task 241）与 `69f3245` 被以"修复 / 优化 / 对齐安知鱼"的名义改动，两次都导致星空不符合要求，最终只能整体还原。
+> 基线：`5658542`（= Task 221 `fe02baf` 建立、Task 242 `6cd7c35` 确认的原始版本：左下角星云育婴室 + 密度 0.36 / 下限 280）。
+
+### 冻结范围（逐字冻结，机器清单见 `scripts/starry-universe.lock.json`）
+
+| 目标 | 文件 | 范围 |
+| --- | --- | --- |
+| 星空引擎 | `src/lib/starry-universe.ts` | 整个文件（git blob `f21e0ee`） |
+| 留言板星层 | `src/lib/guestbook-ambient.ts` | 整个文件（git blob `0e370f7`） |
+| 天空星云渐变 + 画布层级 | `src/styles/global.css` | `/* Starry Universe Ambient Atmosphere … */` 至 `html:not([data-background='universe']) #universe {}` |
+| 画布挂载 + 引擎接线 | `src/layouts/BlogLayout.astro` | `<canvas id="universe">` 元素、`startBackgroundEngines()` 函数 |
+| 安知鱼对照原版 | `scripts/dark_universe.js` | 整个文件（只读对照基准） |
+
+### 禁止事项（没有例外条款）
+
+- 禁止修改、重构、重写、"优化"上述范围：包括但不限于粒子类型、分布、密度、速度、颜色、淡入淡出、层级（`z-index` / `opacity` / `display`）；
+- 禁止以"修复可见性""性能优化""对齐安知鱼""还原原版""统一风格"等任何名义触碰上述范围；
+- 禁止在其它文件里新增针对 `#universe`、`.theme-universe-canvas`、`#web_bg` 的样式，或另行调用 `initStarryUniverse()` / 读取 `#universe` 画布。
+
+### 遇到"星空有问题"时唯一允许的做法
+
+1. **先备份、再动手**：改动任何文件之前，先把当前状态原样快照落盘（工作区 `backups/<任务>-<日期>/`，保留相对路径 + sha256 + 时间 + HEAD），修复前后的文件都要留；
+2. 冻结范围**一个字都不改**，只在冻结范围之外排查：卡片不透明度 / 毛玻璃、其它样式表的层叠与 `!important`、容器背景、引擎的启动时机等；
+3. 交付前必须运行行为核验并留存截图：`node scripts/verify-starry-universe-sky.mjs --base <本地地址> --out <目录>`；
+4. 确需触碰冻结范围时，必须取得站长在**当前对话**中的明确指令，先备份，再执行
+   `node scripts/verify-starry-universe-lock.mjs --rebaseline "<原因>" --i-have-explicit-owner-instruction` 留痕，并在提交说明里写明原因。
+
+### 自动防线（改了就会被拦下）
+
+- `npm run guard:starfield`：冻结校验（`scripts/verify-starry-universe-lock.mjs`），已接入 `prebuild` 与 `prebuild:static` —— 不一致则**构建失败、无法部署**；
+- 提交钩子 `.githooks/pre-commit`（`core.hooksPath`）：提交前校验暂存区，改动冻结范围的提交会被直接拒绝；
+- `npm run verify:starfield`：行为核验（完整星空 / 左下→右上 / 对齐安知鱼 / 站内实拍），即 `scripts/verify-starry-universe-sky.mjs`。
+
+---
+
 ## 核心执行准则 (Mandatory Execution Rules)
 
 ### 1. 强制单步 Commit 与 Hash 输出准则 (Strict Commit & Hash Logging)

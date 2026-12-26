@@ -1,0 +1,171 @@
+{
+  "version": 1,
+  "title": "深空星海背景冻结清单 (Starry Universe Background Lock Manifest)",
+  "statement": "本清单所列范围已被站长明令锁死：禁止修改、禁止重构、禁止以任何名义「优化 / 修复 / 对齐」。校验命令：npm run guard:starfield。规则全文见 AGENTS.md「深空星海背景冻结令」。",
+  "baseline": {
+    "commit": "5658542d5cdbe2f0d6470936d504f5a06d5ace09",
+    "origin": "Task 221 fe02baf 建立（左下角星云育婴室 + 密度 0.36 / 下限 280），Task 242 6cd7c35 确认为基线原始版本",
+    "restoredOn": "2026-12-26",
+    "restoredFrom": "69f3245（该提交删除了左下星云簇并改动画布层级，已被文件级还原）",
+    "anzhiyuReference": "themes/anzhiyu（hexo-theme-anzhiyu）· scripts/dark_universe.js"
+  },
+  "targets": [
+    {
+      "id": "engine",
+      "label": "星空引擎（三层天体模型 + 左下星云育婴室）",
+      "path": "src/lib/starry-universe.ts",
+      "scope": "file",
+      "gitBlob": "f21e0eec098638cbf69145043ee6d7c7c6dea032",
+      "sha256": "f9597687045c6431bdb9a6cf965514336dbde56a2fc31b024d5350c48e856983"
+    },
+    {
+      "id": "guestbook-ambient",
+      "label": "留言板独立星层",
+      "path": "src/lib/guestbook-ambient.ts",
+      "scope": "file",
+      "gitBlob": "0e370f72b6b514351833785427463feca1efd5b0",
+      "sha256": "baee555f8572c280bb224fee173aa2ffdb44f1909349b6fdccc601cf5cfebcdb"
+    },
+    {
+      "id": "css-sky-and-canvas",
+      "label": "天空星云渐变 + #universe 画布层级",
+      "path": "src/styles/global.css",
+      "scope": "region",
+      "start": "/* Starry Universe Ambient Atmosphere",
+      "startLineOffset": 0,
+      "end": "html:not([data-background='universe']) #universe {",
+      "endLineOffset": 3,
+      "sha256": "3765191397b9d396e6d9d5cf30b71dde8f8e4b0612aeb9ba9eac7f2308fd3f78"
+    },
+    {
+      "id": "layout-canvas",
+      "label": "画布挂载 <canvas id=\"universe\">",
+      "path": "src/layouts/BlogLayout.astro",
+      "scope": "region",
+      "start": "id=\"universe\"",
+      "startLineOffset": -1,
+      "end": "</canvas>",
+      "endLineOffset": 0,
+      "sha256": "30c41f9f54b810c3ac4ede079e9cd5e70d34839fa61ff3e3fdf1c9c0be3e1fcd"
+    },
+    {
+      "id": "layout-engine-wiring",
+      "label": "背景引擎接线 startBackgroundEngines()",
+      "path": "src/layouts/BlogLayout.astro",
+      "scope": "region",
+      "start": "function startBackgroundEngines() {",
+      "startLineOffset": 0,
+      "end": "starryCleanup = initStarryUniverse();",
+      "endLineOffset": 1,
+      "sha256": "1df6a4de8371235c2f2dbd47ecc74b4595f5fef48230a00a7d343277f13a87d0"
+    },
+    {
+      "id": "anzhiyu-reference",
+      "label": "安知鱼原版星空脚本（对照基准，只读）",
+      "path": "scripts/dark_universe.js",
+      "scope": "file",
+      "gitBlob": "fda06508a02da7f341f7ffea2477cfd69f891be7",
+      "sha256": "a946d674d3ca179085ff148ed4e159f157d6d887c7876e4891be99233494ba82"
+    }
+  ],
+  "allowedReferences": {
+    "src/lib/starry-universe.ts": [
+      "engine-call",
+      "canvas-id-selector",
+      "canvas-class",
+      "canvas-read",
+      "sky-container"
+    ],
+    "src/layouts/BlogLayout.astro": [
+      "engine-call",
+      "canvas-id-selector",
+      "canvas-class"
+    ],
+    "src/styles/global.css": [
+      "canvas-id-selector",
+      "sky-container"
+    ],
+    "src/lib/guestbook-ambient.ts": [
+      "sky-container"
+    ],
+    "src/styles/final-pass.css": [
+      "sky-container"
+    ]
+  },
+  "history": [
+    {
+      "at": "2026-12-26T09:56:15.050Z",
+      "action": "lock",
+      "reason": "初始冻结：按站长指令将深空星海背景锁死在基线 5658542（Task 221 星云育婴室版本），文件级还原自 69f3245",
+      "head": "69f3245601e6e5ae93cd80967696705683f40bb7",
+      "changes": [
+        {
+          "id": "engine",
+          "path": "src/lib/starry-universe.ts",
+          "from": {
+            "sha256": null,
+            "gitBlob": "f21e0eec098638cbf69145043ee6d7c7c6dea032"
+          },
+          "to": {
+            "sha256": "f9597687045c6431bdb9a6cf965514336dbde56a2fc31b024d5350c48e856983",
+            "gitBlob": "f21e0eec098638cbf69145043ee6d7c7c6dea032"
+          }
+        },
+        {
+          "id": "guestbook-ambient",
+          "path": "src/lib/guestbook-ambient.ts",
+          "from": {
+            "sha256": null,
+            "gitBlob": "0e370f72b6b514351833785427463feca1efd5b0"
+          },
+          "to": {
+            "sha256": "baee555f8572c280bb224fee173aa2ffdb44f1909349b6fdccc601cf5cfebcdb",
+            "gitBlob": "0e370f72b6b514351833785427463feca1efd5b0"
+          }
+        },
+        {
+          "id": "css-sky-and-canvas",
+          "path": "src/styles/global.css",
+          "from": {
+            "sha256": null
+          },
+          "to": {
+            "sha256": "3765191397b9d396e6d9d5cf30b71dde8f8e4b0612aeb9ba9eac7f2308fd3f78"
+          }
+        },
+        {
+          "id": "layout-canvas",
+          "path": "src/layouts/BlogLayout.astro",
+          "from": {
+            "sha256": null
+          },
+          "to": {
+            "sha256": "30c41f9f54b810c3ac4ede079e9cd5e70d34839fa61ff3e3fdf1c9c0be3e1fcd"
+          }
+        },
+        {
+          "id": "layout-engine-wiring",
+          "path": "src/layouts/BlogLayout.astro",
+          "from": {
+            "sha256": null
+          },
+          "to": {
+            "sha256": "1df6a4de8371235c2f2dbd47ecc74b4595f5fef48230a00a7d343277f13a87d0"
+          }
+        },
+        {
+          "id": "anzhiyu-reference",
+          "path": "scripts/dark_universe.js",
+          "from": {
+            "sha256": null,
+            "gitBlob": "fda06508a02da7f341f7ffea2477cfd69f891be7"
+          },
+          "to": {
+            "sha256": "a946d674d3ca179085ff148ed4e159f157d6d887c7876e4891be99233494ba82",
+            "gitBlob": "fda06508a02da7f341f7ffea2477cfd69f891be7"
+          }
+        }
+      ]
+    }
+  ]
+}

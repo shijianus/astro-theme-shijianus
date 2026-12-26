@@ -1,0 +1,2 @@
+# Git 钩子必须保持 LF 行尾：CRLF 会让 bash 无法执行钩子脚本
+.githooks/* text eol=lf
