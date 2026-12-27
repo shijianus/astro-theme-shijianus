@@ -31,6 +31,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { transformSync } from 'esbuild';
+import { starfieldEnabled } from '../src/config/starfield.ts';
+import { measureBackground } from './measure-background.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -857,6 +859,64 @@ async function skyChecks(browser, page, key, fileStem) {
   return result;
 }
 
+// --motion：启用时在同一页按星空 / 纯色 / 纯色 / 星空交叉采样；停用时验证实际交付页面。
+async function runMotionChecks(browser) {
+  const page = await browser.newPage({ viewport: VIEWPORT, locale: 'zh-CN', deviceScaleFactor: 1 });
+  page.on('pageerror', (error) => report.consoleErrors.push({ url: page.url(), pageerror: String(error) }));
+  const open = async (route) => {
+    await page.goto(BASE + route, { waitUntil: 'domcontentloaded', timeout: 180000 });
+    for (let attempt = 0; ; attempt++) {
+      const ready = await page.waitForFunction(() => {
+        const button = document.getElementById('darkmode');
+        return document.documentElement.classList.contains('theme-ready') && button?.closest('astro-island:not([ssr])');
+      }, null, { timeout: 20000 }).catch(() => null);
+      if (ready) return;
+      if (attempt >= 2) throw new Error(`主题切换组件未就绪：${route}`);
+      await page.reload({ waitUntil: 'domcontentloaded' });
+    }
+  };
+  const check = async (key, theme, background) => {
+    await page.waitForFunction(([t, b]) => document.documentElement.dataset.theme === t && document.documentElement.dataset.background === b, [theme, background]);
+    const facts = await page.evaluate(() => ({
+      canvas: document.querySelectorAll('canvas#universe').length,
+      engineLoaded: performance.getEntriesByType('resource').some((entry) => entry.name.includes('/starry-universe.ts')),
+      stored: localStorage.getItem('shijianus-background'),
+    }));
+    assert(key, `${theme} / ${background}：画布与试验开关一致`, starfieldEnabled ? facts.canvas === 1 : !facts.canvas && !facts.engineLoaded, facts);
+    return facts;
+  };
+  await open('/');
+  await check('default', 'light', 'snow');
+  await toggleThemeViaNav(page);
+  for (const [key, route] of [['home', '/'], ['post', '/posts/hello-world/'], ['guestbook', '/guestbook/']]) {
+    if (key !== 'home') await open(route);
+    await check(key, 'dark', starfieldEnabled ? 'universe' : 'clean');
+    if (starfieldEnabled) await engageEngineFrameCounter(page);
+    if (argv.includes('--motion')) {
+      const samples = await measureBackground(page, starfieldEnabled);
+      report.site[key] = samples;
+      assert(`${key}.motion`, '仅星空组持续绘制星空帧', samples.every((s) => s.theme === 'dark' && [s.idle, s.scroll].every((v) => (v.starFrames > 0) === (s.mode === 'universe'))), samples);
+    }
+    await page.screenshot({ path: path.join(OUT, `${TAG}-${key}-dark.png`) });
+  }
+  if (!starfieldEnabled) {
+    await page.evaluate(() => {
+      localStorage.setItem('shijianus-background', 'universe');
+      localStorage.setItem('shijianus-background-source', 'manual');
+    });
+    await open('/');
+    await check('saved.dark', 'dark', 'clean');
+    await toggleThemeViaNav(page);
+    const saved = await check('saved.light', 'light', 'clean');
+    assert('saved.preserved', '仅映射显示，不覆盖原来的手动选择', saved.stored === 'universe', saved);
+    for (const id of ['snow', 'clean']) {
+      await page.locator('#background-mode').evaluate((el) => el.click());
+      await check(`cycle.${id}`, 'light', id);
+    }
+  }
+  await page.close();
+}
+
 async function runSite(browser) {
   console.log('\n===== B. 站内实机核验（真实时间） =====');
   const ctx = await browser.newContext({ viewport: VIEWPORT, deviceScaleFactor: 1, locale: 'zh-CN', reducedMotion: 'no-preference' });
@@ -968,7 +1028,10 @@ async function runSite(browser) {
   const browser = await chromium.launch({ headless: true, args: ['--enable-gpu', '--use-angle=d3d11', '--ignore-gpu-blocklist'] });
   try {
     if (!SKIP_HARNESS) await runHarnessSuite(browser);
-    if (!SKIP_SITE) await runSite(browser);
+    if (!SKIP_SITE) {
+      if (starfieldEnabled && !argv.includes('--motion')) await runSite(browser);
+      else await runMotionChecks(browser);
+    }
   } catch (err) {
     report.fatal = String(err && err.stack ? err.stack : err);
     console.error('\nFATAL:', report.fatal);
