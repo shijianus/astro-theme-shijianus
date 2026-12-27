@@ -321,7 +321,6 @@ export const siteConfig = {
          */
         enableComet: true,
         enableGiantStars: true,
-        enableMouseInteraction: true,
       },
     },
     /**
