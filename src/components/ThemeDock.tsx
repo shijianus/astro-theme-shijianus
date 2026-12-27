@@ -1,9 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   applyThemeWithBackground,
+  markBackgroundAsManual,
   readStorage,
   syncAside,
-  syncBackground,
+  visibleBackground,
   type ThemeMode,
 } from '../lib/client-theme';
 import { 
@@ -261,7 +262,7 @@ export function ThemeDock(_props: ThemeDockProps) {
 
     setTheme(nextTheme);
     setAsideCollapsed(nextAside === 'collapsed');
-    setBackground(nextBackground);
+    setBackground(visibleBackground(nextBackground));
     setLocale(nextLocale);
     setReadMode(isReadMode);
 
@@ -380,7 +381,7 @@ export function ThemeDock(_props: ThemeDockProps) {
     const nextIndex = (currentIndex + 1) % _props.backgroundModes.length;
     const nextBackground = _props.backgroundModes[nextIndex].id;
     
-    syncBackground(nextBackground);
+    markBackgroundAsManual(nextBackground);
     setBackground(nextBackground);
     emitActivity(`已切换背景：${_props.backgroundModes[nextIndex].label}`);
   };

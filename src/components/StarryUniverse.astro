@@ -1,0 +1,21 @@
+<!-- 在正文的层叠上下文内绘制，避免星空被毛玻璃卡片遮住。 -->
+<canvas
+  id="universe"
+  class="theme-universe-canvas"
+  aria-hidden="true"
+></canvas>
+<script>
+  import { initStarryUniverse } from '../lib/starry-universe';
+
+  let starryCleanup: (() => void) | undefined;
+  function startStarryUniverse() {
+    starryCleanup ??= initStarryUniverse();
+  }
+
+  startStarryUniverse();
+  document.addEventListener('astro:page-load', startStarryUniverse);
+  document.addEventListener('astro:before-swap', () => {
+    starryCleanup?.();
+    starryCleanup = undefined;
+  });
+</script>

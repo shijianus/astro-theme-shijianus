@@ -1,3 +1,5 @@
+import { starfieldEnabled } from '../config/starfield';
+
 export type ThemeMode = 'light' | 'dark';
 export type AsideState = 'expanded' | 'collapsed';
 export type BackgroundSource = 'auto' | 'manual';
@@ -73,16 +75,23 @@ export function syncAside(nextAside: AsideState) {
   window.dispatchEvent(new CustomEvent('shijianus:asidechange', { detail: nextAside }));
 }
 
-export function syncBackground(nextBackground: string) {
-  document.documentElement.dataset.background = nextBackground;
-  writeStorage(BACKGROUND_KEY, nextBackground);
-  window.dispatchEvent(new CustomEvent('shijianus:backgroundchange', { detail: nextBackground }));
+// 试验只改变本次显示；恢复星空后仍能读到原来的手动选择。
+export function visibleBackground(preference: string) {
+  return !starfieldEnabled && preference === 'universe' ? 'clean' : preference;
+}
+
+export function syncBackground(preference: string) {
+  const background = visibleBackground(preference);
+  document.documentElement.dataset.background = background;
+  writeStorage(BACKGROUND_KEY, preference);
+  window.dispatchEvent(new CustomEvent('shijianus:backgroundchange', { detail: background }));
+  return background;
 }
 
 export function syncBackgroundWithSource(nextBackground: string, source: BackgroundSource) {
   document.documentElement.dataset.backgroundSource = source;
   writeStorage(BACKGROUND_SOURCE_KEY, source);
-  syncBackground(nextBackground);
+  return syncBackground(nextBackground);
 }
 
 export function resolveBackgroundSource(
@@ -122,7 +131,7 @@ export function resolveInitialBackground(
     source = 'auto';
   }
   const backgroundSource = source ?? resolveBackgroundSource(storedBackground, null, strategy);
-  if (backgroundSource === 'manual' && storedBackground) return storedBackground;
+  if (backgroundSource === 'manual' && storedBackground) return visibleBackground(storedBackground);
   return theme === 'dark' ? strategy.darkBackground : strategy.defaultBackground;
 }
 
@@ -149,8 +158,7 @@ export function applyThemeWithBackground(nextTheme: ThemeMode, strategy: Backgro
   const nextBackground = resolveThemeAwareBackground(nextTheme, currentBackground, strategy, backgroundSource);
 
   syncTheme(nextTheme);
-  syncBackgroundWithSource(nextBackground, backgroundSource);
-  return nextBackground;
+  return syncBackgroundWithSource(nextBackground, backgroundSource);
 }
 
 export function markBackgroundAsManual(nextBackground: string) {

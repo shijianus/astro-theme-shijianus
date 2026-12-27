@@ -1039,6 +1039,7 @@ export function ThemeOverlays({
       emitActivity('当前为统一纯色背景');
       return;
     }
+    const currentIndex = backgroundModes.findIndex((mode) => mode.id === background);
     const nextMode = backgroundModes[(currentIndex + 1) % backgroundModes.length] ?? backgroundModes[0];
     const nextBackground = nextMode?.id ?? defaultBackground;
     markBackgroundAsManual(nextBackground);

@@ -40,24 +40,24 @@
     {
       "id": "layout-canvas",
       "label": "画布挂载 <canvas id=\"universe\">",
-      "path": "src/layouts/BlogLayout.astro",
+      "path": "src/components/StarryUniverse.astro",
       "scope": "region",
       "start": "id=\"universe\"",
       "startLineOffset": -1,
       "end": "</canvas>",
       "endLineOffset": 0,
-      "sha256": "a0fc252082187812f68a5011973bbd2186f2ececca4d01c72640f3bf83a9b19b"
+      "sha256": "0d44b697e5f3ddc778ea045e1830d532bda90bd4780b4576a4daf06c6b0ac059"
     },
     {
       "id": "layout-engine-wiring",
       "label": "星空引擎导入、启动与页面切换清理",
-      "path": "src/layouts/BlogLayout.astro",
+      "path": "src/components/StarryUniverse.astro",
       "scope": "region",
       "start": "import { initStarryUniverse }",
       "startLineOffset": -1,
       "end": "</script>",
       "endLineOffset": 0,
-      "sha256": "a0e122f453be85d080c8143b72a6f3c0b09ee997db3356b44ae6c879a961cd15"
+      "sha256": "426dcb9cfe0ab130182018cab690966ab3e8fccf9c21e996c4acd043317fa13b"
     },
     {
       "id": "anzhiyu-reference",
@@ -76,7 +76,7 @@
       "canvas-read",
       "sky-container"
     ],
-    "src/layouts/BlogLayout.astro": [
+    "src/components/StarryUniverse.astro": [
       "engine-call",
       "canvas-id-selector",
       "canvas-class"
@@ -275,6 +275,34 @@
           },
           "to": {
             "sha256": "a0e122f453be85d080c8143b72a6f3c0b09ee997db3356b44ae6c879a961cd15"
+          }
+        }
+      ]
+    },
+    {
+      "at": "2026-12-27T17:14:05.009Z",
+      "action": "rebaseline",
+      "reason": "站长要求仅试验移除深空星海以排查卡顿。原画布与启动脚本移至可条件挂载的 StarryUniverse.astro；仅缩进和路径变化，星空引擎、雪层、样式和基准脚本不变。",
+      "head": "b6c9e7dfff226acd2b684f832f6f0de234f032ef",
+      "changes": [
+        {
+          "id": "layout-canvas",
+          "path": "src/components/StarryUniverse.astro",
+          "from": {
+            "sha256": "a0fc252082187812f68a5011973bbd2186f2ececca4d01c72640f3bf83a9b19b"
+          },
+          "to": {
+            "sha256": "0d44b697e5f3ddc778ea045e1830d532bda90bd4780b4576a4daf06c6b0ac059"
+          }
+        },
+        {
+          "id": "layout-engine-wiring",
+          "path": "src/components/StarryUniverse.astro",
+          "from": {
+            "sha256": "a0e122f453be85d080c8143b72a6f3c0b09ee997db3356b44ae6c879a961cd15"
+          },
+          "to": {
+            "sha256": "426dcb9cfe0ab130182018cab690966ab3e8fccf9c21e996c4acd043317fa13b"
           }
         }
       ]

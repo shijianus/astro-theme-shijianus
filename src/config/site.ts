@@ -1,5 +1,6 @@
 import { telegramNotificationConfig } from './telegram';
 import { aboutConfig } from './about';
+import { starfieldEnabled } from './starfield';
 
 const siteOrigin = 'https://shijian.us';
 
@@ -293,10 +294,10 @@ export const siteConfig = {
     defaultMode: 'light',
     background: {
       defaultMode: 'snow',
-      darkMode: 'universe',
+      darkMode: starfieldEnabled ? 'universe' : 'clean',
       modes: [
         { id: 'snow', label: '冬日雪境' },
-        { id: 'universe', label: '深空星海' },
+        ...(starfieldEnabled ? [{ id: 'universe', label: '深空星海' }] : []),
         { id: 'clean', label: '纯净纯色' },
       ],
       snow: {
@@ -316,6 +317,7 @@ export const siteConfig = {
         homeOnly: false,
       },
       universe: {
+        enabled: starfieldEnabled,
         /**
          * 离子彗星/流星与幽蓝巨星开关 (Anzhiyu Comet & Giant Stars)
          */
