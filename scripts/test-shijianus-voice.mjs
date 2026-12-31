@@ -19,8 +19,9 @@ function check(kind) {
   assert.ok(prompts.length);
   for (const prompt of prompts.splice(0)) {
     assert.equal(prompt.includes(rules.common), Boolean(kind));
-    for (const key of ['international', 'chinese']) assert.equal(prompt.includes(rules[key]), kind === key);
+    for (const key of ['international', 'chinese', 'english']) assert.equal(prompt.includes(rules[key]), kind === key);
     assert.ok(!prompt.includes('周一18min'));
+    assert.ok(!prompt.includes('85 current'));
   }
 }
 
@@ -34,11 +35,11 @@ test('article voice routes with a fake model', async t => {
     return Response.json({ choices: [{ message: { content: reply(messages[1].content) } }] });
   });
 
-  for (const targetLocale of ['en', 'fr', 'de', 'es']) {
+  for (const targetLocale of ['en', 'en-US', 'en-GB', 'fr', 'de', 'es']) {
     const result = await translateArticle({ ...options, targetLocale });
     assert.equal(result.ok, true);
     assert.ok(result.translatedMarkdown.includes('author: shijianus'));
-    check('international');
+    check(targetLocale.startsWith('en') ? 'english' : 'international');
   }
   for (const sourceMarkdown of [post.replace('author: "shijianus"', 'author: guest'), '---\ntitle: demo\n---\nauthor: shijianus']) {
     await translateArticle({ ...options, sourceMarkdown });
@@ -51,6 +52,12 @@ test('article voice routes with a fake model', async t => {
 
   for (const targetLocale of ['zh-Hant', 'zh-CN']) {
     reply = () => targetLocale === 'zh-Hant' ? '我沒成功。另一種方法我還沒試過。' : '我没成功。另一种方法我还没试过。';
+    const chineseText = reply();
+    reply = () => '---\ntitle: 測試\nauthor: shijianus\n---\n' + chineseText;
+    const back = await translateArticle({ ...options, sourceLocale: 'en', targetLocale, sourceMarkdown: english });
+    assert.ok(back.translatedMarkdown.includes(chineseText));
+    check('chinese');
+    reply = () => chineseText;
     const chunk = await translateBodyChunk(english.split('---')[2], 0, 1, {
       ...options, sourceLocale: 'en', targetLocale, sourceMarkdown: english,
     });
@@ -70,6 +77,6 @@ test('article voice routes with a fake model', async t => {
     assert.equal(result.ok, true, result.error);
     assert.ok(prompts.length >= 2);
     assert.ok(result.translatedMarkdown.includes('I have not tried'));
-    check('international');
+    check('english');
   }
 });

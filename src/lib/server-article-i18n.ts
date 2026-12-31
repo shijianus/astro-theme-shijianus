@@ -66,7 +66,7 @@ export function isArticleEncryptedOrProtected(meta: Record<string, any> = {}, ra
   return false;
 }
 
-type VoiceProfile = { common: string; chinese: string; international: string };
+type VoiceProfile = { common: string; chinese: string; english: string; international: string };
 let cachedProfile: VoiceProfile | undefined;
 
 // Keep the author's calibration history and personal examples out of model requests.
@@ -79,12 +79,13 @@ function withArticleVoice(prompt: string, options: TranslateArticleOptions): str
     const file = path.resolve(process.cwd(), '.agent/skills/shijianus-blog/references/translation.json');
     if (!fs.existsSync(file)) return prompt;
     const profile: VoiceProfile = JSON.parse(fs.readFileSync(file, 'utf8'));
-    if (![profile.common, profile.chinese, profile.international].every(s => typeof s === 'string' && s.trim())) {
+    if (![profile.common, profile.chinese, profile.english, profile.international].every(s => typeof s === 'string' && s.trim())) {
       throw new Error('Invalid shijianus-blog translation profile');
     }
     cachedProfile = profile;
   }
-  const language = /^zh(?:-|$)/i.test(options.targetLocale) ? 'chinese' : 'international';
+  const target = options.targetLocale.toLowerCase().split(/[-_]/)[0];
+  const language = target === 'zh' ? 'chinese' : target === 'en' ? 'english' : 'international';
   return [prompt, cachedProfile.common, cachedProfile[language]].join('\n');
 }
 
