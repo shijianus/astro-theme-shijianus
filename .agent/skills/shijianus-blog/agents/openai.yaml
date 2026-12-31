@@ -1,7 +1,7 @@
 interface:
   display_name: Shijianus Blog
-  short_description: 依 shijianus 的口吻起草博客、技術教程、感想和朋友圈，保留原意並審改冗文
-  default_prompt: 使用 $shijianus-blog 把以下素材寫成一篇博客，保留我的判斷，區分親測與轉述，直接給成稿。
+  short_description: 中英文博客寫作、雙向轉譯、輕改與獨立個人口吻自評，保留作者原意
+  default_prompt: 使用 $shijianus-blog 按指定語言整理文章，保留親測範圍、原意和作者語氣。
   icon_small: assets/icon.svg
   icon_large: assets/icon.svg
 policy:

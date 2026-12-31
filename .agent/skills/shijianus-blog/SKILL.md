@@ -1,12 +1,20 @@
 ---
 name: shijianus-blog
-description: 為 shijianus.com 撰寫或審改中文博客、跨語言翻譯與中文回譯、朋友圈、技術教程與個人感想，訪談作者、做口吻盲測與整理改稿偏好。當作者指定 shijianus、要求用自己的口吻寫個人博客或校準此站文風時使用。一般技術問答不觸發。
+description: Write, edit and translate shijianus posts in English and Chinese. Run independent voice self-assessments on request. 為 shijianus.com 撰寫或審改中英文博客、朋友圈、技術教程與個人感想，訪談作者、做口吻盲測與整理改稿偏好。當作者指定 shijianus、要求用自己的口吻寫個人博客或校準此站文風時使用。一般技術問答不觸發。
 metadata:
-  version: "0.5.0"
+  version: "1.0.0"
 ---
 # shijianus 博客寫作
 
-先讀 [口吻檔](references/voice.md)。有題材就起草，有原稿便依要求輕改或審稿。預設交一份可直接閱讀的成稿，不附風格報告、評分表或下一輪測試。預設跟隨本次指定的繁簡體與用詞，無指定則沿用原稿，無稿則用繁體中文。作者本次指示優先。
+中文寫作先讀 [口吻檔](references/voice.md)。有題材就起草，有原稿便依要求輕改或審稿。預設交一份可直接閱讀的成稿，不附風格報告、評分表或下一輪測試。預設跟隨本次指定的繁簡體與用詞，無指定則沿用原稿，無稿依要求或對話語言，中文預設繁體。作者本次指示優先。
+
+## English and translation
+
+For English, read [English voice](references/english.md). Follow the requested output language. For translation, read [direction rules](references/translation.json) and apply common plus english for English, chinese for Chinese, or international for other languages. Use the target voice only for the author's prose. For other authors preserve their register and attribution. Do not add context merely to sound personal. Retain source format and protected spans. For Chinese script conversion preserve wording. For bilingual delivery compare claims, polarity, figures and uncertainty across both versions before returning them. Do not append tests or unsolicited scores.
+
+## Independent self-assessment
+
+Only on request follow [assessment](references/assessment.md) with [AI protocol](references/ai-protocol.md) or run [offline tool](scripts/voice.py). Keep English assessments entirely in English. For a new author never load the owner's personal profile or answers as preferences. For historical review only see [English record](references/english-record.md). No automatic changes to this installed profile.
 
 ## 先分清誰說了什麼
 
@@ -30,8 +38,4 @@ metadata:
 
 ## 按需校準
 
-八輪紀錄已整合。僅在作者要求校準、比較或回顧時讀 [校準流程](references/calibration.md) 及 [偏好紀錄](references/choices.md)。指定重測時才用 [第二輪](references/round-02.md) 或 [第六輪](references/round-06.md)。當篇的改稿要求立即適用。只在作者明確要求更新時持久保存核准的規則，不保存私人原稿。沒有寫入能力時給出可貼回的變更，不宣稱已記住。
-
-## 本主題的多語言轉譯
-
-翻譯時讀 [轉譯規則](references/translation.json)。先套用 common，再按目標語言選 chinese 或 international。中文回譯參照口吻檔，保留原文的人稱、時態、限制和不確定性；簡繁互轉時不順便重寫。英文及其他外語沒有經作者確認的個人口吻，沿用原文語氣和當地自然用法。文內例句、格式展示、命令及逐字引文如有對照用途，保留其原文與差異。不要自行補寫經歷或校準資料。只有在作者要求時才另外提供回譯對照。
+中文八輪與英文六輪分開記錄。僅在作者要求校準、比較或回顧時讀 [校準流程](references/calibration.md) 及 [偏好紀錄](references/choices.md)。指定重測時才用 [第二輪](references/round-02.md) 或 [第六輪](references/round-06.md)。當篇的改稿要求立即適用。只在作者明確要求更新時持久保存核准的規則，不保存私人原稿。沒有寫入能力時給出可貼回的變更，不宣稱已記住。
