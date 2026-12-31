@@ -64,7 +64,9 @@ npm run repo:publish -- --repo https://github.com/shijianus/shijianus.github.io.
 
 ## AI 寫作與文章轉譯
 
-[寫作 Skill v0.5.0 與多語言開發說明](./docs/shijianus-blog-i18n.md) · [八輪口吻測試的完整記錄](./src/content/posts/custom-ai-writing-skill.md)
+[寫作 Skill v1.0.0 與多語言開發說明](./docs/shijianus-blog-i18n.md) · [八輪口吻測試的完整記錄](./src/content/posts/custom-ai-writing-skill.md)
+
+[中英文自評與讀者模板](./docs/voice-workshop.md) · [中文示例](./src/content/posts/bilingual-writing-skill.md) · [English example](./src/content/posts/bilingual-writing-skill-en.md)
 
 ## 繁簡支援
 
