@@ -1,4 +1,6 @@
 ---
+import { avatarImage } from '../lib/media-variants';
+
 interface Props {
   brandName: string;
   avatar: string;
@@ -15,119 +17,41 @@ const { brandName, avatar } = Astro.props;
       ))}
     </div>
     <div class="loading-orbit" aria-hidden="true"></div>
-    <img class="loading-img" alt={`${brandName} loading avatar`} src={avatar} />
+    <img class="loading-img" alt={`${brandName} loading avatar`} src={avatarImage(avatar)} width="100" height="100" decoding="async" />
     <div class="loading-image-dot"></div>
     <p class="loading-title">{brandName}</p>
   </div>
 </div>
+<noscript><style is:inline>#loading-box { display: none; }</style></noscript>
 
 <script is:inline>
   (() => {
-    const root = document.documentElement;
-    const loadingBox = document.getElementById('loading-box');
-    if (!loadingBox) return;
-
-    let ended = false;
-    const startedAt = performance.now();
-    const path = window.location.pathname;
-    const isHome = path === '/' || path === '' || /^\/(?:page\/\d+)$/.test(path);
-    const isLabRoot = path === '/lab' || path === '/lab/';
-    const prevPath = (() => {
-      try {
-        return sessionStorage.getItem('shijianus-last-path') || '';
-      } catch {
-        return '';
-      }
-    })();
-
-    // 判定是否跳过过场：同一个 /lab 下不重复加载，首页翻页不重复加载
-    const shouldSkip =
-      (isLabRoot && prevPath.startsWith('/lab')) ||
-      (isHome && (prevPath === '/' || /^\/(?:page\/\d+)$/.test(prevPath)));
-
-    if (shouldSkip) {
-      loadingBox.style.setProperty('display', 'none', 'important');
-      loadingBox.style.setProperty('pointer-events', 'none', 'important');
-      root.classList.add('theme-ready');
-      loadingBox.remove();
+    const box = document.getElementById('loading-box');
+    if (!box) return;
+    const home = /^\/(?:page\/\d+\/?)?$/;
+    const path = location.pathname;
+    let previous = '';
+    try { previous = sessionStorage.getItem('shijianus-last-path') || ''; } catch {}
+    if ((home.test(path) && home.test(previous)) ||
+        (path.startsWith('/lab') && previous.startsWith('/lab')) ||
+        matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      box.remove();
       return;
     }
 
-    const markSeen = () => {
-      try {
-        sessionStorage.setItem('shijianus-last-path', path);
-      } catch {}
+    // 页面已服务端渲染，解析完即可阅读，不等水合、屏外媒体或固定时长。
+    box.classList.add('is-first-visit');
+    const events = new AbortController();
+    const dismiss = () => {
+      events.abort();
+      clearTimeout(timeout);
+      box.classList.add('loaded');
+      setTimeout(() => box.remove(), 200);
     };
-
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const compactViewport = window.innerWidth < 540;
-    // 首次进站顺畅体验：桌面约 680ms，移动端约 520ms，平滑自然过渡
-    const minimumDuration = prefersReducedMotion ? 0 : (compactViewport ? 520 : 680);
-    const removeDelay = 380;
-
-    const preloadVisuals = () => {
-      const candidates = Array.from(
-        document.querySelectorAll('img[src], [data-preload-image]')
-      )
-        .map((node) => {
-          if (!(node instanceof HTMLElement)) return '';
-          if (node instanceof HTMLImageElement) return node.currentSrc || node.src;
-          return node.dataset.preloadImage || '';
-        })
-        .filter(Boolean)
-        .slice(0, 12);
-
-      candidates.forEach((src) => {
-        const img = new Image();
-        img.decoding = 'async';
-        img.src = src;
-      });
-    };
-
-    loadingBox.classList.add('is-first-visit');
-
-    const endLoading = () => {
-      if (ended) return;
-      const complete = () => {
-        if (ended) return;
-        ended = true;
-        root.classList.add('theme-ready');
-        markSeen();
-        loadingBox.classList.add('loaded');
-        window.setTimeout(() => {
-          loadingBox.remove();
-        }, removeDelay);
-      };
-
-      const elapsed = performance.now() - startedAt;
-      const remaining = Math.max(0, minimumDuration - elapsed);
-      window.setTimeout(complete, remaining);
-    };
-
-    const dismissImmediately = () => {
-      if (ended) return;
-      ended = true;
-      root.classList.add('theme-ready');
-      markSeen();
-      loadingBox.classList.add('loaded');
-      loadingBox.style.setProperty('display', 'none', 'important');
-      loadingBox.style.setProperty('pointer-events', 'none', 'important');
-      window.setTimeout(() => {
-        loadingBox.remove();
-      }, 0);
-    };
-
-    root.classList.remove('theme-ready');
-    preloadVisuals();
-    loadingBox.addEventListener('click', dismissImmediately, { once: true });
-    loadingBox.addEventListener('touchstart', dismissImmediately, { once: true, passive: true });
-    window.addEventListener('keydown', dismissImmediately, { once: true });
-
-    if (document.readyState === 'complete') {
-      endLoading();
-    } else {
-      window.addEventListener('load', endLoading, { once: true });
-      window.setTimeout(endLoading, 3000);
-    }
+    const timeout = setTimeout(dismiss, 500);
+    const options = { once: true, passive: true, signal: events.signal };
+    for (const type of ['pointerdown', 'keydown', 'wheel']) window.addEventListener(type, dismiss, options);
+    if (document.readyState === 'loading') document.addEventListener('readystatechange', dismiss, options);
+    else dismiss();
   })();
 </script>

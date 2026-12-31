@@ -1793,7 +1793,6 @@ const zhPattern = /[\u3400-\u9fff]/;
 const originalTextNodeMap = new WeakMap<Text, string>();
 const originalAttributeMap = new WeakMap<Element, Map<string, string>>();
 let zhToTraditional: ((value: string) => string) | null = null;
-let zhToSimplified: ((value: string) => string) | null = null;
 let chineseConverterPromise: Promise<void> | null = null;
 
 export type TranslationDict = Record<'en' | 'fr' | 'es' | 'de', string> & { 'zh-Hant'?: string };
@@ -3519,22 +3518,11 @@ export const DYNAMIC_PATTERNS: PatternRule[] = [
   },
 ];
 
-// Pre-indexed fast maps for O(1) instantaneous lookups
-const zhToEnMap = new Map<string, string>();
-const zhToFrMap = new Map<string, string>();
-const zhToEsMap = new Map<string, string>();
-const zhToDeMap = new Map<string, string>();
-const zhToZhHantMap = new Map<string, string>();
-
+// Forward lookup uses the dictionary directly. Only the reverse direction needs an index.
 const allForeignToZhMap = new Map<string, string>();
 
 for (const [zh, trans] of Object.entries(MULTILINGUAL_DICTIONARY)) {
-  zhToEnMap.set(zh, trans.en);
-  zhToFrMap.set(zh, trans.fr);
-  zhToEsMap.set(zh, trans.es);
-  zhToDeMap.set(zh, trans.de);
   if (trans['zh-Hant']) {
-    zhToZhHantMap.set(zh, trans['zh-Hant']);
     allForeignToZhMap.set(trans['zh-Hant'], zh);
   }
 
@@ -3667,12 +3655,11 @@ function shouldObserveLocaleMutations(variant: LocaleVariant) {
 }
 
 async function ensureChineseConverters() {
-  if (zhToTraditional && zhToSimplified) return;
+  if (zhToTraditional) return;
   if (!chineseConverterPromise) {
-    chineseConverterPromise = import('opencc-js')
+    chineseConverterPromise = import('opencc-js/cn2t')
       .then(({ Converter }) => {
         zhToTraditional = Converter({ from: 'cn', to: 'tw' });
-        zhToSimplified = Converter({ from: 'tw', to: 'cn' });
       })
       .catch((err) => {
         chineseConverterPromise = null;
@@ -3734,8 +3721,6 @@ export function convertText(value: string, variant: LocaleVariant): string {
   // 1. Resolve canonical source Chinese key (handles foreign-to-foreign transitions seamlessly)
   const normalized = trimmed.replace(/\s+/g, ' ');
   const sourceZh = allForeignToZhMap.get(trimmed) || allForeignToZhMap.get(normalized) || trimmed;
-  const lookupKey = (zhToEnMap.has(sourceZh) || allForeignToZhMap.has(sourceZh)) ? sourceZh : (zhToEnMap.has(normalized) ? normalized : sourceZh);
-
   // 2. Target is Simplified Chinese (pure restoration to Chinese)
   if (variant === 'zh-CN') {
     if (sourceZh !== trimmed) {
@@ -3753,23 +3738,16 @@ export function convertText(value: string, variant: LocaleVariant): string {
   }
 
   // 3. Fast exact dictionary translation for foreign targets (en, fr, es, de)
-  if (variant === 'en') {
-    const trans = zhToEnMap.get(lookupKey);
-    if (trans !== undefined) return value.replace(trimmed, trans);
-  } else if (variant === 'fr') {
-    const trans = zhToFrMap.get(lookupKey) ?? zhToEnMap.get(lookupKey);
-    if (trans !== undefined) return value.replace(trimmed, trans);
-  } else if (variant === 'es') {
-    const trans = zhToEsMap.get(lookupKey) ?? zhToEnMap.get(lookupKey);
-    if (trans !== undefined) return value.replace(trimmed, trans);
-  } else if (variant === 'de') {
-    const trans = zhToDeMap.get(lookupKey) ?? zhToEnMap.get(lookupKey);
+  const key = Object.hasOwn(MULTILINGUAL_DICTIONARY, sourceZh) || allForeignToZhMap.has(sourceZh) ? sourceZh : normalized;
+  const entry = Object.hasOwn(MULTILINGUAL_DICTIONARY, key) ? MULTILINGUAL_DICTIONARY[key] : undefined;
+  if (variant !== 'zh-Hant') {
+    const trans = entry?.[variant] ?? entry?.en;
     if (trans !== undefined) return value.replace(trimmed, trans);
   }
 
   // 4. Target is Traditional Chinese
   if (variant === 'zh-Hant') {
-    const directZhHant = zhToZhHantMap.get(lookupKey) ?? zhToZhHantMap.get(sourceZh);
+    const directZhHant = entry?.['zh-Hant'];
     if (directZhHant) {
       return value.replace(trimmed, directZhHant);
     }
@@ -4021,33 +3999,24 @@ function queueLocaleTranslation(variant: LocaleVariant, force = false) {
 
   const state = getRuntimeState();
   if (!force && variant === 'zh-CN') return;
-  if (state.scheduled || state.preparing) return;
-
-  const queueFrame = () => {
-    if (state.scheduled || !document.body) return;
-
+  // Coalesce rapid switches; a pending dictionary must not block another language.
+  if (state.scheduled === null) {
     state.scheduled = window.requestAnimationFrame(() => {
       state.scheduled = null;
-      if (!document.body || state.translating || getRuntimeState().currentVariant !== variant) return;
-      translateTree(document.body, variant);
+      if (document.body && !state.translating) translateTree(document.body, state.currentVariant);
     });
-  };
+  }
 
-  if (variant === 'zh-Hant' && !zhToTraditional) {
+  // Translate known UI strings immediately, then fill in unmatched Chinese text on demand.
+  if (variant === 'zh-Hant' && !zhToTraditional && !state.preparing) {
     state.preparing = true;
     void ensureChineseConverters()
       .then(() => {
-        state.preparing = false;
-        if (getRuntimeState().currentVariant !== variant) return;
-        queueFrame();
+        if (state.currentVariant === variant) queueLocaleTranslation(variant);
       })
-      .catch(() => {
-        state.preparing = false;
-      });
-    return;
+      .catch(() => {})
+      .finally(() => { state.preparing = false; });
   }
-
-  queueFrame();
 }
 
 /**
@@ -4123,16 +4092,6 @@ export function initLocaleRuntime() {
   (window as any).__shijianus_getLocale = () => state.currentVariant;
   (window as any).__shijianus_t = (key: string, fallback?: string) => getI18nText(key, state.currentVariant, fallback);
   (window as any).__shijianus_applyLocaleVariant = (variant: LocaleVariant) => applyLocaleVariant(variant, { persist: true, translate: true, manual: true });
-
-  // Background pre-warm for OpenCC so switching to zh-Hant is instant with zero stutter
-  const idleWarmup = () => {
-    void ensureChineseConverters().catch(() => {});
-  };
-  if ('requestIdleCallback' in window) {
-    (window as any).requestIdleCallback(idleWarmup, { timeout: 3000 });
-  } else {
-    setTimeout(idleWarmup, 1500);
-  }
 
   const syncLocaleVariant = (event?: Event) => {
     let next: LocaleVariant;

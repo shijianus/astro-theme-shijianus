@@ -30,12 +30,103 @@ type ThemeDockProps = {
   pageType?: string;
 };
 
-function calculateProgress() {
-  if (typeof document === 'undefined') return 0;
-  const documentElement = document.documentElement;
-  const scrollable = documentElement.scrollHeight - window.innerHeight;
-  if (scrollable <= 0) return 0;
-  return Math.min(100, Math.max(0, (window.scrollY / scrollable) * 100));
+type ProgressListener = (progress: number, visibilityChanged: boolean) => void;
+const progressListeners = new Set<ProgressListener>();
+let lastProgress = -1;
+let stopProgress: (() => void) | undefined;
+
+// The header and dock hydrate independently. Share one read phase and only
+// remeasure the scroll range when the viewport or document changes size.
+function watchPageProgress() {
+  let frame = 0;
+  let scrollIdle = 0;
+  let qualityFrame = 0;
+  let previousFrame = 0;
+  const recentFrames: number[] = [];
+  let scrollable: number | null = null;
+  const update = () => {
+    frame = 0;
+    scrollable ??= Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    const progress = scrollable ? Math.min(100, Math.max(0, Math.round(window.scrollY / scrollable * 100))) : 0;
+    if (progress === lastProgress) return;
+    const visibilityChanged = lastProgress < 0 || (progress > 0) !== (lastProgress > 0);
+    lastProgress = progress;
+    progressListeners.forEach((listener) => listener(progress, visibilityChanged));
+  };
+  const schedule = () => {
+    if (!frame) frame = window.requestAnimationFrame(update);
+  };
+  const invalidate = () => {
+    scrollable = null;
+    schedule();
+  };
+  const measureScrollBudget = (time: number) => {
+    qualityFrame = 0;
+    const root = document.documentElement;
+    if (!root.hasAttribute('data-scrolling') || root.dataset.background !== 'snow' || root.dataset.motionBudget === 'limited') {
+      previousFrame = 0;
+      recentFrames.length = 0;
+      return;
+    }
+    if (previousFrame) {
+      recentFrames.push(time - previousFrame);
+      if (recentFrames.length > 8) recentFrames.shift();
+      // Measure the page, including scrolling/compositing, rather than the
+      // intentionally throttled decorative engine. Reuse its existing quality
+      // setting only after sustained missed frames on this reader's device.
+      if (recentFrames.length === 8 && recentFrames.filter(gap => gap > 25).length >= 3) {
+        root.dataset.motionBudget = 'limited';
+        previousFrame = 0;
+        recentFrames.length = 0;
+        return;
+      }
+    }
+    previousFrame = time;
+    qualityFrame = window.requestAnimationFrame(measureScrollBudget);
+  };
+  const onScroll = () => {
+    if (!document.documentElement.hasAttribute('data-scrolling')) document.documentElement.setAttribute('data-scrolling', '');
+    window.clearTimeout(scrollIdle);
+    scrollIdle = window.setTimeout(() => document.documentElement.removeAttribute('data-scrolling'), 350);
+    if (!qualityFrame && document.documentElement.dataset.background === 'snow' && document.documentElement.dataset.motionBudget !== 'limited') qualityFrame = window.requestAnimationFrame(measureScrollBudget);
+    schedule();
+  };
+  const observer = new ResizeObserver(invalidate);
+  const observePage = () => {
+    observer.disconnect();
+    observer.observe(document.documentElement);
+    observer.observe(document.body);
+    invalidate();
+  };
+  observePage();
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', invalidate);
+  window.addEventListener('pageshow', invalidate);
+  document.addEventListener('astro:page-load', observePage);
+  return () => {
+    if (frame) window.cancelAnimationFrame(frame);
+    if (qualityFrame) window.cancelAnimationFrame(qualityFrame);
+    window.clearTimeout(scrollIdle);
+    document.documentElement.removeAttribute('data-scrolling');
+    observer.disconnect();
+    window.removeEventListener('scroll', onScroll);
+    window.removeEventListener('resize', invalidate);
+    window.removeEventListener('pageshow', invalidate);
+    document.removeEventListener('astro:page-load', observePage);
+  };
+}
+
+export function subscribePageProgress(listener: ProgressListener) {
+  progressListeners.add(listener);
+  stopProgress ??= watchPageProgress();
+  if (lastProgress >= 0) listener(lastProgress, true);
+  return () => {
+    progressListeners.delete(listener);
+    if (progressListeners.size) return;
+    stopProgress?.();
+    stopProgress = undefined;
+    lastProgress = -1;
+  };
 }
 
 const DOCK_TRANSLATIONS: Record<
@@ -307,48 +398,23 @@ export function ThemeDock(_props: ThemeDockProps) {
     return () => window.removeEventListener('shijianus:localechange', onLocaleChange as EventListener);
   }, []);
 
-  useEffect(() => {
-    let frame = 0;
-    let lastProgress = -1;
+  useEffect(() => subscribePageProgress((progress, visibilityChanged) => {
+    const percentEl = dockProgressElRef.current;
+    const rotateSvg = dockRotateSvgRef.current;
+    if (percentEl) percentEl.textContent = String(progress);
+    if (rotateSvg) rotateSvg.style.transform = `rotate(${progress * 3.6}deg)`;
 
-    const syncDockState = () => {
-      frame = 0;
-      const nextProgress = Math.round(calculateProgress());
-      if (nextProgress === lastProgress) return;
-      lastProgress = nextProgress;
-
-      // 直接操作 DOM，不走 React setState/re-render
-      const percentEl = dockProgressElRef.current;
-      const rotateSvg = dockRotateSvgRef.current;
-      const goUpBtn = dockGoUpBtnRef.current;
-
-      if (percentEl) percentEl.textContent = String(nextProgress);
-      if (rotateSvg) rotateSvg.style.transform = `rotate(${nextProgress * 3.6}deg)`;
-      if (goUpBtn) {
-        const show = nextProgress > 0;
-        goUpBtn.className = show ? 'show' : '';
-        goUpBtn.style.opacity = show ? '1' : '0';
-        goUpBtn.style.visibility = show ? 'visible' : 'hidden';
-        goUpBtn.style.height = show ? '35px' : '0';
-        goUpBtn.style.marginTop = show ? '0' : '-4px';
-        goUpBtn.style.padding = show ? '' : '0';
-        goUpBtn.style.border = show ? '' : 'none';
-      }
-    };
-
-    const onScroll = () => {
-      if (frame) return;
-      frame = window.requestAnimationFrame(syncDockState);
-    };
-
-    syncDockState();
-    window.addEventListener('scroll', onScroll, { passive: true });
-
-    return () => {
-      if (frame) window.cancelAnimationFrame(frame);
-      window.removeEventListener('scroll', onScroll);
-    };
-  }, []);
+    const goUpBtn = dockGoUpBtnRef.current;
+    if (!visibilityChanged || !goUpBtn) return;
+    const show = progress > 0;
+    goUpBtn.classList.toggle('show', show);
+    goUpBtn.style.opacity = show ? '1' : '0';
+    goUpBtn.style.visibility = show ? 'visible' : 'hidden';
+    goUpBtn.style.height = show ? '35px' : '0';
+    goUpBtn.style.marginTop = show ? '0' : '-4px';
+    goUpBtn.style.padding = show ? '' : '0';
+    goUpBtn.style.border = show ? '' : 'none';
+  }), []);
 
   const jumpToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });

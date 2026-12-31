@@ -1,5 +1,4 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Rocket } from 'lucide-react';
 import { gestureTimestamp } from '../../../lib/gesture-text';
 import {
   formatMonthDay,
@@ -490,13 +489,6 @@ export function GestureFloorCard({
             {copiedJustNow ? <IconCheckBold size={15} /> : <IconLinkBold size={15} />}
           </button>
 
-          {!isOwn && boosts.length === 0 && (
-            <button type="button" className="gd-icon-btn gd-boost-trigger" title="发布 Boost"
-              aria-label="发布 Boost" onClick={() => onReplyFloor(node)}>
-              <Rocket size={16} fill="currentColor" />
-            </button>
-          )}
-
           <div ref={moreMenuRef} className="gd-more-drawer"
             onBlur={(event) => {
               if (event.relatedTarget instanceof HTMLElement && event.relatedTarget.matches(':focus-visible') &&
@@ -609,11 +601,10 @@ export function GestureFloorCard({
               type="button"
               className="gd-icon-btn is-reply-primary"
               onClick={() => onReplyFloor(node)}
-              title={isOp ? '发布到主帖' : '发布到该楼层'}
-              aria-label={isOp ? '发布到主帖' : '发布到该楼层'}
+              title={isOp ? '回复主帖' : '回复该楼层'}
             >
               <IconReplyFilled size={15} />
-              <span>发布</span>
+              <span>回复</span>
             </button>
           )}
         </div>
@@ -626,7 +617,6 @@ export function GestureFloorCard({
         floorIndex={floorIndex}
         childrenMap={childrenMap}
         onReply={onReplyBoost}
-        onBoost={isOwn ? undefined : () => onReplyFloor(node)}
         onJump={onJumpToFloor}
         onJumpAndExpandChildren={onJumpAndExpandChildren}
       />

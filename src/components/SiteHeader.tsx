@@ -9,6 +9,7 @@ import {
   type LucideIcon 
 } from 'lucide-react';
 import { siteConfig, type SiteNavItem } from '../config/site';
+import { subscribePageProgress } from './ThemeDock';
 import { readAllLocalThreads, readCommentIdentity } from '../lib/comment-client';
 import { readStorage, resolveBackgroundSource, resolveInitialBackground } from '../lib/client-theme';
 import type { LocaleVariant } from '../lib/user-persona.ts';
@@ -253,7 +254,6 @@ export function SiteHeader({
   const [showClouds, setShowClouds] = useState(false);
   const [transitionKey, setTransitionKey] = useState(0);
   const [hoverSuppressed, setHoverSuppressed] = useState(false);
-  const themeTimerRef = useRef<NodeJS.Timeout | null>(null);
   const cloudTimerRef = useRef<NodeJS.Timeout | null>(null);
 
   // Locale state: initialize consistently to 'zh-CN' to prevent SSR hydration mismatch #418; useEffect syncs stored locale
@@ -280,8 +280,8 @@ export function SiteHeader({
   const handleThemeToggle = (e: React.MouseEvent) => {
     e.preventDefault();
     
-    // Clear any existing timers for a clean restart
-    if (themeTimerRef.current) clearTimeout(themeTimerRef.current);
+    // Apply every click immediately; decorative transitions must not debounce input.
+    window.dispatchEvent(new CustomEvent('shijianus:toggle-theme'));
     if (cloudTimerRef.current) clearTimeout(cloudTimerRef.current);
 
     // If already in transition, increment key to force-reset animations (instant completion of previous)
@@ -292,12 +292,7 @@ export function SiteHeader({
     setShowClouds(true);
     setHoverSuppressed(true); // Suppress hover until mouse leaves and enters again
     
-    // Step 1: Clouds cover and background switch
-    themeTimerRef.current = setTimeout(() => {
-      window.dispatchEvent(new CustomEvent('shijianus:toggle-theme'));
-    }, 350); // Slightly faster to match accelerated icons
-    
-    // Step 2: Clouds disperse
+    // Let clouds disperse independently of the theme change.
     cloudTimerRef.current = setTimeout(() => {
       setShowClouds(false);
     }, 850);
@@ -515,50 +510,25 @@ export function SiteHeader({
     root.dataset.background = savedBackground;
     root.dataset.backgroundSource = savedBackgroundSource;
 
-    const syncHeaderMetrics = () => {
-      const header = document.getElementById('page-header');
-      const headerHeight = Math.round(header?.getBoundingClientRect().height ?? 60);
-      document.documentElement.style.setProperty('--site-header-height', `${headerHeight}px`);
-    };
+    const header = document.getElementById('page-header');
+    const headerObserver = new ResizeObserver(([entry]) => {
+      if (!entry) return;
+      const height = Math.round(entry.borderBoxSize?.[0]?.blockSize ?? entry.contentRect.height);
+      if (root.style.getPropertyValue('--site-header-height') !== `${height}px`) {
+        root.style.setProperty('--site-header-height', `${height}px`);
+      }
+    });
+    if (header) headerObserver.observe(header, { box: 'border-box' });
 
-    let frame = 0;
-
-    const updateScrolledState = () => {
-      frame = 0;
-      const documentElement = document.documentElement;
-      
-      // READS
-      const scrollY = window.scrollY;
-      const windowHeight = window.innerHeight;
-      const scrollHeight = documentElement.scrollHeight;
-      
-      const scrollable = scrollHeight - windowHeight;
-      const nextProgress = scrollable <= 0 ? 0 : Math.min(100, Math.max(0, Math.round((scrollY / scrollable) * 100)));
-
-      // WRITES
+    const unsubscribe = subscribePageProgress((progress, visibilityChanged) => {
       const percentEl = progressElRef.current;
-      const totopBtn = totopBtnRef.current;
-      if (percentEl) percentEl.textContent = String(nextProgress);
-      if (totopBtn) totopBtn.classList.toggle('at-top', nextProgress === 0);
-
-      // syncHeaderMetrics reads getBoundingClientRect which causes Layout Thrashing if called after DOM writes.
-      // We only need to sync it on resize or when crossing the 0 progress boundary (since header shrinks when scrolled).
-      // Alternatively, we can just not do it on every scroll frame.
-    };
-
-    const onScroll = () => {
-      if (frame) return;
-      frame = window.requestAnimationFrame(updateScrolledState);
-    };
-
-    syncHeaderMetrics();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', syncHeaderMetrics);
+      if (percentEl) percentEl.textContent = String(progress);
+      if (visibilityChanged) totopBtnRef.current?.classList.toggle('at-top', progress === 0);
+    });
 
     return () => {
-      if (frame) window.cancelAnimationFrame(frame);
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', syncHeaderMetrics);
+      headerObserver.disconnect();
+      unsubscribe();
     };
   }, []);
 

@@ -1,5 +1,6 @@
 # build output
 dist/
+dist-*/
 # generated types
 .astro/
 
@@ -48,7 +49,7 @@ test-results/
 __pycache__/
 *.pyc
 trace_*.json
-.comments-dev.json
-.boosts-dev.json
+.comments-dev.json*
+.boosts-dev.json*
 scratch/
 

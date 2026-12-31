@@ -8,15 +8,17 @@
 
 > **自 2026-12-26 起，"深空星海"背景星空相关代码已被站长明令锁死。任何 Agent、任何理由、任何"顺手优化"都不得改动。**
 > 起因：这段代码先后在 `02fd903`（Task 241）与 `69f3245` 被以"修复 / 优化 / 对齐安知鱼"的名义改动，两次都导致星空不符合要求，最终只能整体还原。
-> 基线：`5658542`（= Task 221 `fe02baf` 建立、Task 242 `6cd7c35` 确认的原始版本：左下角星云育婴室 + 密度 0.36 / 下限 280）。
+> 基线：**安知鱼原版算法逐式对齐（站长 2026-12-26 指令重新定版）**——暗色星空与安知鱼博客（`hexo.anheyu.com` 加载的 `dark.js`，只读副本 `scripts/dark_universe.js`）一致：每颗星 `dx∈[0.15,0.4]`、`dy∈[-0.3,-0.05]` 各自角度朝右上（整片星空从左下向右上流动、没有乱飞），随机位置淡入、进入右侧 1/4 淡出、飞出重生；巨星 3%，重生时 10% 流星（30 阶拖尾）；密度 `0.216×宽度`；**没有鼠标交互**；画布层级与安知鱼一致（`z-index: 1`，内容之上、导航之下）。
+> 实测口径：`node scripts/compare-starry-sky.mjs`（安知鱼线上 vs 本站，同一仪器并排）与 `npm run verify:starfield`。
+> 弃用版本：Task 221「左下角星云育婴室」（`5658542` / `a335a80`，鼠标扰动 + 画布压在毛玻璃卡片背后 → 乱飞、严重卡顿）；「全平行 32° 星流」试验版（实测与安知鱼不一致）。
 
 ### 冻结范围（逐字冻结，机器清单见 `scripts/starry-universe.lock.json`）
 
 | 目标 | 文件 | 范围 |
 | --- | --- | --- |
-| 星空引擎 | `src/lib/starry-universe.ts` | 整个文件（git blob `f21e0ee`） |
-| 留言板星层 | `src/lib/guestbook-ambient.ts` | 整个文件（git blob `0e370f7`） |
-| 天空星云渐变 + 画布层级 | `src/styles/global.css` | `/* Starry Universe Ambient Atmosphere … */` 至 `html:not([data-background='universe']) #universe {}` |
+| 星空引擎 | `src/lib/starry-universe.ts` | 整个文件（安知鱼原版算法逐式对齐） |
+| 留言板雪花层 | `src/lib/guestbook-ambient.ts` | 整个文件（仅雪花；留言板星空同样由 `#universe` 画布绘制） |
+| 天空深空渐变 + 画布层级 | `src/styles/global.css` | `/* Starry Universe Ambient Atmosphere … */` 至 `html:not([data-background='universe']) #universe {}` |
 | 画布挂载 + 引擎接线 | `src/layouts/BlogLayout.astro` | `<canvas id="universe">` 元素、`startBackgroundEngines()` 函数 |
 | 安知鱼对照原版 | `scripts/dark_universe.js` | 整个文件（只读对照基准） |
 

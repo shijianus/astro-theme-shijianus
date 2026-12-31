@@ -1,0 +1,35 @@
+<script is:inline>
+  (() => {
+    // Capture failures before the parser reaches images, including future
+    // React, pagination and translated content. Every candidate is tried once.
+    const attempted = new WeakMap();
+    const placeholder = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128"><rect width="128" height="128" rx="16" fill="#e8edf5"/><circle cx="64" cy="45" r="22" fill="#8c9bb4"/><path d="M22 117a42 42 0 0 1 84 0" fill="#8c9bb4"/></svg>');
+    const absolute = value => { try { return new URL(value, document.baseURI).href; } catch { return ''; } };
+    const compact = value => value === '/media/shijianus/default.png' ? '/media/preview/default-640.webp' : value;
+    window.addEventListener('error', ({ target }) => {
+      if (!(target instanceof HTMLImageElement)) return;
+      const src = target.getAttribute('src')?.trim();
+      if (!src && !target.getAttribute('srcset')) return;
+      const tried = attempted.get(target) || new Set();
+      attempted.set(target, tried);
+      if (src) tried.add(absolute(src));
+      if (target.currentSrc) tried.add(absolute(target.currentSrc));
+      const avatar = /avatar|author|profile|头像/i.test(target.className + ' ' + target.alt + ' ' + (src || '')) || target.parentElement?.matches('[class*="avatar"]');
+      const candidates = [
+        target.dataset.fallbackSrc,
+        target.dataset.originalSrc,
+        avatar ? placeholder : '/media/preview/default-640.webp',
+        target.dataset.remoteFallbackSrc || target.dataset.remoteFallback,
+        placeholder,
+      ].filter(Boolean).map(compact);
+      const next = candidates.find(value => !tried.has(absolute(value)));
+      target.dataset.fallbackApplied = 'true';
+      target.removeAttribute('srcset');
+      target.removeAttribute('sizes');
+      if (!next) return;
+      tried.add(absolute(next));
+      target.dataset.fallbackKind = next === placeholder ? 'placeholder' : 'image';
+      target.src = next;
+    }, true);
+  })();
+</script>

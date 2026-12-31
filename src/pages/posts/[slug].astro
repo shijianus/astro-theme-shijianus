@@ -1,5 +1,6 @@
 ---
-import { getCollection, getEntry, render } from 'astro:content';
+import { getCollection, render } from 'astro:content';
+import { articleLanguage, articleTranslations } from '../../lib/article-translations';
 import { Globe } from 'lucide-react';
 import ContentFeatureEnhancer from '../../components/ContentFeatureEnhancer.astro';
 import AiSummaryPanel from '../../components/theme/AiSummaryPanel.astro';
@@ -11,7 +12,7 @@ import CommentBarrage from '../../components/theme/CommentBarrage.astro';
 import PostOutdateNotice from '../../components/theme/PostOutdateNotice.astro';
 import { PostComments } from '../../components/theme/PostComments';
 import { siteConfig } from '../../config/site';
-import { getSerializedTocDictionary, getLocaleMeta } from '../../config/i18n';
+import { getLocaleMeta } from '../../config/i18n';
 import aiSummaries from '../../data/ai-summaries.json';
 import BlogLayout from '../../layouts/BlogLayout.astro';
 import {
@@ -23,8 +24,7 @@ import {
   PROTECTED_POST_SUMMARY,
   PROTECTED_POST_TITLE,
   resolveCategory,
-  resolveCover,
-  resolveExplicitCover,
+  articleCoverAttributes,
   resolveCoverAlt,
   sortPostsByDate,
   getPostCanonicalSlug,
@@ -103,7 +103,7 @@ const targetLang = matchLang ? normalizeLangCode(matchLang[1]) : 'zh-CN';
 
 // In SSR mode, immediately redirect legacy language URLs to canonical without rendering
 if (isSuffixRoute && !STATIC_EXPORT) {
-  return Astro.redirect(`/posts/${canonicalSlug}/`, 301);
+  return Astro.redirect(`/posts/${canonicalSlug}/?lang=${encodeURIComponent(targetLang)}`, 301);
 }
 
 const allPosts = sortPostsByDate(await getCollection('posts'));
@@ -170,39 +170,14 @@ if (!entry && !isSuffixRoute) {
 
 // Fallback dummy for suffix redirects to satisfy compiler
 const postEntry = entry || allPosts[0];
-const contentSourceEntry = contentEntry ?? postEntry;
 const normalPostUrl = `/posts/${canonicalSlug}/`;
 const allEncryptConfigs = postEntry ? getPostEncryptConfigs(postEntry.data) : [];
 
 // ──── Multilingual i18n Translation Resolution ─────────────────────────────
-const inferredLangMatch = postEntry.id.match(langSuffixRegex);
-const normalizedInferredLang = inferredLangMatch ? normalizeLangCode(inferredLangMatch[1]) : undefined;
-const inferredKey = getPostCanonicalSlug(postEntry.id);
-const currentI18nKey = postEntry.data.i18nKey || inferredKey;
-const currentLang = (postEntry.data.lang ? normalizeLangCode(postEntry.data.lang) : undefined) || normalizedInferredLang || 'zh-CN';
-
-// Find all sibling translations with the same i18nKey or shared base slug
-const siblingTranslations = allPosts.filter((p) => {
-  const pInferredKey = getPostCanonicalSlug(p.id);
-  const pKey = p.data.i18nKey || pInferredKey;
-
-  const normCurrentKey = (currentI18nKey || '').toLowerCase().replace(/[._-]+/g, '-');
-  const normInferredKey = (inferredKey || '').toLowerCase().replace(/[._-]+/g, '-');
-  const normCanonicalSlug = (canonicalSlug || '').toLowerCase().replace(/[._-]+/g, '-');
-  const normPKey = (pKey || '').toLowerCase().replace(/[._-]+/g, '-');
-  const normPInferredKey = (pInferredKey || '').toLowerCase().replace(/[._-]+/g, '-');
-
-  return (
-    normPKey === normCurrentKey ||
-    normPInferredKey === normInferredKey ||
-    normPInferredKey === normCanonicalSlug ||
-    normPKey === normCanonicalSlug ||
-    pKey === currentI18nKey ||
-    pInferredKey === inferredKey ||
-    pInferredKey === canonicalSlug ||
-    pKey === canonicalSlug
-  );
-});
+const currentLang = articleLanguage(postEntry);
+const translations = articleTranslations(allPosts, postEntry);
+if (contentEntry) translations.set(currentLang, contentEntry);
+const siblingTranslations = Array.from(translations.values());
 
 const typedAiSummaries = aiSummaries as Record<string, { summary: string; model?: string }>;
 const staticSummariesByLang: Record<string, string> = {};
@@ -210,9 +185,7 @@ if (typedAiSummaries[postEntry.id]?.summary) {
   staticSummariesByLang[currentLang] = typedAiSummaries[postEntry.id].summary;
 }
 for (const p of siblingTranslations) {
-  const pSuffix = p.id.match(langSuffixRegex);
-  const pNorm = pSuffix ? normalizeLangCode(pSuffix[1]) : undefined;
-  const pLang = (p.data.lang ? normalizeLangCode(p.data.lang) : undefined) || pNorm || 'zh-CN';
+  const pLang = articleLanguage(p);
   const pSum = typedAiSummaries[p.id]?.summary;
   if (pSum && !staticSummariesByLang[pLang]) {
     staticSummariesByLang[pLang] = pSum;
@@ -270,97 +243,24 @@ const isUnlocked = isEncryptedRoute ? true : accessState.unlocked;
 const publicFacingTitle = isUnlocked ? postEntry.data.title : PROTECTED_POST_TITLE;
 const publicFacingDescription = isUnlocked ? postEntry.data.description ?? siteConfig.post.hero.summaryFallback : PROTECTED_POST_SUMMARY;
 
-type RenderedVariant = {
-  lang: string;
-  post: (typeof allPosts)[0];
-  Content: Awaited<ReturnType<typeof render>>['Content'];
-  headings: Awaited<ReturnType<typeof render>>['headings'];
-  title: string;
-  summary: string;
-};
-
-const renderedVariants: RenderedVariant[] = [];
-const variantHeadings: Record<string, Awaited<ReturnType<typeof render>>['headings']> = {};
-
-if (!isSuffixRoute && (isUnlocked || (STATIC_EXPORT && Boolean(accessPasswordHash)))) {
-  for (const p of siblingTranslations) {
-    const pSuffixMatch = p.id.match(langSuffixRegex);
-    const pNormLang = pSuffixMatch ? normalizeLangCode(pSuffixMatch[1]) : undefined;
-    const vLang = (p.data.lang ? normalizeLangCode(p.data.lang) : undefined) || pNormLang || 'zh-CN';
-
-    const existingIdx = renderedVariants.findIndex((v) => v.lang === vLang);
-    if (existingIdx >= 0) {
-      if (!p.data.isAiGenerated) {
-        const rendered = await render(p);
-        renderedVariants[existingIdx] = {
-          lang: vLang,
-          post: p,
-          Content: rendered.Content,
-          headings: rendered.headings,
-          title: p.data.title,
-          summary: p.data.description ?? siteConfig.post.hero.summaryFallback,
-        };
-        variantHeadings[vLang] = rendered.headings;
-      }
-      continue;
-    }
-
-    const rendered = await render(p);
-    renderedVariants.push({
-      lang: vLang,
-      post: p,
-      Content: rendered.Content,
-      headings: rendered.headings,
-      title: p.data.title,
-      summary: p.data.description ?? siteConfig.post.hero.summaryFallback,
-    });
-    variantHeadings[vLang] = rendered.headings;
-  }
-
-  // Ensure canonical entry is present (check by id and by normalized lang)
-  if (!renderedVariants.some((v) => v.post.id === contentSourceEntry.id || v.lang === currentLang)) {
-    const rendered = await render(contentSourceEntry);
-    renderedVariants.unshift({
-      lang: currentLang,
-      post: contentSourceEntry,
-      Content: rendered.Content,
-      headings: rendered.headings,
-      title: contentSourceEntry.data.title,
-      summary: contentSourceEntry.data.description ?? siteConfig.post.hero.summaryFallback,
-    });
-    variantHeadings[currentLang] = rendered.headings;
-  }
-}
-
-// Canonical content & headings fallback
-const effectiveCurrentLang = renderedVariants.some((v) => v.lang === currentLang)
-  ? currentLang
-  : (renderedVariants[0]?.lang || currentLang);
-const primaryVariant = renderedVariants.find((v) => v.lang === effectiveCurrentLang) || renderedVariants[0];
-let Content = primaryVariant?.Content ?? null;
-let headings = primaryVariant?.headings ?? [];
-
-const translationsByLang: Record<
-  string,
-  {
-    slug: string;
-    url: string;
-    title: string;
-    lang: string;
-    isAiGenerated: boolean;
-  }
-> = {};
-
-for (const v of renderedVariants) {
-  translationsByLang[v.lang] = {
-    slug: v.post.id,
-    url: `/posts/${canonicalSlug}/`, // URL is strictly canonical!
-    title: v.title,
-    lang: v.lang,
-    isAiGenerated: Boolean(v.post.data.isAiGenerated),
-  };
-}
-const hasTranslations = Object.keys(translationsByLang).length > 1;
+// Keep gated variants inside the existing protected payload. Public pages render
+// just the original; the other languages have independent static fragments.
+const canRender = !isSuffixRoute && (isUnlocked || (STATIC_EXPORT && Boolean(accessPasswordHash)));
+const deferTranslations = !isEncryptedRoute && !postEntry.data.access;
+const variants = canRender ? Array.from(translations, ([lang, post]) => ({
+  lang,
+  post,
+  title: post.data.title,
+  summary: post.data.description ?? siteConfig.post.hero.summaryFallback,
+  src: deferTranslations && lang !== currentLang ? `/post-translations/${encodeURIComponent(post.id)}/` : undefined,
+})) : [];
+const renderedVariants = await Promise.all(variants.filter((v) => !v.src).map(async ({ lang, post }) => {
+  const { Content, headings } = await render(post);
+  return { lang, Content, headings };
+}));
+const headings = renderedVariants.find((v) => v.lang === currentLang)?.headings ?? [];
+const variantHeadings = Object.fromEntries(renderedVariants.map((v) => [v.lang, v.headings]));
+const hasTranslations = variants.length > 1;
 
 // i18n Uniform Hero Height Calculation (Fixed Strategy: max-content or custom)
 const heroI18nConfig = (siteConfig.post.hero as any).i18n;
@@ -375,9 +275,9 @@ if (frontmatterHero.height) {
     mobile: frontmatterHero.mobileHeight || frontmatterHero.height,
   };
 } else if (heroI18nConfig?.mode === 'fixed') {
-  if (heroI18nConfig.fixedStrategy === 'max-content' && renderedVariants.length > 0) {
-    const maxTitleLen = Math.max(...renderedVariants.map((v) => (v.title || '').length));
-    const maxSummaryLen = Math.max(...renderedVariants.map((v) => (v.summary || '').length));
+  if (heroI18nConfig.fixedStrategy === 'max-content' && variants.length > 0) {
+    const maxTitleLen = Math.max(...variants.map((v) => (v.title || '').length));
+    const maxSummaryLen = Math.max(...variants.map((v) => (v.summary || '').length));
 
     const isMultiLineTitle = maxTitleLen > 30;
     const isMultiLineSummary = maxSummaryLen > 70;
@@ -457,7 +357,8 @@ const formatLabels: Record<string, string> = {
 const formatBadge = postEntry.data.postFormat && postEntry.data.postFormat !== 'standard' ? [formatLabels[postEntry.data.postFormat] || postEntry.data.postFormat] : [];
 const scannedTags = [...new Set(postEntry.data.tags.map((tag) => tag.trim()).filter(Boolean))];
 const badges = isUnlocked ? [...originalBadge, ...formatBadge, ...scannedTags.slice(0, 20)] : ['受限'];
-const heroImage = isUnlocked ? resolveExplicitCover(postEntry) : '';
+const heroCover = isUnlocked ? articleCoverAttributes(postEntry) : undefined;
+const heroImage = heroCover?.src ?? '';
 const heroImageAlt = isUnlocked ? resolveCoverAlt(postEntry) : PROTECTED_POST_TITLE;
 const heroImageUrl = heroImage ? new URL(heroImage, siteConfig.site.url) : null;
 const heroImageOrigin = heroImageUrl && heroImageUrl.origin !== new URL(siteConfig.site.url).origin ? heroImageUrl.origin : '';
@@ -514,14 +415,14 @@ const heroSummary = isUnlocked
     <head>
       <meta charset="utf-8" />
       <title>Redirecting to /posts/{canonicalSlug}/...</title>
-      <meta http-equiv="refresh" content={`0;url=/posts/${canonicalSlug}/`} />
+      <meta http-equiv="refresh" content={`0;url=/posts/${canonicalSlug}/?lang=${targetLang}`} />
       <link rel="canonical" href={`/posts/${canonicalSlug}/`} />
       <script is:inline define:vars={{ canonicalSlug, targetLang }}>
         try {
           window.localStorage.setItem('shijianus-manual-locale-selected', targetLang);
           window.localStorage.setItem('shijianus-locale-variant', targetLang);
         } catch (_) {}
-        window.location.replace('/posts/' + canonicalSlug + '/');
+        window.location.replace('/posts/' + canonicalSlug + '/?lang=' + encodeURIComponent(targetLang) + location.hash);
       </script>
     </head>
     <body>
@@ -544,15 +445,17 @@ const heroSummary = isUnlocked
           rel="preload"
           as="image"
           href={heroImage}
-          crossorigin={heroImageOrigin ? 'anonymous' : undefined}
+          imagesrcset={heroCover?.srcset}
+          imagesizes={heroCover?.sizes}
+          fetchpriority="high"
         />
       )}
       <link rel="canonical" href={new URL(`/posts/${canonicalSlug}/`, siteConfig.site.url).href} />
       {hasTranslations && (
         <>
           <link rel="alternate" hreflang="x-default" href={new URL(`/posts/${canonicalSlug}/`, siteConfig.site.url).href} />
-          {renderedVariants.map((v) => (
-            <link rel="alternate" hreflang={v.lang} href={new URL(`/posts/${canonicalSlug}/`, siteConfig.site.url).href} />
+          {variants.map((v) => (
+            <link rel="alternate" hreflang={v.lang} href={new URL(`/posts/${v.post.id}/`, siteConfig.site.url).href} />
           ))}
         </>
       )}
@@ -560,11 +463,19 @@ const heroSummary = isUnlocked
         <>
           <script is:inline set:html={`
             try {
-              var available = ${JSON.stringify(renderedVariants.map((v) => v.lang))};
-              var defaultLang = ${JSON.stringify(effectiveCurrentLang)};
-              var stored = window.localStorage.getItem('shijianus-manual-locale-selected') ||
+              var available = ${JSON.stringify(variants.map((v) => v.lang))};
+              var defaultLang = ${JSON.stringify(currentLang)};
+              var entryUrl = new URL(location.href);
+              var chosen = entryUrl.searchParams.get('lang');
+              if (available.indexOf(chosen) !== -1) {
+                entryUrl.searchParams.delete('lang');
+                history.replaceState(history.state, '', entryUrl);
+              } else {
+                try {
+                  chosen = window.localStorage.getItem('shijianus-manual-locale-selected') ||
                            window.localStorage.getItem('shijianus-locale-variant');
-              var chosen = stored;
+                } catch (_) { chosen = null; }
+              }
               if (!chosen) {
                 var nav = (navigator.language || navigator.userLanguage || '').toLowerCase();
                 if (nav.startsWith('en')) chosen = 'en';
@@ -596,15 +507,6 @@ const heroSummary = isUnlocked
               document.documentElement.dataset.localeResolved = 'true';
             } catch (_) {}
           `} />
-          <style is:inline set:html={`
-            html[data-locale-variant] .article-translation-variant {
-              display: none !important;
-            }
-            ${renderedVariants.map((v) => `html[data-locale-variant="${v.lang}"] .article-translation-variant[data-lang="${v.lang}"] { display: block !important; }`).join('\n')}
-            html[data-locale-variant]${renderedVariants.map((v) => `:not([data-locale-variant="${v.lang}"])`).join('')} .article-translation-variant[data-lang="${effectiveCurrentLang}"] {
-              display: block !important;
-            }
-          `} />
         </>
       )}
     </Fragment>
@@ -615,6 +517,8 @@ const heroSummary = isUnlocked
         title={publicFacingTitle}
         summary={heroSummary}
         image={heroImage}
+        imageSrcset={heroCover?.srcset}
+        imageSizes={heroCover?.sizes}
         imageAlt={heroImageAlt}
         video={postEntry.data.coverVideo}
         videoPoster={postEntry.data.coverVideoPoster ?? heroImage}
@@ -640,7 +544,7 @@ const heroSummary = isUnlocked
           summary={(postEntry.data as any).aiSummary || (postEntry.data as any).ai_summary || (postEntry.data as any).summary || postEntry.data.description || ''}
           staticSummary={typedAiSummaries[postEntry.id]?.summary || ''}
           staticSummariesByLang={staticSummariesByLang}
-          articleLang={effectiveCurrentLang}
+          articleLang={currentLang}
           url={Astro.url.href}
           related={relatedPosts.map((post) => ({
             title: post.data.title,
@@ -654,21 +558,20 @@ const heroSummary = isUnlocked
         class="article-body post-content"
         data-content-features={isUnlocked ? 'true' : undefined}
         data-route={isEncryptedRoute ? 'encrypted' : 'normal'}
-        data-lang={effectiveCurrentLang}
+        data-lang={currentLang}
       >
         {isUnlocked && renderedVariants.length > 0 ? (
           renderedVariants.map(({ lang: vLang, Content: VariantContent }) => (
             <div
               class="article-translation-variant"
               data-lang={vLang}
+              lang={vLang}
               dir={getLocaleMeta(vLang).dir || 'ltr'}
-              style={vLang === effectiveCurrentLang ? '' : 'display: none;'}
+              style={vLang === currentLang ? '' : 'display: none;'}
             >
               <VariantContent />
             </div>
           ))
-        ) : isUnlocked && Content ? (
-          <Content />
         ) : (
           <>
             <section class="content-access-panel content-access-panel--server" data-access-post-id={postEntry.id}>
@@ -706,8 +609,9 @@ const heroSummary = isUnlocked
                   <div
                     class="article-translation-variant"
                     data-lang={vLang}
+                    lang={vLang}
                     dir={getLocaleMeta(vLang).dir || 'ltr'}
-                    style={vLang === effectiveCurrentLang ? '' : 'display: none;'}
+                    style={vLang === currentLang ? '' : 'display: none;'}
                   >
                     <VariantContent />
                   </div>
@@ -830,44 +734,27 @@ const heroSummary = isUnlocked
           type="application/json"
           set:html={JSON.stringify({
             canonicalSlug,
-            defaultLang: effectiveCurrentLang,
-            availableLangs: renderedVariants.map((v) => v.lang),
-            tocDictionary: getSerializedTocDictionary(),
+            defaultLang: currentLang,
+            availableLangs: variants.map((v) => v.lang),
             variantsMeta: Object.fromEntries(
-              renderedVariants.map((v) => [
+              variants.map((v) => [
                 v.lang,
                 {
                   title: v.title,
                   summary: v.summary,
-                  lang: v.lang,
+                  src: v.src,
                   tags: v.post?.data?.tags || [],
                 },
               ])
             ),
-            staticSummariesByLang,
-          })}
+          }).replace(/</g, '\\u003c')}
         />
       )}
 
-      {hasTranslations && (
+      {accessPasswordHash && !isUnlocked && (
         <script is:inline>
           (function () {
-            const dataEl = document.getElementById('shijianus-article-variants-data');
-            if (!dataEl) return;
-            let config;
-            try {
-              config = JSON.parse(dataEl.textContent || '{}');
-            } catch (_) {
-              return;
-            }
-
-            const {
-              availableLangs = [],
-              variantsMeta = {},
-              staticSummariesByLang = {},
-              defaultLang = 'zh-CN',
-              tocDictionary = {},
-            } = config;
+            const defaultLang = document.getElementById('article-container')?.dataset.lang || 'zh-CN';
 
             // Client-side secure unlock for protected articles in static hosting mode
             const accessForm = document.getElementById('content-access-unlock-form');
@@ -987,255 +874,10 @@ const heroSummary = isUnlocked
               });
             }
 
-            function normalizeLang(raw) {
-              if (!raw) return 'zh-CN';
-              const trimmed = String(raw).trim().toLowerCase().replace(/_/g, '-');
-              if (trimmed === 'zh-cn' || trimmed === 'zh' || trimmed === 'zh-hans') return 'zh-CN';
-              if (trimmed === 'zh-hant' || trimmed === 'zh-tw' || trimmed === 'zh-hk' || trimmed === 'zh-mo') return 'zh-Hant';
-              if (trimmed.startsWith('en')) return 'en';
-              if (trimmed.startsWith('es')) return 'es';
-              if (trimmed.startsWith('de')) return 'de';
-              if (trimmed.startsWith('fr')) return 'fr';
-              if (trimmed.startsWith('ja')) return 'ja';
-              if (trimmed.startsWith('ko')) return 'ko';
-              if (trimmed.startsWith('ru')) return 'ru';
-              if (trimmed.startsWith('it')) return 'it';
-              if (trimmed.startsWith('pt')) return 'pt';
-              if (trimmed.startsWith('vi')) return 'vi';
-              if (trimmed.startsWith('ar')) return 'ar';
-              if (trimmed.startsWith('nl')) return 'nl';
-              if (trimmed.startsWith('pl')) return 'pl';
-              if (trimmed.startsWith('tr')) return 'tr';
-              if (trimmed.startsWith('sv')) return 'sv';
-              if (trimmed.startsWith('no')) return 'no';
-              if (trimmed.startsWith('da')) return 'da';
-              if (trimmed.startsWith('fi')) return 'fi';
-              if (trimmed.startsWith('th')) return 'th';
-              if (trimmed.startsWith('id')) return 'id';
-              if (trimmed.startsWith('uk')) return 'uk';
-              return trimmed;
-            }
-
-            let lastSwitchTime = 0;
-
-            window.switchArticleLanguage = function (targetLang) {
-              const now = Date.now();
-              if (now - lastSwitchTime < 60) return;
-              lastSwitchTime = now;
-
-              targetLang = normalizeLang(targetLang);
-              if (!availableLangs.includes(targetLang)) {
-                const match = availableLangs.find((l) => l.toLowerCase() === targetLang.toLowerCase());
-                if (match) targetLang = match;
-                else targetLang = defaultLang;
-              }
-
-              // 0. Capture current reading position anchor before switching
-              let anchorSelector = null;
-              const currentVariant = document.querySelector('.article-translation-variant:not([style*="display: none"])');
-              if (currentVariant && window.scrollY > 150) {
-                const cRect = currentVariant.getBoundingClientRect();
-                const scrollProgress = cRect.height > 0 ? Math.max(0, -cRect.top / cRect.height) : 0;
-                anchorSelector = { ratio: scrollProgress };
-
-                const headings = Array.from(currentVariant.querySelectorAll('h1, h2, h3, h4, [id]'));
-                for (let i = headings.length - 1; i >= 0; i--) {
-                  const h = headings[i];
-                  const rect = h.getBoundingClientRect();
-                  if (rect.top <= 140 && rect.bottom >= -600) {
-                    anchorSelector.index = i;
-                    anchorSelector.id = h.id;
-                    break;
-                  }
-                }
-              }
-
-              // 1. Switch visible variant
-              const variants = document.querySelectorAll('.article-translation-variant');
-              variants.forEach((v) => {
-                if (v.dataset.lang === targetLang) {
-                  v.style.display = '';
-                } else {
-                  v.style.display = 'none';
-                }
-              });
-
-              // 2. Update article and html language attributes
-              const article = document.getElementById('article-container');
-              const isRtl = targetLang === 'ar' || targetLang === 'he' || targetLang === 'fa' || targetLang === 'ur';
-              if (article) {
-                article.dataset.lang = targetLang;
-                article.dir = isRtl ? 'rtl' : 'ltr';
-              }
-              document.documentElement.lang = targetLang;
-              document.documentElement.dataset.localeVariant = targetLang;
-              document.documentElement.dir = isRtl ? 'rtl' : 'ltr';
-
-              // 3. Update Hero Title & Summary & Document Title
-              const meta = variantsMeta[targetLang];
-              if (meta) {
-                const titleEl = document.querySelector('.post-hero__title-block h1');
-                if (titleEl && meta.title) titleEl.textContent = meta.title;
-                const ledeEl = document.querySelector('.post-hero__lede');
-                if (ledeEl && meta.summary) ledeEl.textContent = meta.summary;
-                if (meta.title) {
-                  const parts = document.title.split(' - ');
-                  const suffix = parts.length > 1 ? parts.slice(1).join(' - ') : '';
-                  document.title = suffix ? `${meta.title} - ${suffix}` : meta.title;
-                }
-              }
-
-              // 5. Update AI Summary text if present
-              const aiSummaryContent = document.querySelector('.ai-summary__content, .ai-summary__text');
-              if (aiSummaryContent && staticSummariesByLang[targetLang]) {
-                aiSummaryContent.textContent = staticSummariesByLang[targetLang];
-              }
-
-              // 5.1 Update article footer tags if present
-              if (meta && Array.isArray(meta.tags) && meta.tags.length > 0) {
-                const tagContainer = document.querySelector('.post-meta__box__tag-list');
-                if (tagContainer) {
-                  tagContainer.innerHTML = meta.tags
-                    .map((t) => `<a class="post-meta__box__tags" href="/tags/${encodeURIComponent(t.toLowerCase())}/"><span class="tags-punctuation"><i class="anzhiyufont anzhiyu-icon-tag"></i></span>${t}</a>`)
-                    .join('');
-                }
-              }
-
-              // 6. Update TOC: title, count, and active variant TOC (from centralized config)
-              const tMeta = tocDictionary[targetLang] ||
-                            tocDictionary[targetLang.split('-')[0]] ||
-                            (targetLang.startsWith('zh') ? tocDictionary['zh-CN'] : (tocDictionary['en'] || { title: 'Contents', unit: 'sections' }));
-              const tocTitleEl = document.querySelector('#card-toc [data-i18n-toc-title]');
-              if (tocTitleEl && tMeta) tocTitleEl.textContent = tMeta.title;
-
-              document.querySelectorAll('.variant-toc-list').forEach((vtoc) => {
-                const isActive = vtoc.dataset.lang === targetLang;
-                vtoc.style.display = isActive ? '' : 'none';
-                if (isActive) {
-                  const countEl = document.querySelector('#card-toc [data-i18n-toc-count]');
-                  if (countEl && vtoc.dataset.tocCount) {
-                    countEl.textContent = vtoc.dataset.tocCount;
-                  }
-                }
-              });
-
-              // 7. Store user preference in localStorage
-              try {
-                window.localStorage.setItem('shijianus-manual-locale-selected', targetLang);
-                window.localStorage.setItem('shijianus-locale-variant', targetLang);
-              } catch (_) {}
-
-              // 8. Restore reading scroll position gently if midway through reading
-              if (anchorSelector) {
-                const newVariant = document.querySelector('.article-translation-variant:not([style*="display: none"])');
-                if (newVariant) {
-                  let targetNode = null;
-                  if (anchorSelector.id) {
-                    try {
-                      targetNode = newVariant.querySelector('[id="' + CSS.escape(anchorSelector.id) + '"]');
-                    } catch (_) {}
-                  }
-                  if (!targetNode && typeof anchorSelector.index === 'number') {
-                    const newHeadings = Array.from(newVariant.querySelectorAll('h1, h2, h3, h4, [id]'));
-                    targetNode = newHeadings[anchorSelector.index];
-                  }
-
-                  const prevBehavior = document.documentElement.style.scrollBehavior;
-                  document.documentElement.style.scrollBehavior = 'auto';
-
-                  if (targetNode) {
-                    const targetTop = targetNode.getBoundingClientRect().top + window.scrollY - 110;
-                    window.scrollTo({ top: Math.max(0, targetTop), behavior: 'instant' });
-                  } else if (typeof anchorSelector.ratio === 'number' && anchorSelector.ratio > 0) {
-                    const nRect = newVariant.getBoundingClientRect();
-                    const targetTop = window.scrollY + nRect.top + (nRect.height * anchorSelector.ratio);
-                    window.scrollTo({ top: Math.max(0, targetTop), behavior: 'instant' });
-                  }
-
-                  requestAnimationFrame(() => {
-                    document.documentElement.style.scrollBehavior = prevBehavior;
-                  });
-                }
-              }
-
-              // 9. Re-trigger content feature enhancement & trigger global resize for Mermaid / KaTeX / code blocks
-              window.dispatchEvent(new CustomEvent('shijianus:localechange', { detail: targetLang }));
-              window.dispatchEvent(new Event('resize'));
-              document.documentElement.lang = targetLang;
-              document.documentElement.dataset.localeVariant = targetLang;
-              setTimeout(() => {
-                document.documentElement.lang = targetLang;
-                document.documentElement.dataset.localeVariant = targetLang;
-                window.dispatchEvent(new Event('resize'));
-              }, 10);
-            };
-
-            // Listen for global locale changes from header/account drawer
-            window.addEventListener('shijianus:localechange', function (e) {
-              const nextLang = e && e.detail ? e.detail : '';
-              if (nextLang && availableLangs.includes(nextLang)) {
-                const currentVisible = document.querySelector('.article-translation-variant:not([style*="display: none"])');
-                if (currentVisible && currentVisible.dataset.lang !== nextLang) {
-                  window.switchArticleLanguage(nextLang);
-                }
-              }
-            });
-
-            // Determine initial language:
-            // Priority 1: Manual user choice
-            // Priority 2: Stored locale variant
-            // Priority 3 (First-time visitor): Browser language persona
-            let initialLang = '';
-            try {
-              initialLang = window.localStorage.getItem('shijianus-manual-locale-selected') ||
-                            window.localStorage.getItem('shijianus-locale-variant') || '';
-            } catch (_) {}
-
-            if (!initialLang) {
-              const navLang = (navigator.language || navigator.userLanguage || '').toLowerCase();
-              if (navLang.startsWith('en')) initialLang = 'en';
-              else if (navLang.startsWith('es')) initialLang = 'es';
-              else if (navLang.startsWith('de')) initialLang = 'de';
-              else if (navLang.startsWith('fr')) initialLang = 'fr';
-              else if (navLang.startsWith('ja')) initialLang = 'ja';
-              else if (navLang.startsWith('ko')) initialLang = 'ko';
-              else if (navLang.startsWith('ru')) initialLang = 'ru';
-              else if (navLang.startsWith('it')) initialLang = 'it';
-              else if (navLang.startsWith('pt')) initialLang = 'pt';
-              else if (navLang.startsWith('vi')) initialLang = 'vi';
-              else if (navLang.startsWith('ar')) initialLang = 'ar';
-              else if (navLang === 'zh-tw' || navLang === 'zh-hk' || navLang.includes('hant')) initialLang = 'zh-Hant';
-              else if (navLang.startsWith('zh')) initialLang = 'zh-CN';
-              else {
-                const prefix = navLang.split('-')[0];
-                if (availableLangs.includes(prefix)) initialLang = prefix;
-              }
-            }
-
-            if (initialLang && availableLangs.includes(initialLang) && initialLang !== defaultLang) {
-              window.switchArticleLanguage(initialLang);
-            } else if (!availableLangs.includes(initialLang) || initialLang === defaultLang) {
-              document.documentElement.lang = defaultLang;
-              document.documentElement.dataset.localeVariant = defaultLang;
-              const isRtl = defaultLang === 'ar' || defaultLang === 'he' || defaultLang === 'fa' || defaultLang === 'ur';
-              document.documentElement.dir = isRtl ? 'rtl' : 'ltr';
-              const article = document.getElementById('article-container');
-              if (article) article.dir = isRtl ? 'rtl' : 'ltr';
-            }
-
-            // Calibrate hash scroll anchor to the active variant
-            if (window.location.hash) {
-              const rawHash = window.location.hash.slice(1);
-              try {
-                const target = document.querySelector('.article-translation-variant:not([style*="display: none"]) [id="' + CSS.escape(decodeURIComponent(rawHash)) + '"]');
-                if (target) {
-                  setTimeout(() => target.scrollIntoView({ behavior: 'smooth' }), 120);
-                }
-              } catch (_) {}
-            }
           })();
         </script>
       )}
+      <script src="../../scripts/article-language.ts"></script>
     </div>
   </BlogLayout>
 )}

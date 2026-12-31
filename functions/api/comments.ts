@@ -3,6 +3,7 @@ import { BOOST_LIMIT, isBoostLimit } from '../../src/lib/gesture-text.ts';
 import { jsonResponse, optionsResponse, safeReadJson } from '../_lib/http.ts';
 import { getUserBySessionToken } from '../_lib/auth-service.ts';
 import { onRequest as onGestureRequest } from './gestures.ts';
+import { ensureDevGuestbook } from '../_lib/guestbook-startup.ts';
 import {
   ensureGestureTables,
   findComment,
@@ -13,7 +14,6 @@ import {
   resolveCountryInfo,
   resolveGestureOwnership,
   resolveGestureSession,
-  syncDevStore,
   type RawCommentRow,
 } from '../_lib/gesture-shared.ts';
 
@@ -413,6 +413,7 @@ export async function onRequest(context: {
       return jsonResponse(request, env, { ok: false, error: 'Slug parameter is required' }, { status: 400 });
     }
 
+    if (slug === 'guestbook') await ensureDevGuestbook(env);
     if (env.DB) {
       await ensureTable(env.DB);
       try {
@@ -420,7 +421,9 @@ export async function onRequest(context: {
           ? `ORDER BY CASE WHEN status = 'pinned' THEN 0 ELSE 1 END, likes_count DESC, created_at DESC`
           : `ORDER BY CASE WHEN status = 'pinned' THEN 0 ELSE 1 END, created_at DESC`;
 
-        let whereClause = `WHERE post_slug = ? AND status != 'deleted'`;
+        let whereClause = slug === 'guestbook'
+          ? `WHERE post_slug = ? AND status IN ('published','pinned')`
+          : `WHERE post_slug = ? AND status != 'deleted'`;
         const queryParams: any[] = [slug];
 
         if (tagFilter && tagFilter !== 'all') {
@@ -463,6 +466,9 @@ export async function onRequest(context: {
         });
       } catch (dbErr: any) {
         console.error('[Comments] DB query error:', dbErr);
+        if (slug === 'guestbook') {
+          return jsonResponse(request, env, { ok: false, error: '留言板暂时无法读取' }, { status: 503 });
+        }
         return jsonResponse(request, env, { ok: true, sort, comments: [] });
       }
     }
@@ -471,6 +477,7 @@ export async function onRequest(context: {
     const list = Array.from(memoryFallbackStore.values())
       .filter((c) => {
         if (c.post_slug !== slug || c.status === 'deleted') return false;
+        if (slug === 'guestbook' && c.status !== 'published' && c.status !== 'pinned') return false;
         if (tagFilter && tagFilter !== 'all' && c.tag !== tagFilter) return false;
         if (typeFilter && typeFilter !== 'all' && c.post_type !== typeFilter) return false;
         return true;
@@ -507,6 +514,7 @@ export async function onRequest(context: {
   // POST / PUT / DELETE Actions
   // ----------------------------------------------------
   const payload = (await safeReadJson<any>(request)) || {};
+  if ((payload.slug || url.searchParams.get('slug')) === 'guestbook') await ensureDevGuestbook(env);
   const action = (payload.action || url.searchParams.get('action') || (method === 'PUT' ? 'edit' : method === 'DELETE' ? 'delete' : 'create')).toLowerCase();
   const sessionToken = String(candidateToken || payload.sessionToken || '').trim();
   const clientIp =
@@ -826,7 +834,7 @@ export async function onRequest(context: {
       }
     } else {
       memoryFallbackStore.set(commentId, newRecord);
-      syncDevStore('save');
+      env.saveDevStore?.('comments');
     }
 
     // Telegram notification in background
@@ -915,7 +923,7 @@ export async function onRequest(context: {
     item.message = message;
     item.edit_count = Number(item.edit_count || 0) + 1;
     item.updated_at = new Date().toISOString();
-    syncDevStore('save');
+    env.saveDevStore?.('comments');
     return jsonResponse(request, env, { ok: true, message: '评论修改成功' });
   }
 
@@ -972,7 +980,7 @@ export async function onRequest(context: {
       return jsonResponse(request, env, { ok: false, error: '无权删除此评论' }, { status: 403 });
     }
     item.status = 'deleted';
-    syncDevStore('save');
+    env.saveDevStore?.('comments');
     return jsonResponse(request, env, { ok: true, message: '评论已删除' });
   }
 
@@ -1052,7 +1060,7 @@ export async function onRequest(context: {
       } as any);
       isLiked = true;
     }
-    syncDevStore('save');
+    env.saveDevStore?.('comments');
 
     const total = Array.from(memoryFallbackStore.values()).filter(
       (c) => c.post_slug === momentSlug && c.post_type === 'moment_like' && c.status === 'published'
@@ -1254,7 +1262,7 @@ export async function onRequest(context: {
     const newTotalLikes = Object.values(rxData.summary).reduce((a, b) => a + b, 0);
     item.likes_count = newTotalLikes;
     item.reactions = JSON.stringify(rxData);
-    syncDevStore('save');
+    env.saveDevStore?.('comments');
 
     const clientRxData = isAdmin ? rxData : {
       summary: rxData.summary,

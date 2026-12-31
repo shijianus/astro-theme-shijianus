@@ -48,6 +48,7 @@ import {
   AtSign,
 } from 'lucide-react';
 import type { CommentProvider } from '../../config/site';
+import { avatarImage } from '../../lib/media-variants';
 import {
   fetchComments,
   createComment,
@@ -1918,7 +1919,7 @@ export function PostComments({
                 style={{ cursor: 'pointer' }}
               >
                 {effectiveCurrentAvatar.url ? (
-                  <img src={effectiveCurrentAvatar.url} alt={effectiveCurrentAvatar.name} loading="lazy" />
+                  <img src={avatarImage(effectiveCurrentAvatar.url)} alt={effectiveCurrentAvatar.name} loading="lazy" decoding="async" />
                 ) : !effectiveCurrentAvatar.isVisitor ? (
                   <span className="tk-avatar-initials">{effectiveCurrentAvatar.initials}</span>
                 ) : (
@@ -2556,9 +2557,9 @@ export function PostComments({
                             title={isAuthorWebmaster ? '站长专属方形头像 (点击查看资料)' : '点击/悬停查看用户资料'}
                           >
                             {item.authorAvatar ? (
-                              <img src={item.authorAvatar} alt={item.authorName} loading="lazy" />
+                              <img src={avatarImage(item.authorAvatar)} alt={item.authorName} loading="lazy" decoding="async" />
                             ) : isAuthorWebmaster ? (
-                              <img src="/media/shijianus/avatar.jpg" alt={item.authorName} loading="lazy" />
+                              <img src="/media/preview/avatar-256.webp" alt={item.authorName} loading="lazy" decoding="async" />
                             ) : item.authorName && item.authorName !== '访客' && item.authorName !== tC.visitorBadge ? (
                               <span className="tk-avatar-initials">{getCommentInitials(item.authorName)}</span>
                             ) : (
@@ -2959,9 +2960,9 @@ export function PostComments({
                                             title={isReplyWebmaster ? '站长专属方形头像 (点击查看资料)' : '点击/悬停查看用户资料'}
                                           >
                                             {reply.authorAvatar ? (
-                                              <img src={reply.authorAvatar} alt={reply.authorName} loading="lazy" />
+                                              <img src={avatarImage(reply.authorAvatar)} alt={reply.authorName} loading="lazy" decoding="async" />
                                             ) : isReplyWebmaster ? (
-                                              <img src="/media/shijianus/avatar.jpg" alt={reply.authorName} loading="lazy" />
+                                              <img src="/media/preview/avatar-256.webp" alt={reply.authorName} loading="lazy" decoding="async" />
                                             ) : reply.authorName && reply.authorName !== '访客' ? (
                                               <span className="tk-avatar-initials">{getCommentInitials(reply.authorName)}</span>
                                             ) : (
@@ -4255,7 +4256,7 @@ ${Array.from({ length: modalTableRows }, (_, r) => `| ${Array.from({ length: mod
                   {profilePopover.author.avatar ? (
                     <img src={profilePopover.author.avatar} alt={profilePopover.author.name} />
                   ) : profilePopover.author.isWebmaster ? (
-                    <img src="/media/shijianus/avatar.jpg" alt={profilePopover.author.name} />
+                    <img src="/media/preview/avatar-256.webp" alt={profilePopover.author.name} decoding="async" />
                   ) : (
                     <span className="profile-popover-initials profile-popover-avatar-initials">
                       {getCommentInitials(profilePopover.author.name)}

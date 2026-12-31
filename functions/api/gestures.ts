@@ -3,12 +3,13 @@ import { fetchThreadBoosts } from '../_lib/gesture-detail-store.ts';
 import { collectGestureLinks, resolveGestureLinks } from '../_lib/gesture-links.ts';
 import {
   BOOST_LIMIT,
+  GESTURE_REPLY_LIMIT,
   discussionPostType,
   gestureTimestamp,
   normalizeBoostDisplay,
   normalizeStarterMessage,
   normalizeStarterQuoteSource,
-  validBoost,
+  scopedBoostCapacity,
 } from '../../src/lib/gesture-text.ts';
 import type { AppEnv } from '../_lib/types';
 import { jsonResponse, optionsResponse, safeReadJson } from '../_lib/http.ts';
@@ -29,10 +30,11 @@ import {
   resolveCountryInfo,
   resolveGestureOwnership,
   resolveGestureSession,
-  syncDevStore,
   type RawBoostRow,
   type RawCommentRow,
 } from '../_lib/gesture-detail-store.ts';
+
+import { ensureDevGuestbook } from '../_lib/guestbook-startup.ts';
 
 export async function onRequest(context: {
   request: Request;
@@ -45,6 +47,8 @@ export async function onRequest(context: {
   if (method === 'OPTIONS') {
     return optionsResponse(request, env);
   }
+
+  await ensureDevGuestbook(env);
 
   const url = new URL(request.url);
   const { candidateToken, authUser, isAdmin, currentUserId } = await resolveGestureSession(request, env);
@@ -63,22 +67,19 @@ export async function onRequest(context: {
     let opRow: RawCommentRow | null = null;
     let replyRows: RawCommentRow[] = [];
     let isSubscribed = false;
-
     if (env.DB) {
       await ensureGestureTables(env.DB);
 
-
       if (trackView) {
         try {
-          await env.DB.prepare(`UPDATE comments SET views_count = COALESCE(views_count, 0) + 1 WHERE id = ? AND parent_id IS NULL AND post_slug = 'guestbook' AND status IN ('published','pinned')`).bind(rootId).run();
+          await env.DB.prepare(`UPDATE comments SET views_count = COALESCE(views_count, 0) + 1 WHERE id = ? AND parent_id IS NULL AND post_slug = 'guestbook' AND status IN ('published','pinned') AND post_type != 'boost'`).bind(rootId).run();
         } catch {}
       }
 
-      opRow = await env.DB.prepare(`SELECT * FROM comments WHERE id = ? AND parent_id IS NULL AND post_slug = 'guestbook' AND status IN ('published','pinned')`).bind(rootId).first<RawCommentRow>();
+      opRow = await env.DB.prepare(`SELECT * FROM comments WHERE id = ? AND parent_id IS NULL AND post_slug = 'guestbook' AND status IN ('published','pinned') AND post_type != 'boost'`).bind(rootId).first<RawCommentRow>();
       if (!opRow) {
         return jsonResponse(request, env, { ok: false, error: 'Gesture not found' }, { status: 404 });
       }
-
       const subRes = await env.DB.prepare(`
         SELECT * FROM comments
         WHERE parent_id = ? AND post_slug = 'guestbook' AND post_type != 'boost' AND status IN ('published','pinned')
@@ -93,9 +94,8 @@ export async function onRequest(context: {
         isSubscribed = Boolean(subRow?.subscribed);
       }
     } else {
-
       opRow = memoryFallbackStore.get(rootId) || null;
-      if (!opRow || opRow.parent_id || opRow.post_slug !== 'guestbook' || !['pinned','published'].includes(opRow.status)) {
+      if (!isVisibleGesture(opRow) || opRow.parent_id) {
         return jsonResponse(request, env, { ok: false, error: 'Gesture not found' }, { status: 404 });
       }
       if (trackView) {
@@ -362,7 +362,9 @@ export async function onRequest(context: {
     return jsonResponse(request, env, { ok: true, clickCount });
   }
 
-  const saveBoost = async (gestureId: string, content: string) => {
+  const saveBoost = async (target: RawCommentRow, content: string) => {
+    const gestureId = target.id;
+    const capacity = scopedBoostCapacity(Boolean(target.parent_id));
     const actor = resolveActor();
     const row: RawBoostRow = {
       id: generateSecureId('bst', 8),
@@ -374,12 +376,23 @@ export async function onRequest(context: {
       created_at: new Date().toISOString(),
     };
     if (env.DB) {
-      await env.DB.prepare(
-        'INSERT INTO boosts (id, gesture_id, user_id, author_name, author_avatar, content, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
-      ).bind(row.id, row.gesture_id, row.user_id, row.author_name, row.author_avatar, row.content, row.created_at).run();
+      // Count and insert in one statement so concurrent replies cannot exceed the cap.
+      const inserted = await env.DB.prepare(`
+        INSERT INTO boosts (id, gesture_id, user_id, author_name, author_avatar, content, created_at)
+        SELECT ?, ?, ?, ?, ?, ?, ?
+        WHERE (SELECT COUNT(*) FROM boosts WHERE gesture_id = ?) < ?
+        RETURNING id
+      `).bind(row.id, gestureId, row.user_id, row.author_name, row.author_avatar, row.content, row.created_at,
+        gestureId, capacity).first<{ id: string }>();
+      if (!inserted) return null;
     } else {
+      let count = 0;
+      for (const boost of memoryBoostsStore.values()) {
+        if (boost.gesture_id === gestureId) count += 1;
+      }
+      if (count >= capacity) return null;
       memoryBoostsStore.set(row.id, row);
-      syncDevStore('save');
+      env.saveDevStore?.('boosts');
     }
     return jsonResponse(request, env, {
       ok: true,
@@ -391,13 +404,18 @@ export async function onRequest(context: {
     });
   };
 
-  const saveExplicitBoost = (gestureId: string, message: string, limit: number) => {
-    const raw = String(message || '');
-    if (!raw.trim()) return jsonResponse(request, env, { ok: false, error: 'Boost 短语不能为空' }, { status: 400 });
-    if (!validBoost(raw, limit)) {
-      return jsonResponse(request, env, { ok: false, error: `Boost 限单行、最多 ${limit} 字` }, { status: 400 });
+  const saveExplicitBoost = async (target: RawCommentRow, message: unknown, limit: number, hasQuote = false) => {
+    const content = String(message || '').trim();
+    if (!content) return jsonResponse(request, env, { ok: false, error: 'Boost 短语不能为空' }, { status: 400 });
+    if (content.length > GESTURE_REPLY_LIMIT || discussionPostType(content, limit, hasQuote) !== 'boost') {
+      return jsonResponse(request, env, { ok: false, error: `Boost 仅支持无引用、无图片的单行文字，最多 ${limit} 字` }, { status: 400 });
     }
-    return saveBoost(gestureId, raw.trim());
+    const boost = await saveBoost(target, content);
+    return boost ?? jsonResponse(request, env, {
+      ok: false,
+      code: 'BOOST_CAP_REACHED',
+      error: `此楼层已达 ${scopedBoostCapacity(Boolean(target.parent_id))} 条 Boost 上限，请改为发布 Gesture`,
+    }, { status: 409 });
   };
 
   if (action === 'publish' || action === 'reply') {
@@ -412,8 +430,8 @@ export async function onRequest(context: {
     if (!rawMessage || rawMessage.length < 1) {
       return jsonResponse(request, env, { ok: false, error: '发布内容不能为空' }, { status: 400 });
     }
-    if (rawMessage.length > 5000) {
-      return jsonResponse(request, env, { ok: false, error: '发布内容不能超过 5000 字' }, { status: 400 });
+    if (rawMessage.length > GESTURE_REPLY_LIMIT) {
+      return jsonResponse(request, env, { ok: false, error: `发布内容不能超过 ${GESTURE_REPLY_LIMIT} 字` }, { status: 400 });
     }
 
     if (env.DB) await ensureGestureTables(env.DB);
@@ -443,10 +461,14 @@ export async function onRequest(context: {
       return jsonResponse(request, env, { ok: false, error: '不能回复或 Boost 自己的 Gesture' }, { status: 403 });
     }
     const mode = payload.publishMode || payload.postType;
-    if (!contextBoost && action === 'publish' && mode !== 'gesture' && mode !== 'reply') {
+    if (parent && !contextBoost && action === 'publish' && mode !== 'gesture' && mode !== 'reply') {
       const limit = root.boost_limit ?? BOOST_LIMIT;
-      if (mode === 'boost') return saveExplicitBoost(replyToId, payload.message, limit);
-      if (discussionPostType(rawMessage, limit, Boolean(quoteId)) === 'boost') return saveBoost(replyToId, rawMessage);
+      if (mode === 'boost') return saveExplicitBoost(parent, rawMessage, limit, Boolean(quoteId));
+      if (discussionPostType(rawMessage, limit, Boolean(quoteId)) === 'boost') {
+        const boost = await saveBoost(parent, rawMessage);
+        // Auto mode can still publish a Gesture when the last Boost slot is taken.
+        if (boost) return boost;
+      }
     }
     // Snapshot verified context only, including the floor for discussions with multiple Boosts.
     const quoteSource = contextBoost
@@ -533,7 +555,7 @@ export async function onRequest(context: {
     } else {
 
       memoryFallbackStore.set(replyId, newRow);
-      syncDevStore('save');
+      env.saveDevStore?.('comments');
       const siblings = Array.from(memoryFallbackStore.values()).filter(
         (r) => r.parent_id === rootId && r.post_type !== 'boost' && ['published','pinned'].includes(r.status)
       );
@@ -565,7 +587,7 @@ export async function onRequest(context: {
     if (ownership.ownsComment(target)) {
       return jsonResponse(request, env, { ok: false, error: '不能 Boost 或追踪自己的 Gesture' }, { status: 403 });
     }
-    if (action === 'boost') return saveExplicitBoost(gestureId, payload.content, root.boost_limit ?? BOOST_LIMIT);
+    if (action === 'boost') return saveExplicitBoost(target, payload.content, root.boost_limit ?? BOOST_LIMIT);
 
     const userId = postAuthUser?.id || (isAdmin ? 'admin' : sessionToken || `vis_${clientIp}`);
     if (env.DB) {
@@ -649,7 +671,7 @@ export async function onRequest(context: {
     const { rx, totalLikes, newUserEmoji } = applyReactionMutation(row);
     row.likes_count = totalLikes;
     row.reactions = JSON.stringify(rx);
-    syncDevStore('save');
+    env.saveDevStore?.('comments');
 
     return jsonResponse(request, env, {
       ok: true,
@@ -710,7 +732,7 @@ export async function onRequest(context: {
     if (title !== undefined) row.title = title;
     row.edit_count = Number(row.edit_count || 0) + 1;
     row.updated_at = new Date().toISOString();
-    syncDevStore('save');
+    env.saveDevStore?.('comments');
     return jsonResponse(request, env, { ok: true, editCount: row.edit_count, message, title: row.title });
   }
 
@@ -749,7 +771,7 @@ export async function onRequest(context: {
       return jsonResponse(request, env, { ok: false, error: '无权删除此内容' }, { status: 403 });
     }
     row.status = 'deleted';
-    syncDevStore('save');
+    env.saveDevStore?.('comments');
     return jsonResponse(request, env, { ok: true });
   }
 

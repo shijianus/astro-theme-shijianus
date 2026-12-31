@@ -1,5 +1,6 @@
 ---
 import { siteConfig } from '../../config/site';
+import { albumImage, avatarImage, coverImage } from '../../lib/media-variants';
 
 interface Props {
   stats: {
@@ -25,7 +26,7 @@ const skillMarquee = [...siteConfig.home.hero.skillFlow, ...siteConfig.home.hero
     </div>
 
     <div class="author-img">
-      <img src={siteConfig.site.author.avatar} alt={siteConfig.site.author.name} loading="eager" />
+      <img src={avatarImage(siteConfig.site.author.avatar)} alt={siteConfig.site.author.name} loading="eager" decoding="async" />
       <span class="online-indicator" title={about.onlineStatus || "当前在线 · 持续构建中"}></span>
     </div>
 
@@ -139,7 +140,7 @@ const skillMarquee = [...siteConfig.home.hero.skillFlow, ...siteConfig.home.hero
           ))}
         </div>
       </div>
-      <img class="author-content-img" src="/media/shijianus/system.jpg" alt="career board" loading="lazy" />
+      <img class="author-content-img" src={coverImage('/media/shijianus/system.jpg', 1280)} alt="career board" loading="lazy" decoding="async" />
     </div>
   </div>
 
@@ -249,7 +250,7 @@ const skillMarquee = [...siteConfig.home.hero.skillFlow, ...siteConfig.home.hero
     </div>
 
     <div class="author-content-item myphoto">
-      <img class="author-content-img" src={siteConfig.site.author.cover} alt={about.photoTitle} loading="lazy" />
+      <img class="author-content-img" src={coverImage(siteConfig.site.author.cover, 1280)} alt={about.photoTitle} loading="lazy" decoding="async" />
       <div class="photo-overlay-tag">
         <span class="photo-icon">✦</span>
         <span>Clean Desk, Clear Mind · 工作台一角</span>
@@ -403,7 +404,7 @@ const skillMarquee = [...siteConfig.home.hero.skillFlow, ...siteConfig.home.hero
           <div class="vinyl-disc-container">
             <div class="vinyl-disc">
               <div class="vinyl-grooves"></div>
-              <img class="vinyl-cover" src={about.soundtrack?.cover || '/media/audio/covers/way_back_home.jpg'} alt="Record Cover" />
+              <img class="vinyl-cover" src={albumImage(about.soundtrack?.cover || '/media/audio/covers/way_back_home.jpg', 192)} alt="Record Cover" width="44" height="44" loading="lazy" decoding="async" />
               <div class="vinyl-center-hole"></div>
             </div>
             <div class="vinyl-stylus"></div>

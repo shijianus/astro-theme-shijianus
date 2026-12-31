@@ -1,5 +1,6 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
+import { fileURLToPath } from 'node:url';
 
 import react from '@astrojs/react';
 import node from '@astrojs/node';
@@ -30,6 +31,55 @@ function epocanvasBrandIntegration() {
           hasPrinted = true;
           printBrandBanner();
         }
+      },
+    },
+  };
+}
+
+// The official guestbook thread is load-bearing: `/guestbook/#gesture-pinned_welcome_official` has
+// to resolve on every `astro dev`, with or without the supervisor. Checking on every start and
+// restart means a regression is announced in the terminal instead of discovered in the browser.
+function guestbookSelfCheckIntegration() {
+  return {
+    name: 'guestbook-dev-self-check',
+    hooks: {
+      'astro:server:start': ({ address }) => {
+        const bind = address && typeof address === 'object' ? address : null;
+        const host = !bind?.address || bind.address === '0.0.0.0' || bind.address === '::'
+          ? '127.0.0.1'
+          : bind.address === '::1' ? '[::1]' : bind.address;
+        const port = bind?.port;
+        // Every path below leaves a line in the terminal: a silent skip would be the very blind spot this closes.
+        if (!port) {
+          console.warn(`[guestbook] self-check skipped: the dev server reported no port (${JSON.stringify(address)})`);
+          return;
+        }
+        const base = `http://${host}:${port}`;
+        const expectations = [
+          ['guestbook page', '/guestbook/', (res, body) => res.status === 200 && String(body).includes('id="guestbook-dashboard"')],
+          ['official thread', '/api/gestures?id=pinned_welcome_official&trackView=0', (res, body) => res.status === 200 && body?.ok === true && body?.gesture?.id === 'pinned_welcome_official'],
+          ['board list', '/api/comments?slug=guestbook&sort=new', (res, body) => res.status === 200 && body?.ok === true && Array.isArray(body?.comments)],
+        ];
+        void (async () => {
+          const failed = [];
+          for (const [label, route, passes] of expectations) {
+            try {
+              const res = await fetch(base + route, { signal: AbortSignal.timeout(180000) });
+              const isJson = (res.headers.get('content-type') || '').includes('application/json');
+              const body = isJson ? await res.json() : await res.text();
+              if (!passes(res, body)) {
+                failed.push(`${label} answered ${res.status} ${isJson ? JSON.stringify(body).slice(0, 100) : 'a non-JSON page'}`);
+              }
+            } catch (error) {
+              failed.push(`${label} is unreachable (${error.message})`);
+            }
+          }
+          if (failed.length) {
+            console.error(`[guestbook] SELF-CHECK FAILED on ${base}: ${failed.join('; ')}. Confirm with "node scripts/verify-guestbook-local.mjs", then serve through "npm run dev:stable".`);
+          } else {
+            console.log(`[guestbook] self-check passed on ${base}: page, official thread and board list answer.`);
+          }
+        })();
       },
     },
   };
@@ -412,7 +462,9 @@ function commentsDevIntegration() {
   return {
     name: 'comments-dev-middleware',
     hooks: {
-      'astro:server:setup': ({ server }) => {
+      'astro:server:setup': async ({ server }) => {
+        const { openGuestbookStore } = await import('./scripts/guestbook-dev-store.mjs');
+        const store = openGuestbookStore(server.config.root);
         server.middlewares.use(async (req, res, next) => {
           const rawUrl = req.url || '';
           const isCommentsApi = rawUrl === '/api/comments' || rawUrl.startsWith('/api/comments?') || rawUrl.startsWith('/api/comments/');
@@ -448,11 +500,14 @@ function commentsDevIntegration() {
               const { onRequest } = isGesturesApi
                 ? await import('./functions/api/gestures.ts')
                 : await import('./functions/api/comments.ts');
+              store.refill();
               const webRes = await onRequest({
                 request: webReq,
                 env: {
                   ...process.env,
+                  DB: undefined,
                   IS_DEV: 'true',
+                  saveDevStore: store.saveDevStore,
                   TELEGRAM_BOT_TOKEN: getEnvVar('TELEGRAM_BOT_TOKEN'),
                   TELEGRAM_CHAT_ID: getEnvVar('TELEGRAM_CHAT_ID'),
                   ADMIN_TOKEN: getEnvVar('ADMIN_TOKEN'),
@@ -703,7 +758,7 @@ function secureProtectedPostsIntegration() {
     name: 'secure-protected-posts',
     hooks: {
       'astro:build:done': async ({ dir }) => {
-        const outDir = dir instanceof URL ? dir.pathname : String(dir);
+        const outDir = dir instanceof URL ? fileURLToPath(dir) : String(dir);
         const postsDir = path.resolve(outDir, 'posts');
         if (!fs.existsSync(postsDir)) return;
 
@@ -826,6 +881,7 @@ export default defineConfig({
   },
   integrations: [
     epocanvasBrandIntegration(),
+    guestbookSelfCheckIntegration(),
     chronralAiDevIntegration(),
     stripeAndGeoDevIntegration(),
     commentsDevIntegration(),
@@ -833,7 +889,9 @@ export default defineConfig({
     authDevIntegration(),
     imageUploadDevIntegration(),
     secureProtectedPostsIntegration(),
-    react(),
+    // The ambient engine also runs from a plain Astro script, before island
+    // hydration installs React's development preamble. It needs no Fast Refresh.
+    react({ exclude: ['**/src/components/ThemeUniverse.tsx'] }),
     mdx(),
   ],
   markdown: {
@@ -880,7 +938,7 @@ export default defineConfig({
     server: {
       cors: true,
       watch: {
-        ignored: ['**/.comments-dev.json', '**/.boosts-dev.json'],
+        ignored: ['**/.comments-dev.json*', '**/.boosts-dev.json*'],
       },
       headers: {
         'Access-Control-Allow-Origin': '*',

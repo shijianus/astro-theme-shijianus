@@ -2553,6 +2553,55 @@ section[data-footnotes] li.footnote-target-active {
   background: #000000;
 }
 
+.article-video {
+  display: block;
+  text-align: center;
+  background: var(--card-bg);
+}
+
+.article-video > .article-video__load,
+.article-video > iframe,
+.article-body.post-content .article-video > iframe {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  aspect-ratio: 16 / 9;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  color: #fff;
+  background: #111827;
+}
+
+.article-video > .article-video__load {
+  padding: 1rem;
+  font: inherit;
+  cursor: pointer;
+}
+
+.article-video__load::before {
+  content: '';
+  display: block;
+  width: 0;
+  margin: 0 auto 1rem;
+  border-block: 0.8rem solid transparent;
+  border-inline-start: 1.3rem solid currentColor;
+}
+
+.article-video__load:focus-visible,
+.article-video > iframe:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: -6px;
+}
+
+.article-video > a {
+  display: inline-block;
+  padding: 0.55rem 1rem;
+  font-size: 0.92rem;
+  text-decoration: underline;
+}
+
 /* Default single-video-per-row layout */
 .video-grid {
   display: flex;
@@ -5189,9 +5238,9 @@ body.mindmap-fullscreen-active {
   }
 }
 
-/* Smooth fade-in transition for active article translation variant */
-.article-translation-variant {
-  animation: variantFadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+/* Keep the server-rendered article on the normal scrolling layer. */
+.article-translation-variant.is-new-translation {
+  animation: variantFadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @keyframes variantFadeIn {
@@ -6603,6 +6652,22 @@ psw.is-visible {
 .ms-forms-receipt__step[data-state='warn'] { color: #d97706; }
 .ms-forms-receipt__step[data-state='fail'] { color: #dc2626; }
 .ms-forms-receipt__step[data-state='pending'] { color: var(--msf-teal); }
+
+/* Keep long showcases readable immediately. These independent blocks retain
+   their DOM and are rendered by the browser as they approach the viewport;
+   deep formulas do not request fonts or lay out thousands of children at boot.
+   Remember measured heights when the reader scrolls back. */
+@supports (content-visibility: auto) {
+  #article-container :is(.article-tabs, .article-dropdown-switcher, .article-chat, .chat-dialogue, .video-embed-card, .article-audio-card, .hexo-gallery, .article-accordion-group, .code-block-shell, pre.astro-code, .katex-display),
+  #article-container p:has(.katex) {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 280px;
+  }
+  #article-container :is(.article-audio-card, .katex-display),
+  #article-container p:has(.katex) {
+    contain-intrinsic-size: auto 100px;
+  }
+}
 
 @media (max-width: 640px) {
   .ms-forms-header,

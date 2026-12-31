@@ -14,6 +14,7 @@ export type D1PreparedStatement = {
 
 export type D1DatabaseLike = {
   prepare: (query: string) => D1PreparedStatement;
+  batch: (statements: ReturnType<D1PreparedStatement['bind']>[]) => Promise<D1StatementResult[]>;
 };
 
 export type AiBindingLike = {
@@ -83,6 +84,10 @@ export type AppEnv = {
   EPOMAIL_CLIENT_SECRET?: string;
   EPOMAIL_REDIRECT_URI?: string;
   ADMIN_TOKEN?: string;
+  // "true" whenever the functions run locally: the dev middleware, wrangler or a test harness.
+  IS_DEV?: string;
+  GUESTBOOK_SEED?: 'off';
+  saveDevStore?: (store: 'comments' | 'boosts') => void;
   IMAGE_HOST_URL?: string;
   IMAGE_HOST_TOKEN?: string;
 };

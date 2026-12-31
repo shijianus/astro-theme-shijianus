@@ -77,11 +77,10 @@ await withGuestbook(async ({ page, ctx, base, add, errors }) => {
       const { x, y, width, height } = element.getBoundingClientRect();
       return { x, y, width, height };
     })), floorActions);
-    for (const [index, row] of columns.entries()) {
+    for (const row of columns) {
       assert.ok(row.every((action) => action.y === row[0].y && action.height === 44), 'Post actions share one row');
       assert.equal(row[1].x - row[0].x, 44);
-      const hasBoost = await page.locator((index === 0 ? '#floor-1' : '#floor-2') + ' .gd-boost-trigger').count();
-      assert.equal(row[2].x - row[1].x, hasBoost ? 132 : 88);
+      assert.equal(row[2].x - row[1].x, 88);
     }
     const layout = await page.evaluate(() => {
       const viewport = document.documentElement.clientWidth;

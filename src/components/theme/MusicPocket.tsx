@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { convertText, type LocaleVariant } from '../../lib/client-locale';
+import { albumImage } from '../../lib/media-variants';
 import {
   parseHighPrecisionLrc,
   parseLrc,
@@ -101,7 +102,7 @@ const DEFAULT_SCREEN_LYRIC_SETTINGS: ScreenLyricSettings = {
 
 const QUICK_TAGS = ['流行热歌', '周杰伦', '陈奕迅', '赛博纯音', '治愈老歌', 'ACG动漫', 'Lo-Fi', '精选本地'];
 
-const DEFAULT_TRACKS: (MusicTrack & { lrc: string })[] = [
+const DEFAULT_TRACKS: MusicTrack[] = [
   {
     id: 'local-way-back-home',
     name: 'Way Back Home',
@@ -112,76 +113,6 @@ const DEFAULT_TRACKS: (MusicTrack & { lrc: string })[] = [
     coverUrl: '/media/audio/covers/way_back_home.jpg',
     lyricId: '863046037',
     urlId: '/media/audio/WayBackHome.flac',
-    lrc: `[00:00.00] 作词 : 李智慧/JQ
-[00:00.09] 作曲 : SHAUN
-[00:00.18] 编曲 : SHAUN
-[00:00.28]<0.28,0.68>멈춘 <0.96,0.62>시간 <1.58,0.72>속
-[00:02.36]<2.36,0.60>잠든 <2.96,0.52>너를 <3.48,0.92>찾아가
-[00:05.17]<5.17,0.60>아무리 <5.77,0.85>막아도
-[00:06.93]<6.93,0.70>결국 <7.63,0.60>너의 <8.23,0.95>곁인 걸
-[00:09.60]<9.60,0.50>길고 <10.10,0.50>긴 <10.60,0.80>여행을 <11.40,0.88>끝내
-[00:12.34]<12.34,0.60>이젠 <12.94,1.25>돌아가
-[00:14.80]<14.80,0.80>너라는 <15.60,0.85>집으로
-[00:16.50]<16.50,0.60>지금 <17.10,0.75>다시
-[00:17.97]<17.97,0.60>way <18.57,0.60>back <19.17,1.80>home
-[00:39.33]아무리 힘껏 닫아도
-[00:41.75]다시 열린 서랍 같아
-[00:44.36]하늘로 높이 날린 넌
-[00:46.12]자꾸 내게 되돌아와
-[00:49.02]힘들게 삼킨 이별도
-[00:51.40]다 그대로인 걸
-[00:53.48]oh oh oh
-[00:57.46]수없이 떠난 길 위에서
-[00:59.94]난 너를 발견하고
-[01:02.39]비우려 했던 맘은 또
-[01:04.62]이렇게 너로 차올라
-[01:07.06]발걸음의 끝에
-[01:09.14]늘 니가 부딪혀
-[01:11.58]그만
-[01:14.16]그만
-[01:17.05]멈춘 시간 속
-[01:18.82]잠든 너를 찾아가
-[01:21.24]아무리 막아도
-[01:23.64]결국 너의 곁인 걸
-[01:25.70]길고 긴 여행을 끝내
-[01:29.15]이젠 돌아가
-[01:31.09]너라는 집으로
-[01:33.29]지금 다시
-[01:34.86]way back home
-[01:55.40]조용히 잠든 방을 열어
-[01:57.73]기억을 꺼내 들어
-[02:00.07]부서진 시간 위에서
-[02:02.18]선명히 너는 떠올라
-[02:04.33]길 잃은 맘 속에
-[02:07.20]널 가둔 채 살아
-[02:09.24]그만
-[02:11.67]그만
-[02:14.72]멈춘 시간 속
-[02:16.41]잠든 너를 찾아가
-[02:19.08]아무리 막아도
-[02:21.12]결국 너의 곁인 걸
-[02:23.67]길고 긴 여행을 끝내
-[02:26.44]이젠 돌아가
-[02:28.37]너라는 집으로
-[02:31.16]지금 다시
-[02:32.36]way back home
-[02:34.72]세상을 뒤집어
-[02:36.86]찾으려 해
-[02:39.05]오직 너로 완결된
-[02:41.19]이야기를
-[02:44.09]모든 걸 잃어도
-[02:49.04]난 너 하나면 돼
-[03:03.58]빛이 다 꺼진 여기
-[03:05.26]나를 안아줘
-[03:12.14]눈을 감으면
-[03:14.27]소리 없이 밀려와
-[03:16.50]이 마음 그 위로
-[03:18.99]넌 또 한 겹 쌓여가
-[03:21.51]내겐 그 누구도 아닌
-[03:24.49]니가 필요해
-[03:26.61]돌아와 내 곁에
-[03:28.74]그날까지
-[03:30.15]I’m not done`,
   },
   {
     id: 'local-kanojo',
@@ -193,36 +124,6 @@ const DEFAULT_TRACKS: (MusicTrack & { lrc: string })[] = [
     coverUrl: '/media/audio/covers/kanojo_wa_tabi_ni_deru.jpg',
     lyricId: '509106775',
     urlId: '/media/audio/彼女は旅に出る.mp3',
-    lrc: `[00:00.00] 作词 : 鎖那
-[00:01.00] 作曲 : 鎖那
-[00:02.00] 编曲 : Misumi
-[00:15.11]白昼夢 繋いでいて
-[00:18.83]優しいの 冷たいの
-[00:22.57]最終章 詰め込んでね
-[00:26.37]どこへいこう どこへいこう
-[00:30.02]あ、あ、あたしの黒猫はしゃべらないままだな
-[00:37.55]ママホウキの乗り方も教えてくれなかった
-[00:45.11]飛び出していった きみは帰らない
-[00:47.50]重ねた手と手 掛け違えたボタンも
-[00:52.53]汚いくらいに 思い出になるよ
-[00:55.87]飽きちゃったラムネ頬張ってみたけど
-[00:59.20]バイバイ
-[01:32.04]満天の宇宙(ソラ) 昇っていくきみの
-[01:35.46]願いは叶ったの？
-[01:38.78]掴み損ねた泡になるみたいに
-[01:42.87]まだ飛べないままでいるんだ
-[01:46.44]Take me with you！
-[01:53.96]Take me with you！
-[02:01.85]白昼夢 繋いでいて
-[02:05.89]優しいの 冷たいの
-[02:09.38]最终章 詰め込んでね
-[02:13.38]どこへいこう どこへいこう
-[02:16.77]あ、あ、あたしの黒猫は喋らないままだな
-[02:24.38]パパ明日は晴れるかな？待つのはもうやめたの
-[02:33.67]追いかけていった もうね戻れない
-[02:36.22]離れた手と手 すり切れた心にも
-[02:41.26]神様もきっと知らない涙 星屑のシャワー
-[02:46.22]さよならした バイバイ！`,
   },
   {
     id: 'local-irony',
@@ -234,77 +135,6 @@ const DEFAULT_TRACKS: (MusicTrack & { lrc: string })[] = [
     coverUrl: '/media/audio/covers/irony_scop.jpg',
     lyricId: '31421442',
     urlId: '/media/audio/アイロニ.mp3',
-    lrc: `[00:00.00] 作词 : すこっぷ
-[00:00.37] 作曲 : すこっぷ
-[00:00.75]少し歩き疲れたんだ
-[00:03.34]少し歩き疲れたんだ
-[00:06.05]月並みな表現だけど
-[00:08.23]人生とかいう長い道を
-[00:11.44]少し休みたいんだ
-[00:13.94]少し休みたいんだけど
-[00:16.81]時間は刻一刻残酷と
-[00:19.67]私を 引っぱっていくんだ
-[00:38.18]うまくいきそうなんだけど
-[00:40.76]うまくいかないことばかりで
-[00:43.39]迂闊にも泣いてしまいそうになる
-[00:46.09]情けない本当にな
-[00:48.93]惨めな気持ちなんか
-[00:51.19]嫌というほど味わってきたし
-[00:54.13]とっくに悔しさなんてものは
-[00:56.84]捨ててきたはずなのに
-[00:59.72]絶望抱くほど
-[01:01.01]悪いわけじゃないけど
-[01:02.39]欲しいものは
-[01:03.19]いつも少し手には届かない
-[01:04.91]そんな半端だとねなんか
-[01:07.51]期待してしまうから
-[01:11.46]それならもういっそのこと
-[01:15.00]ドン底まで突き落としてよ
-[01:20.84]答えなんて言われたって
-[01:23.47]人によってすり替わってって
-[01:26.04]だから絶対なんて絶対
-[01:28.50]信じらんないよねぇ
-[01:31.50]苦しみって誰にもあるって
-[01:33.71]そんなのわかってるから何だって
-[01:36.76]なら笑って済ませばいいの？
-[01:39.16]もうわかんないよバカ！
-[01:52.83]散々言われてきたくせに
-[01:55.53]なんだまんざらでもないんだ
-[01:58.14]簡単に考えたら楽なことも
-[02:01.06]難関に考えてたんだ
-[02:03.48]段々と色々めんどくなってもう
-[02:06.38]淡々と終わらせちゃおうか
-[02:08.88]「病んだ？」とかもう嫌になったから
-[02:11.56]やんわりと終わればもういいじゃんか
-[02:14.42]夢だとか希望とか
-[02:15.69]生きてる意味とか
-[02:17.06]別にそんなものはさして
-[02:18.21]必要ないから
-[02:19.55]具体的でわかりやすい
-[02:22.24]機会をください
-[02:26.24]泣き場所探すうちに
-[02:29.88]もう泣き疲れちゃったよ
-[02:35.31]きれいごとって嫌いだって
-[02:38.11]期待しちゃっても形になんなくて
-[02:40.74]「星が僕ら見守って」って
-[02:43.22]夜しかいないじゃん　ねぇ
-[02:46.08]君のその優しいとこ
-[02:48.77]不覚にも求めちゃうから
-[02:51.41]この心やらかいとこ
-[02:53.90]もう触んないで　ヤダ！
-[03:17.94]もうほっといて
-[03:20.69]もう置いてって
-[03:23.15]汚れきったこの道は
-[03:25.91]もう変わんないよ嗚呼
-[03:30.19]疲れちゃって弱気になって
-[03:32.78]逃げ出したって無駄なんだって
-[03:35.35]だから内面耳塞いで
-[03:37.80]もう最低だって泣いて
-[03:40.61]人生って何なのって
-[03:43.40]わかんなくても生きてるだけで
-[03:46.24]幸せって思えばいいの？
-[03:48.50]もうわかんないよバカ！
-[03:57.11]終わり`,
   },
 ];
 
@@ -442,18 +272,51 @@ function computeActiveLineProgress(
   return { progress: pct };
 }
 
-async function fetchJson<T>(url: string): Promise<T> {
+type PlaybackState = {
+  queue: MusicTrack[];
+  currentIndex: number;
+  volume: number;
+  playMode: 'loop' | 'single' | 'shuffle';
+};
+
+function isTrackList(value: unknown): value is MusicTrack[] {
+  return Array.isArray(value) && value.length > 0 && value.every((track) =>
+    track && typeof track.id === 'string' && track.id && typeof track.name === 'string' &&
+    typeof track.artist === 'string' && typeof track.source === 'string' &&
+    [track.album, track.coverUrl, track.urlId, track.lyricId, track.lrc].every((v) => v == null || typeof v === 'string'),
+  );
+}
+
+// This island is client-only. Read once before showing the cover or enabling writes.
+function readPlaybackState(): PlaybackState {
+  const state: PlaybackState = { queue: DEFAULT_TRACKS, currentIndex: 0, volume: 0.85, playMode: 'loop' };
+  if (typeof window === 'undefined') return state;
+  try {
+    const saved = JSON.parse(window.localStorage.getItem(STORAGE_KEY) || '{}');
+    if (isTrackList(saved.queue)) state.queue = saved.queue;
+    if (Number.isInteger(saved.currentIndex) && saved.currentIndex >= 0 && saved.currentIndex < state.queue.length) {
+      state.currentIndex = saved.currentIndex;
+    }
+    if (Number.isFinite(saved.volume) && saved.volume >= 0 && saved.volume <= 1) state.volume = saved.volume;
+    if (['loop', 'single', 'shuffle'].includes(saved.playMode)) state.playMode = saved.playMode;
+  } catch {}
+  return state;
+}
+
+async function fetchJson<T>(url: string, signal?: AbortSignal): Promise<T> {
   const response = await fetch(url, {
+    signal,
     headers: {
       Accept: 'application/json',
       'X-Shijianus-Device-Id': getDeviceId(),
     },
   });
-  const payload = await response.json();
-  if (!response.ok) {
-    throw new Error((payload as any)?.error || `request failed: ${response.status}`);
+  // A missing dev/static API can return a full HTML error page instead of JSON.
+  if (!response.ok || response.headers.get('content-type')?.includes('text/html')) {
+    void response.body?.cancel().catch(() => {});
+    throw new Error(`request failed: ${response.status}`);
   }
-  return payload as T;
+  return response.json() as Promise<T>;
 }
 
 export function MusicPocket({ apiBase }: Props) {
@@ -533,18 +396,15 @@ export function MusicPocket({ apiBase }: Props) {
   const t = useCallback((text: string) => convertText(text, localeVariant), [localeVariant]);
 
   // 1. 显隐控制 (默认显示，受右侧边栏管理按键控制隐藏)
-  const [visible, setVisible] = useState(true);
+  const [visible, setVisible] = useState(() => {
+    try {
+      return window.localStorage.getItem(VISIBLE_STORAGE_KEY) !== 'false';
+    } catch {
+      return true;
+    }
+  });
 
   useEffect(() => {
-    try {
-      const saved = window.localStorage.getItem(VISIBLE_STORAGE_KEY);
-      if (saved === 'false') {
-        setVisible(false);
-      } else {
-        setVisible(true);
-      }
-    } catch {}
-
     const handleTogglePocket = (e: Event) => {
       const detail = (e as CustomEvent<{ visible?: boolean }>).detail;
       if (detail && typeof detail.visible === 'boolean') {
@@ -660,8 +520,11 @@ export function MusicPocket({ apiBase }: Props) {
 
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<MusicTrack[]>([]);
-  const [queue, setQueue] = useState<MusicTrack[]>(DEFAULT_TRACKS);
-  const [currentIndex, setCurrentIndex] = useState(0);
+  const [playback, setPlayback] = useState(readPlaybackState);
+  const { queue, currentIndex, volume, playMode } = playback;
+  const lastSavedPlayback = useRef(playback);
+  const playlistRequest = useRef<AbortController | null>(null);
+  const [activated, setActivated] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const [loading, setLoading] = useState(false);
   const [toast, setToast] = useState('');
@@ -669,9 +532,7 @@ export function MusicPocket({ apiBase }: Props) {
   // Audio timeline & volume
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
-  const [volume, setVolume] = useState(0.85);
   const [isMuted, setIsMuted] = useState(false);
-  const [playMode, setPlayMode] = useState<'loop' | 'single' | 'shuffle'>('loop');
 
   // Real Audio App Utility States: Favorites, Sleep Timer, Playback Rate
   const [favorites, setFavorites] = useState<string[]>([]);
@@ -680,12 +541,14 @@ export function MusicPocket({ apiBase }: Props) {
   const [playbackRate, setPlaybackRate] = useState<number>(1.0);
 
   // Lyrics
-  const initialLyricResult = useMemo(() => parseHighPrecisionLrc(DEFAULT_TRACKS[0]?.lrc || ''), []);
-  const [rawLyric, setRawLyric] = useState(DEFAULT_TRACKS[0]?.lrc || '');
-  const [parsedLyrics, setParsedLyrics] = useState<LyricLine[]>(initialLyricResult.lines);
-  const [lyricSyncType, setLyricSyncType] = useState<LyricSyncType>(initialLyricResult.syncType);
-  const parsedLyricsRef = useRef<LyricLine[]>(initialLyricResult.lines);
-  const lyricSyncTypeRef = useRef<LyricSyncType>(initialLyricResult.syncType);
+  const lyricRequest = useRef<AbortController | null>(null);
+  const retryLyrics = useRef(false);
+  const [lyricAttempt, setLyricAttempt] = useState(0);
+  const [rawLyric, setRawLyric] = useState('');
+  const [parsedLyrics, setParsedLyrics] = useState<LyricLine[]>([]);
+  const [lyricSyncType, setLyricSyncType] = useState<LyricSyncType>('line');
+  const parsedLyricsRef = useRef(parsedLyrics);
+  const lyricSyncTypeRef = useRef(lyricSyncType);
   const [activeLyricIndex, setActiveLyricIndex] = useState(-1);
   const activeLyricIndexRef = useRef(-1);
 
@@ -715,6 +578,14 @@ export function MusicPocket({ apiBase }: Props) {
     }
     return `${apiBase}/music/stream?id=${encodeURIComponent(track.id)}&source=${encodeURIComponent(track.source || 'netease')}&quality=320`;
   }, [apiBase]);
+
+  const prepareTrack = useCallback((audio: HTMLAudioElement, track: MusicTrack) => {
+    const src = resolveTrackAudioSrc(track);
+    // The DOM property URL-encodes local filenames; compare the attribute before reloading.
+    if (!audio.error && (audio.getAttribute('src') === src || audio.src === src || audio.src.endsWith(src))) return;
+    audio.src = src;
+    audio.load();
+  }, [resolveTrackAudioSrc]);
 
   const showToast = useCallback((message: string) => {
     if (typeof window !== 'undefined') {
@@ -893,6 +764,8 @@ export function MusicPocket({ apiBase }: Props) {
 
       setIsSonicConnected(true);
       sonicLinkRef.current = true;
+      playlistRequest.current?.abort();
+      if (payload.track || payload.lyrics) lyricRequest.current?.abort();
       setVisible(true);
       if (payload.open === true) {
         setOpen(true);
@@ -913,17 +786,12 @@ export function MusicPocket({ apiBase }: Props) {
           lrc: payload.lyrics?.lrc || undefined,
         };
 
-        setQueue((prevQueue) => {
-          const existingIdx = prevQueue.findIndex((item) => String(item.id) === String(sonicTrack.id));
-          if (existingIdx !== -1) {
-            const updated = [...prevQueue];
-            updated[existingIdx] = { ...updated[existingIdx], ...sonicTrack };
-            setCurrentIndex(existingIdx);
-            return updated;
-          } else {
-            setCurrentIndex(0);
-            return [sonicTrack, ...prevQueue];
-          }
+        setPlayback((prev) => {
+          const index = prev.queue.findIndex((item) => item.id === sonicTrack.id);
+          if (index === -1) return { ...prev, queue: [sonicTrack, ...prev.queue], currentIndex: 0 };
+          const queue = [...prev.queue];
+          queue[index] = { ...queue[index], ...sonicTrack };
+          return { ...prev, queue, currentIndex: index };
         });
 
         const audio = audioRef.current;
@@ -1230,76 +1098,76 @@ export function MusicPocket({ apiBase }: Props) {
     };
   }, [open, isPlaying, activeTab, isMuted, volume]);
 
-  // Load initial playlist
+  // Only the provisional local queue can be replaced. Restores, edits and Sonic own theirs.
+  const trackSelected = useRef(false);
   const loadInitialPlaylist = useCallback(async () => {
+    if (queue !== DEFAULT_TRACKS || playlistRequest.current || sonicLinkRef.current) return;
+    const controller = new AbortController();
+    playlistRequest.current = controller;
+    const timeout = window.setTimeout(() => controller.abort(), 12000);
     try {
-      const payload = await fetchJson<{ ok: boolean; tracks: MusicTrack[] }>(`${apiBase}/music/playlist`);
-      if (payload.ok && Array.isArray(payload.tracks) && payload.tracks.length > 0) {
-        setQueue(payload.tracks);
-        setCurrentIndex(0);
-      }
+      const payload = await fetchJson<{ ok: boolean; tracks: MusicTrack[] }>(`${apiBase}/music/playlist`, controller.signal);
+      if (controller.signal.aborted || sonicLinkRef.current || !payload?.ok || !isTrackList(payload.tracks)) return;
+      const tracks = payload.tracks;
+      const preserveTrack = trackSelected.current;
+      setPlayback((prev) => {
+        if (prev.queue !== DEFAULT_TRACKS) return prev;
+        if (!preserveTrack && prev.currentIndex === 0) return { ...prev, queue: tracks };
+        // A play/seek may have happened during the request. Keep its exact source and position.
+        const current = prev.queue[prev.currentIndex];
+        const index = tracks.findIndex((track) => track.id === current.id && track.source === current.source);
+        if (index < 0) return prev;
+        const queue = [...tracks];
+        queue[index] = current;
+        return { ...prev, queue, currentIndex: index };
+      });
     } catch {
-      // 离线环境自动回退到 DEFAULT_TRACKS
-      setQueue(DEFAULT_TRACKS);
-      setCurrentIndex(0);
+      // The local queue is already usable. Retry on the next interaction, never on a timer.
+    } finally {
+      window.clearTimeout(timeout);
+      if (playlistRequest.current === controller) playlistRequest.current = null;
     }
-  }, [apiBase]);
+  }, [apiBase, queue]);
 
-  // Restore saved state on mount
+  useEffect(() => () => {
+    playlistRequest.current?.abort();
+    playlistRequest.current = null;
+  }, [apiBase, queue]);
+
+  const retryFailedLyrics = useCallback(() => {
+    if (!retryLyrics.current) return;
+    retryLyrics.current = false;
+    setLyricAttempt((attempt) => attempt + 1);
+  }, []);
+
   useEffect(() => {
-    let hasLoadedQueue = false;
-    try {
-      const raw = window.localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw) as {
-          queue?: MusicTrack[];
-          currentIndex?: number;
-          currentTime?: number;
-          volume?: number;
-          playMode?: 'loop' | 'single' | 'shuffle';
-        };
-        if (Array.isArray(parsed.queue) && parsed.queue.length > 0) {
-          setQueue(parsed.queue);
-          if (typeof parsed.currentIndex === 'number' && parsed.currentIndex >= 0 && parsed.currentIndex < parsed.queue.length) {
-            setCurrentIndex(parsed.currentIndex);
-          } else {
-            setCurrentIndex(0);
-          }
-          if (typeof parsed.volume === 'number') {
-            setVolume(parsed.volume);
-          }
-          if (parsed.playMode) {
-            setPlayMode(parsed.playMode);
-          }
-          hasLoadedQueue = true;
-        }
-      }
-    } catch {}
+    if (open || isPlaying || showScreenLyric) setActivated(true);
+  }, [open, isPlaying, showScreenLyric]);
 
-    try {
-      const savedFavs = window.localStorage.getItem(FAVORITES_KEY);
-      if (savedFavs) {
-        setFavorites(JSON.parse(savedFavs));
-      }
-    } catch {}
+  useEffect(() => {
+    if (open) void loadInitialPlaylist();
+  }, [open, loadInitialPlaylist]);
 
-    if (!hasLoadedQueue) {
-      void loadInitialPlaylist();
-    }
-  }, [loadInitialPlaylist]);
+  useEffect(() => {
+    if (open) retryFailedLyrics();
+  }, [open, retryFailedLyrics]);
 
-  // Save state on change
   useEffect(() => {
     try {
-      const stateToSave = {
-        queue,
-        currentIndex,
-        volume,
-        playMode,
-      };
+      const savedFavs = JSON.parse(window.localStorage.getItem(FAVORITES_KEY) || '[]');
+      if (Array.isArray(savedFavs)) setFavorites(savedFavs);
+    } catch {}
+  }, []);
+
+  useEffect(() => {
+    if (lastSavedPlayback.current === playback) return;
+    lastSavedPlayback.current = playback;
+    try {
+      // Keep preferences and the local selection without turning a failed fetch into a saved playlist.
+      const stateToSave = { ...playback, queue: queue === DEFAULT_TRACKS ? undefined : queue };
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(stateToSave));
     } catch {}
-  }, [queue, currentIndex, volume, playMode]);
+  }, [playback, queue]);
 
   // Playback Rate Effect
   useEffect(() => {
@@ -1324,6 +1192,7 @@ export function MusicPocket({ apiBase }: Props) {
     };
 
     const onPlay = () => {
+      trackSelected.current = true;
       audioClockRef.current.anchorAudioTime = audio.currentTime;
       audioClockRef.current.anchorPerfTime = performance.now();
       audioClockRef.current.playbackRate = audio.playbackRate || 1;
@@ -1396,8 +1265,11 @@ export function MusicPocket({ apiBase }: Props) {
 
     const onGlobalSeek = (e: Event) => {
       const custom = e as CustomEvent<{ time: number }>;
-      if (typeof custom.detail?.time === 'number') {
+      if (typeof custom.detail?.time === 'number' && Number.isFinite(custom.detail.time)) {
         const t = custom.detail.time;
+        trackSelected.current = true;
+        setActivated(true);
+        if (currentTrack && currentTrack.source !== 'sonic') prepareTrack(audio, currentTrack);
         lastSeekTimeRef.current = performance.now();
         audioClockRef.current.anchorAudioTime = t;
         audioClockRef.current.anchorPerfTime = performance.now();
@@ -1438,7 +1310,7 @@ export function MusicPocket({ apiBase }: Props) {
       audio.removeEventListener('error', onError);
       window.removeEventListener('shijianus:music-seek', onGlobalSeek);
     };
-  }, [queue, currentIndex, playMode, sleepTimer, ensureAudioContext]);
+  }, [queue, currentIndex, playMode, sleepTimer, ensureAudioContext, prepareTrack, isSonicConnected, sendPocketCommand]);
 
   // Volume sync
   useEffect(() => {
@@ -1447,63 +1319,35 @@ export function MusicPocket({ apiBase }: Props) {
     }
   }, [volume, isMuted]);
 
-  // Track change & stream loading
+  // Prepare only the selected track on first use. Playback stays in the gesture handlers.
   useEffect(() => {
-    if (!currentTrack || !audioRef.current) return;
-    if (currentTrack.source === 'sonic') {
-      // Sonic audio & lyrics pipelines are managed directly by handleSonicSyncPayload
-      return;
+    if (activated && currentTrack && currentTrack.source !== 'sonic' && audioRef.current) {
+      prepareTrack(audioRef.current, currentTrack);
     }
-    const audio = audioRef.current;
+  }, [activated, currentTrack, prepareTrack]);
 
-    const targetSrc = resolveTrackAudioSrc(currentTrack);
-    const currentSrc = audio.src;
-    const isSameSrc = currentSrc === targetSrc || currentSrc.endsWith(targetSrc);
-
-    if (!isSameSrc) {
-      audio.src = targetSrc;
-      audio.load();
-    }
-
-    if (isPlaying) {
-      audio.play().catch((err) => {
-        if (err?.name === 'AbortError') return;
-        console.warn('Audio play interrupted or failed:', err);
-        setIsPlaying(false);
-      });
-    }
-
-    // 1. 本地歌曲先存本地模板即时渲染（便于离线懒加载与零等待无缝过渡）
-    const localMatch = DEFAULT_TRACKS.find((t) => t.id === currentTrack.id);
-    const fallbackLrc = currentTrack.lrc || localMatch?.lrc || '';
-    if (fallbackLrc) {
-      const parsedData = parseHighPrecisionLrc(fallbackLrc);
-      const normalized = normalizeLyricLines(parsedData.lines);
-      setRawLyric(fallbackLrc);
-      setLyricSyncType(parsedData.syncType);
-      lyricSyncTypeRef.current = parsedData.syncType;
+  // An unchanged local track must still load its lyrics on first activation.
+  useEffect(() => {
+    if (!activated || !currentTrack || currentTrack.source === 'sonic') return;
+    const controller = new AbortController();
+    const { signal } = controller;
+    lyricRequest.current = controller;
+    retryLyrics.current = false;
+    const localMatch = DEFAULT_TRACKS.find((track) => track.id === currentTrack.id);
+    let fallbackLrc = currentTrack.lrc || '';
+    const applyLyrics = (text: string, syncType: LyricSyncType, lines: LyricLine[]) => {
+      if (signal.aborted) return;
+      const normalized = normalizeLyricLines(lines);
+      const index = findActiveLyricIndex(audioRef.current?.currentTime || 0, normalized);
+      setRawLyric(text);
+      setLyricSyncType(syncType);
+      lyricSyncTypeRef.current = syncType;
       setParsedLyrics(normalized);
       parsedLyricsRef.current = normalized;
-      setActiveLyricIndex(-1);
-      activeLyricIndexRef.current = -1;
-    } else {
-      setRawLyric('');
-      setParsedLyrics([]);
-      parsedLyricsRef.current = [];
-      setLyricSyncType('line');
-      lyricSyncTypeRef.current = 'line';
-      setActiveLyricIndex(-1);
-      activeLyricIndexRef.current = -1;
-    }
+      setActiveLyricIndex(index);
+      activeLyricIndexRef.current = index;
+    };
 
-    // 2. 无论是否为本地歌曲，优先使用 API 接入实际的高精度歌词跟随效果！
-    let isCancelled = false;
-    if (currentTrack.source === 'sonic' && parsedLyricsRef.current.length > 0) {
-      // Sonic 原生逐字高精歌词已通过全链路同步直接注入，保持当前歌词链路不中断
-      return () => {
-        isCancelled = true;
-      };
-    }
     const lyricId = currentTrack.lyricId || localMatch?.lyricId || (currentTrack.source !== 'local' ? currentTrack.id : '');
     const songTitle = currentTrack.name || localMatch?.name || '';
     const songArtist = currentTrack.artist || localMatch?.artist || '';
@@ -1516,99 +1360,62 @@ export function MusicPocket({ apiBase }: Props) {
     if (songArtist) params.set('artist', songArtist);
     const queryStr = params.toString();
 
+    let localParsed: ReturnType<typeof parseHighPrecisionLrc> | undefined;
     const fetchLyricWithFallback = async () => {
-      // 1. 本地/当前站点 API 检索
-      try {
-        const res = await fetchJson<{
-          ok: boolean;
-          syncType?: LyricSyncType;
-          lines?: LyricLine[];
-          elrc?: string;
-          ttml?: string;
-          lyric?: string;
-          lrc?: string;
-          rawLyric?: string;
-        }>(`${apiBase}/music/lyric?${queryStr}&format=json`);
-        if (res.ok) {
-          if (res.elrc) {
-            const parsedData = parseHighPrecisionLrc(res.elrc);
-            if (parsedData.lines.length > 0) {
-              return {
-                text: res.elrc,
-                syncType: parsedData.syncType,
-                lines: parsedData.lines,
-              };
-            }
-          }
-          if (Array.isArray(res.lines) && res.lines.length > 0) {
-            return {
-              text: res.elrc || res.rawLyric || res.lyric || res.lrc || '',
-              syncType: res.syncType || 'line',
-              lines: normalizeLyricLines(res.lines),
-            };
-          }
-          const raw = res.elrc || res.rawLyric || res.lyric || res.lrc || '';
-          if (raw) {
-            const parsedData = parseHighPrecisionLrc(raw);
-            return { text: raw, syncType: parsedData.syncType, lines: normalizeLyricLines(parsedData.lines) };
-          }
+      if (!fallbackLrc) applyLyrics('', 'line', []);
+      if (!fallbackLrc && localMatch) {
+        try {
+          const { localLyrics } = await import('../../data/music-pocket-lyrics');
+          fallbackLrc = localLyrics[localMatch.id] || '';
+        } catch {
+          // A failed chunk must not block the API or leave a rejected promise cached here.
         }
-      } catch {}
-
-      // 2. CFSolara 官方全网高精歌词引擎微服务自动回退兜底 (/api/lyric)
-      try {
-        const cfSolaraUrl = `https://cfsolara-dho.pages.dev/api/lyric?${queryStr}&format=json`;
-        const cfRes = await fetchJson<{
-          ok: boolean;
-          syncType?: LyricSyncType;
-          lines?: LyricLine[];
-          elrc?: string;
-          ttml?: string;
-          lyric?: string;
-          rawLyric?: string;
-        }>(cfSolaraUrl);
-        if (cfRes.ok) {
-          if (cfRes.elrc) {
-            const parsedData = parseHighPrecisionLrc(cfRes.elrc);
-            if (parsedData.lines.length > 0) {
-              return {
-                text: cfRes.elrc,
-                syncType: parsedData.syncType,
-                lines: parsedData.lines,
-              };
-            }
-          }
-          if (Array.isArray(cfRes.lines) && cfRes.lines.length > 0) {
-            return {
-              text: cfRes.elrc || cfRes.rawLyric || cfRes.lyric || '',
-              syncType: cfRes.syncType || 'line',
-              lines: normalizeLyricLines(cfRes.lines),
-            };
-          }
-          const raw = cfRes.elrc || cfRes.rawLyric || cfRes.lyric || '';
-          if (raw) {
-            const parsedData = parseHighPrecisionLrc(raw);
-            return { text: raw, syncType: parsedData.syncType, lines: normalizeLyricLines(parsedData.lines) };
-          }
-        }
-      } catch {}
-
-      // 3. 内联/本地歌词模板兜底
+      }
+      if (signal.aborted) return;
       if (fallbackLrc) {
-        const parsedData = parseHighPrecisionLrc(fallbackLrc);
-        return { text: fallbackLrc, syncType: parsedData.syncType, lines: normalizeLyricLines(parsedData.lines) };
+        localParsed = parseHighPrecisionLrc(fallbackLrc);
+        applyLyrics(fallbackLrc, localParsed.syncType, localParsed.lines);
       }
 
+      // Prefer the site's precise timing, then the existing CFSolara fallback.
+      for (const endpoint of [`${apiBase}/music/lyric`, 'https://cfsolara-dho.pages.dev/api/lyric']) {
+        if (signal.aborted) return;
+        try {
+          const res = await fetchJson<{
+            ok: boolean;
+            syncType?: LyricSyncType;
+            lines?: LyricLine[];
+            elrc?: string;
+            lyric?: string;
+            lrc?: string;
+            rawLyric?: string;
+          }>(`${endpoint}?${queryStr}&format=json`, signal);
+          if (signal.aborted) return;
+          if (!res.ok) continue;
+          if (res.elrc) {
+            const parsed = parseHighPrecisionLrc(res.elrc);
+            if (parsed.lines.length) return { text: res.elrc, syncType: parsed.syncType, lines: parsed.lines };
+          }
+          const text = res.rawLyric || res.lyric || res.lrc || '';
+          if (Array.isArray(res.lines) && res.lines.length) {
+            return { text: res.elrc || text, syncType: res.syncType || 'line', lines: normalizeLyricLines(res.lines) };
+          }
+          if (text) {
+            const parsed = parseHighPrecisionLrc(text);
+            if (parsed.lines.length) return { text, syncType: parsed.syncType, lines: parsed.lines };
+          }
+        } catch {}
+      }
       throw new Error('No lyrics available');
     };
 
     fetchLyricWithFallback()
-      .then(({ text, syncType, lines }) => {
-        if (isCancelled) return;
-        if (lines && lines.length > 0) {
+      .then((result) => {
+        if (signal.aborted || !result) return;
+        const { text, syncType, lines } = result;
+        if (lines.length > 0) {
           // 本地歌曲专属对齐防护：若远端返回的歌词语种不符、首句时差或间奏后中段时差与本地音频严重不一致，坚守本地 100% 物理对齐高精模板
-          if (fallbackLrc) {
-            const localParsed = parseHighPrecisionLrc(fallbackLrc);
+          if (localParsed) {
             const localVocal = localParsed.lines.filter((l) => !isLyricMetadataLine(l.text) && l.text.length >= 2);
             const remoteVocal = lines.filter((l) => !isLyricMetadataLine(l.text) && l.text.length >= 2);
 
@@ -1658,52 +1465,22 @@ export function MusicPocket({ apiBase }: Props) {
               }
             }
 
-            if (shouldRejectRemote) {
-              const normLocal = normalizeLyricLines(localParsed.lines);
-              setRawLyric(fallbackLrc);
-              setLyricSyncType(localParsed.syncType);
-              lyricSyncTypeRef.current = localParsed.syncType;
-              setParsedLyrics(normLocal);
-              parsedLyricsRef.current = normLocal;
-              if (audioRef.current) {
-                const liveIndex = findActiveLyricIndex(audioRef.current.currentTime, normLocal);
-                setActiveLyricIndex(liveIndex);
-                activeLyricIndexRef.current = liveIndex;
-              }
-              return;
-            }
+            if (shouldRejectRemote) return;
           }
-
-          const normalized = normalizeLyricLines(lines);
-          setRawLyric(text);
-          setLyricSyncType(syncType);
-          lyricSyncTypeRef.current = syncType;
-          setParsedLyrics(normalized);
-          parsedLyricsRef.current = normalized;
-          if (audioRef.current) {
-            const liveIndex = findActiveLyricIndex(audioRef.current.currentTime, normalized);
-            setActiveLyricIndex(liveIndex);
-            activeLyricIndexRef.current = liveIndex;
-          }
+          applyLyrics(text, syncType, lines);
         }
       })
       .catch(() => {
-        if (isCancelled) return;
-        if (!fallbackLrc) {
-          setRawLyric(t('暂无可用歌词'));
-          setLyricSyncType('line');
-          lyricSyncTypeRef.current = 'line';
-          setParsedLyrics([]);
-          parsedLyricsRef.current = [];
-          setActiveLyricIndex(-1);
-          activeLyricIndexRef.current = -1;
-        }
+        if (signal.aborted) return;
+        retryLyrics.current = true;
+        if (!fallbackLrc) applyLyrics(t('暂无可用歌词'), 'line', []);
       });
 
     return () => {
-      isCancelled = true;
+      controller.abort();
+      lyricRequest.current = null;
     };
-  }, [currentTrack?.id, apiBase, resolveTrackAudioSrc]);
+  }, [activated, currentTrack?.id, currentTrack?.source, currentTrack?.lyricId, currentTrack?.lrc, currentTrack?.name, currentTrack?.artist, apiBase, lyricAttempt]);
 
   // Sync active lyric line to current time
   useEffect(() => {
@@ -1973,8 +1750,10 @@ export function MusicPocket({ apiBase }: Props) {
     const targetQueue = nextQueue ?? queue;
     const targetTrack = targetQueue[index];
     if (!targetTrack) return;
-    if (nextQueue) setQueue(nextQueue);
-    setCurrentIndex(index);
+    trackSelected.current = true;
+    if (!nextQueue) void loadInitialPlaylist();
+    if (targetTrack === currentTrack) retryFailedLyrics();
+    setPlayback((prev) => ({ ...prev, queue: targetQueue, currentIndex: index }));
     setIsPlaying(true);
     audioClockRef.current.anchorAudioTime = 0;
     audioClockRef.current.anchorPerfTime = performance.now();
@@ -1987,15 +1766,7 @@ export function MusicPocket({ apiBase }: Props) {
     const audio = audioRef.current;
     if (!audio) return;
 
-    const targetSrc = resolveTrackAudioSrc(targetTrack);
-    const currentSrc = audio.src;
-    const isSameSrc = currentSrc === targetSrc || currentSrc.endsWith(targetSrc);
-
-    if (!isSameSrc) {
-      audio.src = targetSrc;
-      audio.load();
-    }
-
+    prepareTrack(audio, targetTrack);
     audio.play().catch((err) => {
       if (err?.name === 'AbortError') return;
       console.warn('Audio play interrupted or failed:', err);
@@ -2020,12 +1791,11 @@ export function MusicPocket({ apiBase }: Props) {
 
     if (playNow) {
       nextQueue = [track, ...nextQueue];
-      setQueue(nextQueue);
       playTrack(0, nextQueue);
       showToast(`${t('正在播放')}: ${track.name}`);
     } else {
       nextQueue.push(track);
-      setQueue(nextQueue);
+      setPlayback((prev) => ({ ...prev, queue: nextQueue }));
       showToast(`${t('已添加至待播')}: ${track.name}`);
     }
   };
@@ -2035,10 +1805,9 @@ export function MusicPocket({ apiBase }: Props) {
     event.stopPropagation();
     try {
       const nextQueue = queue.filter((_, i) => i !== index);
-      setQueue(nextQueue);
       if (index === currentIndex) {
         if (nextQueue.length === 0) {
-          setCurrentIndex(-1);
+          setPlayback((prev) => ({ ...prev, queue: [], currentIndex: -1 }));
           setIsPlaying(false);
           if (audioRef.current) {
             audioRef.current.pause();
@@ -2049,8 +1818,9 @@ export function MusicPocket({ apiBase }: Props) {
           const nextIdx = index >= nextQueue.length ? 0 : index;
           playTrack(nextIdx, nextQueue);
         }
-      } else if (index < currentIndex) {
-        setCurrentIndex((prev) => Math.max(0, prev - 1));
+      } else {
+        const nextIndex = index < currentIndex ? currentIndex - 1 : currentIndex;
+        setPlayback((prev) => ({ ...prev, queue: nextQueue, currentIndex: nextIndex }));
       }
       showToast(t('已从待播移除'));
     } catch (err) {
@@ -2059,6 +1829,7 @@ export function MusicPocket({ apiBase }: Props) {
   };
 
   const handleSeek = (e: React.ChangeEvent<HTMLInputElement>) => {
+    trackSelected.current = true;
     const targetTime = parseFloat(e.target.value);
     lastSeekTimeRef.current = performance.now();
     audioClockRef.current.anchorAudioTime = targetTime;
@@ -2085,6 +1856,7 @@ export function MusicPocket({ apiBase }: Props) {
   };
 
   const handleLyricClick = (time: number) => {
+    trackSelected.current = true;
     // 立即解除手动滚动保护，恢复自动对齐吸附
     userScrollingLyricsRef.current = false;
     if (userScrollingTimeoutRef.current) {
@@ -2147,19 +1919,18 @@ export function MusicPocket({ apiBase }: Props) {
       if (queue.length > 0) {
         playTrack(0);
       } else {
-        await loadInitialPlaylist();
+        // Explicitly refill a cleared queue, without playing from a late response.
+        trackSelected.current = false;
+        setPlayback((prev) => ({ ...prev, queue: DEFAULT_TRACKS, currentIndex: 0 }));
       }
       return;
     }
 
     if (audio.paused) {
-      const targetSrc = resolveTrackAudioSrc(currentTrack);
-      const currentSrc = audio.src;
-      const isSameSrc = currentSrc === targetSrc || currentSrc.endsWith(targetSrc);
-      if (!isSameSrc || !audio.src) {
-        audio.src = targetSrc;
-        audio.load();
-      }
+      trackSelected.current = true;
+      void loadInitialPlaylist();
+      retryFailedLyrics();
+      prepareTrack(audio, currentTrack);
       await audio.play().catch((err) => {
         if (err?.name === 'AbortError') return;
         console.warn('Audio play interrupted or failed:', err);
@@ -2191,7 +1962,7 @@ export function MusicPocket({ apiBase }: Props) {
   const cyclePlayMode = () => {
     const modes: ('loop' | 'single' | 'shuffle')[] = ['loop', 'single', 'shuffle'];
     const next = modes[(modes.indexOf(playMode) + 1) % modes.length];
-    setPlayMode(next);
+    setPlayback((prev) => ({ ...prev, playMode: next }));
     const labels = { loop: t('列表循环'), single: t('单曲循环'), shuffle: t('随机播放') };
     showToast(`${t('切换播放模式')}: ${labels[next]}`);
   };
@@ -2246,6 +2017,11 @@ export function MusicPocket({ apiBase }: Props) {
     }
   };
 
+  const showLyrics = () => {
+    setActiveTab('lyrics');
+    retryFailedLyrics();
+  };
+
   const handleToggleOpen = () => {
     if (justDraggedRef.current) return;
     setOpen((prev) => !prev);
@@ -2259,6 +2035,19 @@ export function MusicPocket({ apiBase }: Props) {
     }
     setOpen(false);
   };
+
+  // The page shortcut opens the same panel; the dock only changes icon visibility.
+  useEffect(() => {
+    const handleMusicShortcut = () => {
+      if (!visible) {
+        setVisible(true);
+        window.dispatchEvent(new CustomEvent('shijianus:music-pocket-visibility-change', { detail: { visible: true } }));
+      }
+      setOpen((prev) => !visible || !prev);
+    };
+    window.addEventListener('shijianus:music-toggle', handleMusicShortcut);
+    return () => window.removeEventListener('shijianus:music-toggle', handleMusicShortcut);
+  }, [visible]);
 
   // 支持按 ESC 键优雅收起面板
   useEffect(() => {
@@ -2434,7 +2223,17 @@ export function MusicPocket({ apiBase }: Props) {
 
           <span className="shijianus-music-pocket__toggle-label">
             {currentTrack?.coverUrl ? (
-              <img src={currentTrack.coverUrl} alt="" className="shijianus-music-pocket__toggle-art" />
+              <img
+                src={albumImage(currentTrack.coverUrl, 64)}
+                data-fallback-src={albumImage('/media/audio/covers/way_back_home.jpg', 64)}
+                alt=""
+                width={19}
+                height={19}
+                loading={visible ? 'eager' : 'lazy'}
+                decoding="async"
+                fetchPriority="low"
+                className="shijianus-music-pocket__toggle-art"
+              />
             ) : (
               <Music size={15} className="shijianus-music-pocket__toggle-icon" />
             )}
@@ -2491,7 +2290,7 @@ export function MusicPocket({ apiBase }: Props) {
                 type="button"
                 data-tab="lyrics"
                 className={`shijianus-music-pocket__tab ${activeTab === 'lyrics' ? 'is-active' : ''}`}
-                onClick={() => setActiveTab('lyrics')}
+                onClick={showLyrics}
                 title={t('完整滚动歌词')}
               >
                 <FileText size={13} />
@@ -2501,7 +2300,10 @@ export function MusicPocket({ apiBase }: Props) {
                 type="button"
                 data-tab="queue"
                 className={`shijianus-music-pocket__tab ${activeTab === 'queue' ? 'is-active' : ''}`}
-                onClick={() => setActiveTab('queue')}
+                onClick={() => {
+                  setActiveTab('queue');
+                  void loadInitialPlaylist();
+                }}
                 title={t('待播队列')}
               >
                 <LayoutList size={13} />
@@ -2553,13 +2355,14 @@ export function MusicPocket({ apiBase }: Props) {
                     <div className="shijianus-music-pocket__big-disc-center">
                       {currentTrack?.coverUrl ? (
                         <img
-                          src={currentTrack.coverUrl}
+                          src={albumImage(currentTrack.coverUrl, 192)}
                           alt={currentTrack?.name || ''}
                           className="shijianus-music-pocket__album-cover-img"
+                          width={64}
+                          height={64}
                           loading="lazy"
-                          onError={(e) => {
-                            (e.currentTarget as HTMLImageElement).src = '/media/audio/covers/way_back_home.jpg';
-                          }}
+                          decoding="async"
+                          data-fallback-src={albumImage('/media/audio/covers/way_back_home.jpg', 192)}
                         />
                       ) : (
                         <div className="shijianus-music-pocket__cover-placeholder">
@@ -2612,7 +2415,7 @@ export function MusicPocket({ apiBase }: Props) {
                 {/* 双行动态卡拉OK歌词预览 (点击无缝跳转滚动歌词) */}
                 <div
                   className="shijianus-music-pocket__lyric-ribbon"
-                  onClick={() => setActiveTab('lyrics')}
+                  onClick={showLyrics}
                   title={t('点击展开完整滚动歌词')}
                 >
                   {displayLyric.isInterlude ? (
@@ -2742,7 +2545,8 @@ export function MusicPocket({ apiBase }: Props) {
                         step="0.01"
                         value={isMuted ? 0 : volume}
                         onChange={(e) => {
-                          setVolume(parseFloat(e.target.value));
+                          const volume = parseFloat(e.target.value);
+                          setPlayback((prev) => ({ ...prev, volume }));
                           if (isMuted) setIsMuted(false);
                         }}
                         className="shijianus-music-pocket__volume-slider"
@@ -2925,8 +2729,7 @@ export function MusicPocket({ apiBase }: Props) {
                         type="button"
                         className="feed-action-btn feed-action-btn--danger"
                         onClick={() => {
-                          setQueue([]);
-                          setCurrentIndex(-1);
+                          setPlayback((prev) => ({ ...prev, queue: [], currentIndex: -1 }));
                           setIsPlaying(false);
                           if (audioRef.current) audioRef.current.src = '';
                           showToast(t('队列已清空'));
@@ -3193,7 +2996,7 @@ export function MusicPocket({ apiBase }: Props) {
             className="screen-lyric__content"
             onClick={() => {
               if (!open) setOpen(true);
-              setActiveTab('lyrics');
+              showLyrics();
             }}
             title={t('点击呼出播放器完整歌词')}
           >

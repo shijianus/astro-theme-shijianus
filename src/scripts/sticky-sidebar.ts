@@ -17,13 +17,19 @@ function resolveHeaderOffset(): number {
 
 function syncScrollableOverflow(root: HTMLElement) {
   const surfaces = root.querySelectorAll<HTMLElement>('.toc-content, .aside-list');
-  surfaces.forEach((surface) => {
-    const hasOverflow = surface.scrollHeight - surface.clientHeight > 6;
-    const atTop = surface.scrollTop <= 4;
-    const atBottom = surface.scrollTop + surface.clientHeight >= surface.scrollHeight - 4;
-    surface.dataset.overflowTop = hasOverflow && !atTop ? 'true' : 'false';
-    surface.dataset.overflowBottom = hasOverflow && !atBottom ? 'true' : 'false';
+  const states = Array.from(surfaces, (surface) => {
+    const { scrollHeight, clientHeight, scrollTop } = surface;
+    const overflow = scrollHeight - clientHeight > 6;
+    return {
+      surface,
+      top: String(overflow && scrollTop > 4),
+      bottom: String(overflow && scrollTop + clientHeight < scrollHeight - 4),
+    };
   });
+  for (const { surface, top, bottom } of states) {
+    if (surface.dataset.overflowTop !== top) surface.dataset.overflowTop = top;
+    if (surface.dataset.overflowBottom !== bottom) surface.dataset.overflowBottom = bottom;
+  }
 }
 
 type RecentHandoffState = 'toc' | 'handoff' | 'support';
@@ -40,6 +46,7 @@ let recentHandoffCompact: boolean | null = null;
 interface PostStickyGeometry {
   isCompact: boolean;
   docTrackTocTop: number;
+  docArticleTop: number;
   docArticleBottom: number;
   docCopyrightTop: number;
   docPostBottom: number;
@@ -221,144 +228,109 @@ function resolveCompactRecentTop({
   return Math.max(topOffset, tocIsSticky ? tocCollisionTop : naturalPairTop);
 }
 
-function updateHomeSticky(topOffset: number, isMobile: boolean) {
-  const boundary =
-    document.querySelector<HTMLElement>('body[data-type="home"] #home-pagination') ??
-    document.querySelector<HTMLElement>('body[data-type="home"] #recent-posts');
-  const card = document.querySelector<HTMLElement>('body[data-type="home"] .card-feature-panel--overview');
-  const track = document.getElementById('aside-track-overview');
+interface HomeStickyGeometry {
+  card: HTMLElement;
+  enterY: number;
+  leaveY: number;
+}
+
+// CSS moves the sticky box. Only its state label depends on the scroll sample.
+function syncHomeScrollPosition({ card, enterY, leaveY }: HomeStickyGeometry, scrollY: number) {
+  const state = scrollY < enterY - 1 ? 'entering' : scrollY >= leaveY - 1 ? 'leaving' : 'reading';
+  if (card.dataset.stickyState !== state) card.dataset.stickyState = state;
+}
+
+function updateHomeSticky(topOffset: number, isMobile: boolean, scheduleUpdate: () => void): HomeStickyGeometry | null {
   const feed = document.getElementById('recent-posts');
+  if (!feed) return null;
+
   const stickyGroup = document.getElementById('home-posts-sticky-group');
+  const card = document.querySelector<HTMLElement>('.card-feature-panel--overview');
+  const track = document.getElementById('aside-track-overview');
+  const box = document.getElementById('aside-sticky-box-overview') ?? card;
   const pageAside = document.querySelector<HTMLElement>('.page-aside');
   const asideContent = document.getElementById('aside-content');
-
-  if (!boundary || !feed) return;
-
-  const isAsideCollapsed =
-    document.documentElement.getAttribute('data-aside') === 'collapsed' ||
-    document.body.classList.contains('read-mode') ||
-    document.documentElement.getAttribute('data-readmode') === 'true';
-
-  const hasVisibleAside =
-    !isMobile &&
-    !isAsideCollapsed &&
-    Boolean(pageAside) &&
-    Boolean(asideContent) &&
-    pageAside?.offsetParent !== null;
-
-  // 1. 如果处于移动端，或者用户收起了右侧边栏（无对比侧边栏）：
-  // 则直接没有粘性卡片，左右侧均按应有的普通流正常拼接
-  if (isMobile || !hasVisibleAside) {
-    document.body.removeAttribute('data-home-sticky');
-    feed.removeAttribute('data-home-sticky');
-    if (stickyGroup) {
-      stickyGroup.style.removeProperty('--home-left-sticky-top');
-    }
-    if (track) {
-      track.style.height = 'auto';
-      track.style.minHeight = '0px';
-    }
-    if (card) {
-      card.style.transform = 'none';
-      card.dataset.stickyState = 'static';
-      card.classList.remove('is-sticky-active');
-      card.classList.add('is-static-layout');
-    }
-    return;
-  }
-
-  // 2. 判定是否为最后一页：
-  // 仅在主页最后一页才会考虑左侧组合体粘性
+  const hasVisibleAside = !isMobile && document.documentElement.dataset.aside !== 'collapsed' &&
+    !document.body.classList.contains('read-mode') && document.documentElement.dataset.readmode !== 'true' &&
+    pageAside && asideContent && pageAside.offsetParent !== null;
+  const wasLeft = document.body.dataset.homeSticky === 'left';
   const feedPage = Number.parseInt(feed.dataset.feedPage || '1', 10);
   const feedPages = Number.parseInt(feed.dataset.feedPages || '1', 10);
   const isLastPage = feed.dataset.isLastPage === 'true' || (feedPage >= feedPages && feedPages > 0);
+  const boxHeight = hasVisibleAside ? box?.offsetHeight ?? 0 : 0;
 
-  // 3. 在最后一页时，精确测量左侧组合体与右侧侧边栏的高度差：
-  // 必须是：左侧较少内容（左侧大量空白），右侧存在大量内容时才触发
-  let enableLeftSticky = false;
-  if (isLastPage && stickyGroup && asideContent) {
-    const categoryBar = document.getElementById('categoryBar');
-    const categoryBarHeight = categoryBar?.offsetHeight ?? 0;
+  // Compare natural heights: after an in-place page switch the previous feed's
+  // stretched track must not make the right column appear taller than it is.
+  let leftTop: string | null = null;
+  if (hasVisibleAside && isLastPage && stickyGroup && asideContent) {
+    const categoryHeight = document.getElementById('categoryBar')?.offsetHeight ?? 0;
     const groupHeight = stickyGroup.offsetHeight;
-    const leftContentHeight = categoryBarHeight + groupHeight;
-    const asideHeight = asideContent.offsetHeight;
-
-    // 当且仅当左侧内容高度显著小于右侧内容高度（差值 >= 60px）时判定为左侧较少、右侧较多
-    if (leftContentHeight < asideHeight - 60) {
-      enableLeftSticky = true;
+    const stretch = track && box ? Math.max(0, track.offsetHeight - boxHeight) : 0;
+    if (categoryHeight + groupHeight < asideContent.offsetHeight - stretch - 60) {
+      const viewportHeight = window.innerHeight;
+      const top = groupHeight <= viewportHeight - topOffset
+        ? topOffset
+        : Math.max(16, viewportHeight - groupHeight - 16);
+      leftTop = `${Math.round(top)}px`;
     }
   }
 
-  // 4. 执行状态分支：
-  if (enableLeftSticky && stickyGroup) {
-    // 激活左侧粘性，右侧彻底取消粘性
-    document.body.setAttribute('data-home-sticky', 'left');
-    feed.dataset.homeSticky = 'left';
-
-    // 计算视口自适应粘性偏移：
-    const groupHeight = stickyGroup.offsetHeight;
-    const viewportAvailable = window.innerHeight - topOffset;
-    const leftStickyTop = groupHeight <= viewportAvailable
-      ? topOffset
-      : Math.max(16, window.innerHeight - groupHeight - 16);
-
-    stickyGroup.style.setProperty('--home-left-sticky-top', `${Math.round(leftStickyTop)}px`);
-
-    // 右侧卡片与轨道取消粘性，还原为自然流
-    if (track) {
-      track.style.height = 'auto';
-      track.style.minHeight = '0px';
-    }
-    if (card) {
-      card.style.transform = 'none';
-      card.dataset.stickyState = 'static';
-      card.classList.remove('is-sticky-active');
-      card.classList.add('is-static-layout');
-    }
-    return;
+  const rightActive = Boolean(hasVisibleAside && leftTop === null && card);
+  let geometry: HomeStickyGeometry | null = null;
+  let height = 'auto';
+  if (rightActive && !wasLeft && card) {
+    const boundary = document.getElementById('home-pagination') ?? feed;
+    const scrollY = window.scrollY;
+    const boundaryBottom = boundary.getBoundingClientRect().bottom + scrollY;
+    const trackTop = (track ?? box ?? card).getBoundingClientRect().top + scrollY;
+    // The padded outer box, not the inner card, is the CSS sticky element.
+    height = `${Math.max(boxHeight, Math.round(boundaryBottom - trackTop))}px`;
+    geometry = { card, enterY: trackTop - topOffset, leaveY: boundaryBottom - boxHeight - topOffset };
+    syncScrollableOverflow(card);
+    syncHomeScrollPosition(geometry, scrollY);
   }
 
-  // 5. 否则（非最后一页，或者最后一页左侧内容充实不比右侧少）：
-  // 恢复原本的右侧粘性逻辑
-  document.body.removeAttribute('data-home-sticky');
-  feed.removeAttribute('data-home-sticky');
-  if (stickyGroup) {
-    stickyGroup.style.removeProperty('--home-left-sticky-top');
+  // No layout reads after this point. A pinned left group moves its pagination;
+  // release it before measuring the new right-hand boundary on the next frame.
+  if (leftTop !== null && stickyGroup) {
+    if (!wasLeft) document.body.dataset.homeSticky = 'left';
+    if (feed.dataset.homeSticky !== 'left') feed.dataset.homeSticky = 'left';
+    if (stickyGroup.style.getPropertyValue('--home-left-sticky-top') !== leftTop) {
+      stickyGroup.style.setProperty('--home-left-sticky-top', leftTop);
+    }
+  } else {
+    if (wasLeft) document.body.removeAttribute('data-home-sticky');
+    if (feed.dataset.homeSticky) feed.removeAttribute('data-home-sticky');
+    stickyGroup?.style.removeProperty('--home-left-sticky-top');
+    if (wasLeft && rightActive) scheduleUpdate();
   }
-
-  if (!card) return;
-
-  const docScrollY = window.scrollY;
-  const boundaryRect = boundary.getBoundingClientRect();
-  const docBoundaryBottom = boundaryRect.bottom + docScrollY;
 
   if (track) {
-    const docTrackTop = track.getBoundingClientRect().top + docScrollY;
-    const cardHeight = card.offsetHeight;
-    const targetTrackHeight = Math.max(cardHeight, Math.round(docBoundaryBottom - docTrackTop));
-    track.style.minHeight = `${targetTrackHeight}px`;
-    track.style.height = `${targetTrackHeight}px`;
+    const minHeight = height === 'auto' ? '0px' : height;
+    if (track.style.minHeight !== minHeight) track.style.minHeight = minHeight;
+    if (track.style.height !== height) track.style.height = height;
   }
-
-  const cardRect = card.getBoundingClientRect();
-  let stickyState = 'reading';
-  if (cardRect.top > topOffset + 1) {
-    stickyState = 'entering';
-  } else if (cardRect.bottom >= boundaryRect.bottom - 1) {
-    stickyState = 'leaving';
-  } else {
-    stickyState = 'reading';
+  if (card) {
+    if (card.style.transform !== 'none') card.style.transform = 'none';
+    if (!rightActive && card.dataset.stickyState !== 'static') card.dataset.stickyState = 'static';
+    card.classList.toggle('is-static-layout', !rightActive);
+    card.classList.toggle('is-sticky-active', rightActive);
   }
-
-  card.style.transform = 'none';
-  card.dataset.stickyState = stickyState;
-  card.classList.toggle('is-static-layout', stickyState === 'static');
-  card.classList.add('is-sticky-active');
-  syncScrollableOverflow(card);
+  return geometry;
 }
 
-function syncPostScrollPosition(topOffset: number, isMobile: boolean) {
-  if (isMobile || !cachedPostGeometry) return;
+function syncReadingProgress(articleRect: Pick<DOMRect, 'top' | 'height'>, topOffset: number) {
+  const total = Math.max(1, articleRect.height - window.innerHeight * 0.7);
+  const progress = Math.min(100, Math.max(0, Math.round(((topOffset - articleRect.top) / total) * 100)));
+  const label = document.querySelector<HTMLElement>('#card-toc .toc-percentage');
+  if (label && label.textContent === `${progress}%`) return;
+  if (label) label.textContent = `${progress}%`;
+  const bar = document.querySelector<HTMLElement>('#card-toc .toc-progress__bar');
+  if (bar) bar.style.transform = `scaleX(${progress / 100})`;
+}
+
+function syncPostScrollPosition(topOffset: number) {
+  if (!cachedPostGeometry) return;
 
   const aside = document.getElementById('aside-content');
   const articleContainer = document.getElementById('article-container');
@@ -367,21 +339,12 @@ function syncPostScrollPosition(topOffset: number, isMobile: boolean) {
     document.documentElement.getAttribute('data-readmode') === 'true';
 
   if (isReadMode) {
-    if (articleContainer) {
-      const articleRect = articleContainer.getBoundingClientRect();
-      const totalScrollable = Math.max(1, articleRect.height - window.innerHeight * 0.7);
-      const scrolled = topOffset - articleRect.top;
-      const currentProgress = Math.min(100, Math.max(0, Math.round((scrolled / totalScrollable) * 100)));
-      const percentEl = document.querySelector<HTMLElement>('#card-toc .toc-percentage');
-      const progressBar = document.querySelector<HTMLElement>('#card-toc .toc-progress__bar');
-      if (percentEl) percentEl.textContent = `${currentProgress}%`;
-      if (progressBar) progressBar.style.width = `${currentProgress}%`;
-    }
+    if (articleContainer) syncReadingProgress(articleContainer.getBoundingClientRect(), topOffset);
     return;
   }
 
-  const trackToc = document.getElementById('aside-track-toc');
-  const copyrightBlock = document.querySelector<HTMLElement>('.post-copyright-block');
+  // ResizeObserver maintains the tracks and card dimensions. During a scroll,
+  // only the reading position and the compact TOC collision boundary are live.
   const stickyBoxToc = document.getElementById('aside-sticky-box-toc');
   const stickyBoxRecent = document.getElementById('aside-sticky-box-recent');
   const stickyBoxSupport = document.getElementById('aside-sticky-box-support');
@@ -389,32 +352,12 @@ function syncPostScrollPosition(topOffset: number, isMobile: boolean) {
   if (!aside || !stickyBoxRecent || geometry.recentHeight <= 0) return;
 
   const docScrollY = window.scrollY;
-  const articleRect = articleContainer?.getBoundingClientRect();
-  const postRect = document.getElementById('post')?.getBoundingClientRect();
-  const currentArticleBottom = articleRect
-    ? articleRect.bottom + docScrollY
-    : geometry.docArticleBottom;
-  const currentPostBottom = postRect
-    ? postRect.bottom + docScrollY
-    : geometry.docPostBottom;
-  const currentTocHeight = stickyBoxToc?.offsetHeight ?? geometry.tocHeight;
-  const currentRecentHeight = stickyBoxRecent.offsetHeight;
-  const currentSupportHeight = stickyBoxSupport?.offsetHeight ?? geometry.supportHeight;
-
-  // Images/fonts can settle after the first layout pass. Refresh only the
-  // document coordinates in-place here; rebuilding track heights during a
-  // scroll would trigger scroll anchoring and create a second visible jump.
-  geometry.docArticleBottom = currentArticleBottom;
-  geometry.docPostBottom = currentPostBottom;
-  geometry.docTrackTocTop = trackToc
-    ? trackToc.getBoundingClientRect().top + docScrollY
-    : geometry.docTrackTocTop;
-  geometry.docCopyrightTop = copyrightBlock
-    ? copyrightBlock.getBoundingClientRect().top + docScrollY
-    : geometry.docArticleBottom;
-  geometry.tocHeight = currentTocHeight;
-  geometry.recentHeight = currentRecentHeight;
-  geometry.supportHeight = currentSupportHeight;
+  // ResizeObserver already owns article geometry. Reading it again after
+  // progress-label writes forces an extra page-wide layout on every scroll.
+  const articleRect = articleContainer ? {
+    top: geometry.docArticleTop - docScrollY,
+    height: geometry.docArticleBottom - geometry.docArticleTop,
+  } : undefined;
 
   const copyrightViewportTop = geometry.docCopyrightTop - docScrollY;
   const recentStickyTop = geometry.isCompact
@@ -455,23 +398,17 @@ function syncPostScrollPosition(topOffset: number, isMobile: boolean) {
     });
   }
 
-  stickyBoxRecent.style.setProperty('--recent-sticky-top', `${Math.round(recentDesiredTop)}px`);
-  stickyBoxSupport?.style.setProperty(
-    '--support-sticky-top',
-    `${Math.round(recentDesiredTop + geometry.recentHeight + geometry.gap)}px`,
-  );
-  aside.dataset.recentHandoff = handoff.state;
-  aside.dataset.recentHandoffDirection = handoff.direction;
-
-  if (articleRect) {
-    const totalScrollable = Math.max(1, articleRect.height - window.innerHeight * 0.7);
-    const scrolled = topOffset - articleRect.top;
-    const currentProgress = Math.min(100, Math.max(0, Math.round((scrolled / totalScrollable) * 100)));
-    const percentEl = document.querySelector<HTMLElement>('#card-toc .toc-percentage');
-    const progressBar = document.querySelector<HTMLElement>('#card-toc .toc-progress__bar');
-    if (percentEl) percentEl.textContent = `${currentProgress}%`;
-    if (progressBar) progressBar.style.width = `${currentProgress}%`;
+  const recentTop = `${Math.round(recentDesiredTop)}px`;
+  const supportTop = `${Math.round(recentDesiredTop + geometry.recentHeight + geometry.gap)}px`;
+  if (stickyBoxRecent.style.getPropertyValue('--recent-sticky-top') !== recentTop) {
+    stickyBoxRecent.style.setProperty('--recent-sticky-top', recentTop);
   }
+  if (stickyBoxSupport && stickyBoxSupport.style.getPropertyValue('--support-sticky-top') !== supportTop) {
+    stickyBoxSupport.style.setProperty('--support-sticky-top', supportTop);
+  }
+  if (aside.dataset.recentHandoff !== handoff.state) aside.dataset.recentHandoff = handoff.state;
+  if (aside.dataset.recentHandoffDirection !== handoff.direction) aside.dataset.recentHandoffDirection = handoff.direction;
+  if (articleRect) syncReadingProgress(articleRect, topOffset);
 }
 
 function updatePostSticky(topOffset: number, isMobile: boolean) {
@@ -549,6 +486,7 @@ function updatePostSticky(topOffset: number, isMobile: boolean) {
     cachedPostGeometry = {
       isCompact: false,
       docTrackTocTop,
+      docArticleTop: docTrackTocTop,
       docArticleBottom: docPostBottom,
       docCopyrightTop: docPostBottom,
       docPostBottom,
@@ -773,6 +711,7 @@ function updatePostSticky(topOffset: number, isMobile: boolean) {
   cachedPostGeometry = {
     isCompact,
     docTrackTocTop: resolvedTrackTocTop,
+    docArticleTop: articleRect ? articleRect.top + docScrollY : docTrackTocTop,
     docArticleBottom,
     docCopyrightTop,
     docPostBottom,
@@ -783,6 +722,7 @@ function updatePostSticky(topOffset: number, isMobile: boolean) {
   };
 
   const reconcileSupportBoundary = () => {
+    if (!trackSupport.isConnected) return;
     const liveCopyright = copyrightBlock?.getBoundingClientRect();
     const livePost = mainEl.getBoundingClientRect();
     const liveSupport = trackSupport.getBoundingClientRect();
@@ -818,73 +758,40 @@ function updatePostSticky(topOffset: number, isMobile: boolean) {
   aside.dataset.tocTermination = 'article-bottom';
   aside.dataset.supportActivation = 'copyright';
 
-  // Reading progress percentage & progress bar
-  if (articleContainer) {
-    const totalScrollable = Math.max(1, articleRect.height - window.innerHeight * 0.7);
-    const scrolled = topOffset - articleRect.top;
-    const currentProgress = Math.min(100, Math.max(0, Math.round((scrolled / totalScrollable) * 100)));
-    const percentEl = document.querySelector<HTMLElement>('#card-toc .toc-percentage');
-    const progressBar = document.querySelector<HTMLElement>('#card-toc .toc-progress__bar');
-    if (percentEl) percentEl.textContent = `${currentProgress}%`;
-    if (progressBar) progressBar.style.width = `${currentProgress}%`;
-  }
+  if (articleRect) syncReadingProgress(articleRect, topOffset);
 }
 
 export function initStickySidebar() {
+  const mobile = window.matchMedia('(max-width: 1199px)');
+  let homeGeometry: HomeStickyGeometry | null = null;
   let frame = 0;
-  let scrollFrame = 0;
   let scrollIdleTimer = 0;
   let scrollSyncActive = false;
-  let lastFrameScrollY: number | null = null;
-
-  const syncScrollFrame = () => {
-    scrollFrame = 0;
-    const pageType = document.body.getAttribute('data-type') || 'page';
-    if (pageType !== 'post' || window.matchMedia('(max-width: 1199px)').matches || !cachedPostGeometry) {
-      lastFrameScrollY = window.scrollY;
-      return;
-    }
-    const currentScrollY = window.scrollY;
-    if (lastFrameScrollY !== currentScrollY) {
-      lastFrameScrollY = currentScrollY;
-      syncPostScrollPosition(resolveHeaderOffset(), false);
-    }
-    // Keep the observer alive only while a desktop post has a measured
-    // geometry cache. Home/page routes and mobile layouts pay no per-frame
-    // cost, and a route change naturally stops the loop on the next tick.
-    scrollFrame = window.requestAnimationFrame(syncScrollFrame);
-  };
-
-  const ensureScrollFrame = () => {
-    if (!scrollFrame) scrollFrame = window.requestAnimationFrame(syncScrollFrame);
-  };
+  let geometryDirty = false;
+  let cachedHeaderOffset = 74;
 
   const update = () => {
-    const pageType = document.body.getAttribute('data-type') || 'page';
+    const pageType = document.body.dataset.type;
     if (pageType !== 'post') cachedPostGeometry = null;
-    const topOffset = resolveHeaderOffset();
-    const isMobile = window.matchMedia('(max-width: 1199px)').matches;
-    document.documentElement.style.setProperty('--sticky-column-top', `${topOffset}px`);
+    const isMobile = mobile.matches;
+    const topOffset = isMobile && pageType === 'post' ? cachedHeaderOffset : resolveHeaderOffset();
+    cachedHeaderOffset = topOffset;
+    homeGeometry = pageType === 'home' ? updateHomeSticky(topOffset, isMobile, scheduleUpdate) : null;
 
-    if (pageType === 'home') {
-      updateHomeSticky(topOffset, isMobile);
-    } else if (pageType === 'post') {
-      updatePostSticky(topOffset, isMobile);
+    const rootStyle = document.documentElement.style;
+    if (!(isMobile && pageType === 'post') && rootStyle.getPropertyValue('--sticky-column-top') !== `${topOffset}px`) {
+      rootStyle.setProperty('--sticky-column-top', `${topOffset}px`);
     }
-
-    // Astro view transitions can swap a non-post page for a post without a
-    // native scroll event. In that case the rAF observer may have stopped on
-    // the previous route before this pass measured the new post geometry;
-    // restart it now so the first scroll sample cannot lag the TOC sticky
-    // position.
-    if (pageType === 'post' && !isMobile && cachedPostGeometry) {
-      lastFrameScrollY = window.scrollY;
-      ensureScrollFrame();
-    }
+    if (pageType === 'post') updatePostSticky(topOffset, isMobile);
   };
 
   const scheduleUpdate = () => {
-    if (scrollSyncActive) return;
+    // Only invalidate measurements when the layout actually changes, not on
+    // every pause between wheel events. Defer track writes until scrolling ends.
+    if (scrollSyncActive) {
+      geometryDirty = true;
+      return;
+    }
     if (frame) return;
     frame = window.requestAnimationFrame(() => {
       frame = 0;
@@ -898,73 +805,95 @@ export function initStickySidebar() {
   // but that card still uses its previous position. Update post geometry in
   // the scroll event itself so both columns consume the same scroll sample.
   const handleScroll = () => {
-    const pageType = document.body.getAttribute('data-type') || 'page';
-    const isMobile = window.matchMedia('(max-width: 1199px)').matches;
-    if (pageType === 'post' && !isMobile) {
-      scrollSyncActive = true;
-      window.clearTimeout(scrollIdleTimer);
-      scrollIdleTimer = window.setTimeout(() => {
-        scrollSyncActive = false;
-        scheduleUpdate();
-      }, 120);
-      if (frame) {
-        window.cancelAnimationFrame(frame);
-        frame = 0;
-      }
-      const topOffset = resolveHeaderOffset();
-      if (cachedPostGeometry) {
-        syncPostScrollPosition(topOffset, false);
-        lastFrameScrollY = window.scrollY;
-        ensureScrollFrame();
-      } else update();
+    const pageType = document.body.dataset.type;
+    if (pageType === 'home') {
+      if (homeGeometry) syncHomeScrollPosition(homeGeometry, window.scrollY);
       return;
+    }
+    if (pageType !== 'post' || mobile.matches) return;
+
+    scrollSyncActive = true;
+    window.clearTimeout(scrollIdleTimer);
+    scrollIdleTimer = window.setTimeout(() => {
+      scrollSyncActive = false;
+      if (geometryDirty) scheduleUpdate();
+      geometryDirty = false;
+    }, 120);
+    if (frame) {
+      window.cancelAnimationFrame(frame);
+      frame = 0;
+      geometryDirty = true;
+    }
+    if (cachedPostGeometry) syncPostScrollPosition(cachedHeaderOffset);
+    else update();
+  };
+
+  const resizeObserver = new ResizeObserver(scheduleUpdate);
+  let pageListeners: AbortController | undefined;
+  let settleTimer = 0;
+  const releasePage = () => {
+    resizeObserver.disconnect();
+    pageListeners?.abort();
+    window.clearTimeout(scrollIdleTimer);
+    window.clearTimeout(settleTimer);
+    if (frame) window.cancelAnimationFrame(frame);
+    frame = 0;
+    scrollSyncActive = false;
+    geometryDirty = false;
+    cachedPostGeometry = null;
+    recentHandoffCompact = null; // Reinitialize the handoff even when returning to the same post URL.
+    homeGeometry = null;
+  };
+
+  const observePage = () => {
+    releasePage();
+    const pageType = document.body.dataset.type;
+    const observe = (selector: string) => {
+      document.querySelectorAll(selector).forEach((el) => resizeObserver.observe(el, { box: 'border-box' }));
+    };
+    observe('#page-header');
+    if (pageType === 'home') {
+      // Watch the inputs, not the track height that we write. The hero and
+      // preceding aside cards can move the track without changing its size.
+      observe('.page-shell__hero, .page-main, #recent-posts, #categoryBar, #home-posts-sticky-group, #home-pagination');
+      observe('#aside-content, #aside-content > :not(#home-sticky-layout), #aside-sticky-box-overview, .card-feature-panel--overview');
+      pageListeners = new AbortController();
+      const { signal } = pageListeners;
+      const card = document.querySelector<HTMLElement>('.card-feature-panel--overview');
+      if (card) {
+        card.addEventListener('scroll', () => syncScrollableOverflow(card), { capture: true, passive: true, signal });
+      }
+      // Transforms affect document coordinates but do not notify ResizeObserver.
+      const onMotionEnd = (event: Event) => {
+        if (event.target === event.currentTarget) scheduleUpdate();
+      };
+      document.getElementById('content-inner')?.addEventListener('animationend', onMotionEnd, { signal });
+      document.getElementById('home-posts-sticky-group')?.addEventListener('transitionend', onMotionEnd, { signal });
+    } else if (pageType === 'post') {
+      observe('.page-shell__hero, #article-container, #post, .post-copyright-block, .page-main, #aside-content, #sidebar-profile-card');
+      observe('#aside-sticky-box-toc, #aside-sticky-box-recent, #aside-sticky-box-support');
+      // Reconcile late post islands and media once the initial layout settles.
+      settleTimer = window.setTimeout(scheduleUpdate, 320);
     }
     scheduleUpdate();
   };
 
-  const resizeObserver = new ResizeObserver(() => scheduleUpdate());
-  const elementsToObserve = [
-    document.getElementById('article-container'),
-    document.getElementById('post'),
-    document.querySelector('.post-copyright-block'),
-    document.querySelector('.page-main'),
-    document.getElementById('aside-content'),
-    document.getElementById('aside-sticky-box-toc'),
-    document.getElementById('aside-sticky-box-recent'),
-    document.getElementById('aside-sticky-box-support'),
-    document.getElementById('aside-track-overview'),
-    document.getElementById('aside-sticky-box-overview'),
-    document.getElementById('recent-posts'),
-    document.getElementById('home-posts-sticky-group'),
-    document.getElementById('home-pagination'),
-  ].filter((el): el is HTMLElement => Boolean(el));
-
-  elementsToObserve.forEach((el) => resizeObserver.observe(el));
-
+  const onModeChange = () => {
+    cachedPostGeometry = null;
+    homeGeometry = null;
+    scheduleUpdate();
+  };
   window.addEventListener('load', scheduleUpdate);
   window.addEventListener('scroll', handleScroll, { passive: true });
   window.addEventListener('resize', scheduleUpdate);
-  document.addEventListener('astro:page-load', scheduleUpdate);
-  window.addEventListener('shijianus:readmode-changed', () => {
-    cachedPostGeometry = null;
-    window.setTimeout(update, 50);
-  });
-  window.addEventListener('shijianus:asidechange', () => {
-    cachedPostGeometry = null;
-    window.setTimeout(update, 50);
-  });
-
-  update();
-  ensureScrollFrame();
-
-  // Islands and late-loaded media can settle the post shell just after the
-  // initial pass. Re-measure on the next two frames (and once after a short
-  // hydration window) so the support track cannot retain a stale bottom line.
-  window.requestAnimationFrame(() => {
-    scheduleUpdate();
-    window.requestAnimationFrame(scheduleUpdate);
-  });
-  window.setTimeout(scheduleUpdate, 320);
+  window.addEventListener('pageshow', scheduleUpdate);
+  window.addEventListener('shijianus:readmode-changed', onModeChange);
+  window.addEventListener('shijianus:asidechange', onModeChange);
+  // HomePagination replaces #home-pagination in place, including on history navigation.
+  window.addEventListener('shijianus:home-feed-updated', observePage);
+  document.addEventListener('astro:before-swap', releasePage);
+  document.addEventListener('astro:page-load', observePage);
+  observePage();
 }
 
 if (typeof window !== 'undefined') {

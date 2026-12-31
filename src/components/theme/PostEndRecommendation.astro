@@ -25,8 +25,10 @@ for (const [l, meta] of Object.entries(nextTranslations)) {
     <a class="next-post" href={getPostPath(nextPost)} rel="next">
       <img
         class="next-cover"
-        src={resolveCover(nextPost)}
+        data-next-cover={resolveCover(nextPost, 320)}
         alt={resolveCoverAlt(nextPost)}
+        width="70"
+        height="66"
         loading="lazy"
         decoding="async"
         data-fallback-src={siteConfig.post.hero.fallbackImage || '/media/shijianus/default.png'}
@@ -107,9 +109,38 @@ for (const [l, meta] of Object.entries(nextTranslations)) {
           document.body.appendChild(root);
         }
 
+        const cover = root.querySelector('img[data-next-cover]');
+        let coverPromise;
+        let revealing = false;
+        const warmCover = () => {
+          if (coverPromise) return coverPromise;
+          if (cover?.dataset.nextCover) {
+            // Native lazy loading cannot prewarm an opacity-hidden floating
+            // card. Start its tiny thumbnail shortly before the comments.
+            cover.loading = 'eager';
+            cover.src = cover.dataset.nextCover;
+            delete cover.dataset.nextCover;
+          }
+          coverPromise = cover?.decode().catch(() => {}) || Promise.resolve();
+          return coverPromise;
+        };
+        const commentSection = document.getElementById('post-comment');
+        if (commentSection && 'IntersectionObserver' in window) {
+          const prewarm = new IntersectionObserver(([entry]) => {
+            if (!entry.isIntersecting) return;
+            prewarm.disconnect();
+            void warmCover();
+          }, { rootMargin: '800px' });
+          prewarm.observe(commentSection);
+          document.addEventListener('astro:before-swap', () => prewarm.disconnect(), { once: true });
+        }
         const show = () => {
-          if (dismissed) return;
-          root.classList.add('is-visible');
+          if (dismissed || revealing || root.classList.contains('is-visible')) return;
+          revealing = true;
+          void warmCover().then(() => {
+            revealing = false;
+            if (active && !dismissed && !isOverlayOpen()) root.classList.add('is-visible');
+          });
         };
 
         const hide = () => {

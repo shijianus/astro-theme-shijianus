@@ -1,12 +1,12 @@
-import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type SubmitEvent } from 'react';
 import {
   Bold, Code, Eye, Image as ImageIcon, Italic, Link, List, Maximize2, Minimize2,
   Minus, Pencil, Quote, Rocket, Smile, X,
 } from 'lucide-react';
 import { uploadCommentImage } from '../../../lib/comment-client';
 import { renderGestureMarkdown } from '../../../lib/gesture-markdown';
-import { boostLength, discussionPostType } from '../../../lib/gesture-text';
-import type { GestureNode } from '../../../lib/gesture-detail-client';
+import { GESTURE_REPLY_LIMIT, boostLength, discussionPostType, scopedBoostCapacity, type GestureReplyMode } from '../../../lib/gesture-text';
+import type { GestureNode, GestureReplyPayload } from '../../../lib/gesture-detail-client';
 import { GesturePopover } from './GesturePopover';
 import { IconReplyFilled } from './GestureIcons';
 import { GestureAvatar } from './GestureAvatar';
@@ -21,9 +21,10 @@ interface Props {
   draftKey: string;
   boostLimit: number;
   replyTarget: GestureNode;
+  boostCount: number;
   openSequence: number;
   onClose: () => void;
-  onSubmit: (payload: { message: string; quoteId: string | null }) => Promise<boolean>;
+  onSubmit: (payload: GestureReplyPayload) => Promise<boolean>;
   onToast: (msg: string) => void;
 }
 
@@ -39,7 +40,7 @@ function readDraft(key: string) {
 }
 
 export function GestureInlineReplyComposer({
-  draftKey, boostLimit, replyTarget: target, openSequence, onClose, onSubmit, onToast,
+  draftKey, boostLimit, replyTarget: target, boostCount, openSequence, onClose, onSubmit, onToast,
 }: Props) {
   const [draft] = useState(() => readDraft(draftKey));
   const [message, setMessage] = useState(draft.message);
@@ -53,7 +54,7 @@ export function GestureInlineReplyComposer({
   const [height, setHeight] = useState<number>();
   const [showEmoji, setShowEmoji] = useState(false);
   const [uploading, setUploading] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
+  const [submitting, setSubmitting] = useState<GestureReplyMode | null>(null);
   const [failed, setFailed] = useState(false);
   const inFlight = useRef(false);
   const editor = useRef<HTMLElement>(null);
@@ -63,19 +64,47 @@ export function GestureInlineReplyComposer({
   const drag = useRef<{ y: number; height: number } | null>(null);
   const toBoost = target.postType === 'boost';
   const body = (message.trim() + images.map((src) => `\n![图片](${src})`).join('')).trim();
-  const length = boostLength(message);
-  const busy = submitting || uploading;
-  const invalid = body.length > 5000;
-  const isBoost = !toBoost && discussionPostType(body, boostLimit, quoted) === 'boost';
+  const length = useMemo(() => boostLength(body), [body]);
+  const busy = submitting !== null || uploading;
+  const invalid = body.length > GESTURE_REPLY_LIMIT;
+  const boostCapacity = scopedBoostCapacity(Boolean(target.parentId));
+  const boostFull = !toBoost && boostCount >= boostCapacity;
+  const canBoost = !toBoost && !boostFull && !invalid && length <= boostLimit &&
+    discussionPostType(body, boostLimit, quoted) === 'boost';
+  const isBoost = canBoost && submitting !== 'gesture';
+  const [previewBody, setPreviewBody] = useState(body);
+  const pendingSave = useRef<(() => void) | null>(null);
+  const previewHtml = useMemo(() => preview && !isBoost && previewBody
+    ? { __html: renderGestureMarkdown(previewBody) } : undefined, [preview, isBoost, previewBody]);
+
+  useEffect(() => {
+    if (!preview || isBoost || body === previewBody) return;
+    const timer = window.setTimeout(() => setPreviewBody(body), 110);
+    return () => window.clearTimeout(timer);
+  }, [preview, isBoost, body, previewBody]);
   const name = target.authorName || '访客';
   const context = `${toBoost ? 'Boost · ' : ''}第 ${target.floorIndex} 楼`;
   const excerpt = target.message.replace(/^#{1,6}\s+/, '').replace(/!\[[^\]]*\]\([^)]*\)/g, '[图片]').replace(/\s+/gu, ' ').slice(0, 140);
 
-  useEffect(() => {
-    try {
-      if (message || images.length) sessionStorage.setItem(draftKey, JSON.stringify({ message, images, quoted }));
-      else sessionStorage.removeItem(draftKey);
-    } catch { /* Storage is optional. */ }
+  useLayoutEffect(() => {
+    const flush = () => pendingSave.current?.();
+    window.addEventListener('pagehide', flush);
+    return () => {
+      window.removeEventListener('pagehide', flush);
+      flush();
+    };
+  }, []);
+
+  useLayoutEffect(() => {
+    pendingSave.current = () => {
+      pendingSave.current = null;
+      try {
+        if (message || images.length) sessionStorage.setItem(draftKey, JSON.stringify({ message, images, quoted }));
+        else sessionStorage.removeItem(draftKey);
+      } catch { /* Storage is optional. */ }
+    };
+    const timer = window.setTimeout(() => pendingSave.current?.(), 240);
+    return () => window.clearTimeout(timer);
   }, [draftKey, message, images, quoted]);
 
   useEffect(() => {
@@ -107,6 +136,7 @@ export function GestureInlineReplyComposer({
   }, []);
 
   function clearDraft() {
+    pendingSave.current = null;
     try { sessionStorage.removeItem(draftKey); } catch { /* No local draft. */ }
   }
 
@@ -138,18 +168,20 @@ export function GestureInlineReplyComposer({
     finally { setUploading(false); }
   }
 
-  async function submit(event: FormEvent) {
+  async function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy || inFlight.current || invalid || !body || target.isOwn) return;
+    const submitter = event.nativeEvent.submitter;
+    const publishMode = canBoost && submitter?.dataset.publishMode !== 'gesture' ? 'boost' : 'gesture';
     inFlight.current = true;
-    setSubmitting(true);
+    setSubmitting(publishMode);
     setFailed(false);
     try {
-      const ok = await onSubmit({ message: body, quoteId: quoted || toBoost ? target.id : null });
+      const ok = await onSubmit({ message: body, quoteId: quoted || toBoost ? target.id : null, publishMode });
       if (ok) clearDraft();
       else setFailed(true);
     } catch { setFailed(true); }
-    finally { inFlight.current = false; setSubmitting(false); }
+    finally { inFlight.current = false; setSubmitting(null); }
   }
 
   const toggleMinimize = () => {
@@ -163,7 +195,7 @@ export function GestureInlineReplyComposer({
 
   return (
     <section ref={editor} id="detail-reply-composer" className="gd-reply-composer"
-      aria-label={`发布 · ${name} · ${context}`} data-target-id={target.id} data-mode={isBoost ? 'boost' : 'gesture'}
+      aria-label={`回复 · ${name} · ${context}`} data-target-id={target.id} data-mode={isBoost ? 'boost' : 'gesture'}
       data-minimized={minimized} data-maximized={maximized}
       style={!minimized && !maximized && height ? { height } : undefined}
       onKeyDown={(event) => {
@@ -216,7 +248,7 @@ export function GestureInlineReplyComposer({
           </div>
           <div className="gd-composer-workspace" data-preview={preview}>
             <textarea ref={textarea} aria-label="发布内容" value={message}
-              readOnly={submitting} onChange={(e) => { setMessage(e.target.value); setFailed(false); }}
+              readOnly={submitting !== null} onChange={(e) => { setMessage(e.target.value); setFailed(false); }}
               onKeyDown={(e) => {
                 if (e.key === 'Enter' && !e.nativeEvent.isComposing && (e.metaKey || e.ctrlKey)) {
                   e.preventDefault();
@@ -240,7 +272,7 @@ export function GestureInlineReplyComposer({
               className="gd-reply-textarea" />
             {preview && <div className="gd-reply-preview gd-markdown-body" aria-label="发布预览">
               {!body ? <span className="gd-preview-empty">预览</span> : isBoost ? <span>{body}</span> :
-                <div dangerouslySetInnerHTML={{ __html: renderGestureMarkdown(body) }} />}
+                <div dangerouslySetInnerHTML={previewHtml} />}
             </div>}
           </div>
           {images.length > 0 && <div className="gd-attached-thumbs">
@@ -250,16 +282,17 @@ export function GestureInlineReplyComposer({
             </div>)}
           </div>}
           <div className="gd-composer-feedback" role="status">
-            {failed ? '发布失败，草稿已保留。' : uploading ? '图片上传中…' : invalid ? '内容不能超过 5000 字' : ''}
+            {uploading ? '图片上传中…' : invalid ? `内容不能超过 ${GESTURE_REPLY_LIMIT} 字` : failed ? '未发送，草稿已保留。' : ''}
             <span className="gd-char-count" data-invalid={invalid}>
-              <strong className="gd-publish-kind">{!body && !toBoost && !quoted ? 'Boost / Gesture' : isBoost ? 'Boost' : 'Gesture'}</strong>
-              {length} 字{!toBoost && !quoted && !images.length && ` · Boost 上限 ${boostLimit} 字`}
+              <strong className="gd-publish-kind">{canBoost ? 'Boost / Gesture 可选' : body || toBoost || quoted || boostFull ? 'Gesture' : ''}</strong>
+              {length} 字{boostFull ? ` · Boost 已满（${boostCapacity} 条）` :
+                !toBoost && !quoted && !images.length && ` · Boost 上限 ${boostLimit} 字`}
             </span>
           </div>
           <div className="gd-reply-composer__foot">
             <div className="gd-md-toolbar" role="group" aria-label="编辑工具">
               <button type="button" title={preview ? (compact ? '继续编辑' : '收起预览') : '预览'} aria-pressed={preview}
-                onClick={() => { setPreview(!preview); setShowEmoji(false); }}>{previewOnly ? <Pencil size={16} /> : <Eye size={16} />}</button>
+                onClick={() => { setPreviewBody(body); setPreview(!preview); setShowEmoji(false); }}>{previewOnly ? <Pencil size={16} /> : <Eye size={16} />}</button>
               {!previewOnly && FORMATS.map(([title, Icon, prefix, suffix]) => (
                 <button key={title} type="button" title={title} disabled={busy} onClick={() => insert(prefix, suffix)}><Icon size={16} /></button>
               ))}
@@ -272,8 +305,15 @@ export function GestureInlineReplyComposer({
               e.target.value = '';
             }} />
             <button type="button" className="gd-discard-draft" disabled={busy} onClick={discard}>舍弃</button>
-            <button type="submit" disabled={busy || !body || invalid} className="gd-submit-reply-btn" title="Ctrl / ⌘ + Enter">
-              {isBoost ? <Rocket size={16} /> : <IconReplyFilled size={16} />}{submitting ? '发布中…' : '发布'}
+            {canBoost && (
+              <button type="submit" data-publish-mode="boost" className="gd-submit-reply-btn gd-submit-reply-btn--boost"
+                disabled={busy} title="发布 Boost · Ctrl / ⌘ + Enter">
+                <Rocket size={16} />{submitting === 'boost' ? '发布中…' : '发布 Boost'}
+              </button>
+            )}
+            <button type="submit" data-publish-mode="gesture" className="gd-submit-reply-btn"
+              disabled={busy || !body || invalid} title={canBoost ? '发布 Gesture' : '回复 · Ctrl / ⌘ + Enter'}>
+              <IconReplyFilled size={16} />{submitting === 'gesture' ? '发布中…' : canBoost ? '发布 Gesture' : '回复'}
             </button>
           </div>
           {showEmoji && <GesturePopover anchor={emojiButton} label="插入表情" onClose={() => setShowEmoji(false)}>

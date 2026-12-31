@@ -375,6 +375,68 @@ html:not([data-background='universe']) #universe {
   background: var(--global-bg) !important;
 }
 
+/* The initial article and feed must be readable before the first JS frame. */
+html.theme-ready body.theme-body :is(#home_top, #content-inner, #categoryBar, #aside-content, .categoryGroup, .post-hero__inner, .page-hero__grid) {
+  animation: none;
+}
+
+/* A reduced budget is only used during startup or after sustained slow frames.
+   Use a more opaque surface in place of live blur on scrolling content. */
+:root[data-motion-budget][data-background='snow'][data-card-style]:not([data-card-style='solid']) {
+  --card-backdrop-filter: none;
+  --card-webkit-backdrop-filter: none;
+  --card-bg: rgba(255, 255, 255, 0.65);
+  --anzhiyu-card-bg: var(--card-bg);
+}
+
+:root[data-motion-budget][data-background='snow'][data-card-style]:not([data-card-style='solid'])[data-theme='dark'] {
+  --card-bg: rgba(18, 20, 30, 0.76);
+}
+
+html[data-motion-budget] :is(#skills-tags-group-all *, .promo-scene-art *, .promo-hero-plane, .status-indicator-dot),
+html[data-motion-budget] .profile-card__backdrop::after,
+html[data-motion-budget] .profile-card .card-content::after,
+html[data-motion-budget] .author-info-avatar::before {
+  animation: none !important;
+}
+
+html[data-motion-budget] #page-header #nav,
+html[data-motion-budget] #page-header:is(.nav-fixed, .not-top-img) #nav,
+html[data-motion-budget] body[data-type] :is(#post, #aside-content .card-widget, .profile-card .card-content, .shijianus-ai-summary, .recent-post-item, .shijianus-music-pocket__toggle, .shijianus-music-pocket__toggle-copy, #footer-bar) {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+html[data-motion-budget] #home_top .categoryButtonIcon,
+html[data-motion-budget] .promo-scene-art *,
+html[data-motion-budget] #theme-snow-foreground {
+  filter: none !important;
+}
+
+/* When the frame probe stalls, the opacity transition would also stay at zero. */
+/* Preserve the current decorative frame while the reader moves the content.
+   Resume at the same animation position when scrolling settles. */
+html[data-scrolling] .post-hero__waves-group use,
+html[data-scrolling] .tags-group-wrapper,
+html[data-scrolling] .profile-card__backdrop::after,
+html[data-scrolling] .profile-card .card-content::after,
+html[data-scrolling] .author-info-avatar::before,
+html[data-scrolling] .shijianus-ai-summary__mode-dot {
+  animation-play-state: paused !important;
+}
+
+/* The article can paint while the parser is still reading its long body.
+   Keep its left edge in place before the following aside enters the DOM. */
+@media (min-width: 1201px) {
+  :root:not([data-aside='collapsed']) body[data-type='post'] #content-inner.layout.page-grid--with-aside {
+    justify-content: flex-start !important;
+  }
+}
+
+html[data-motion-budget='pending'] :is(#theme-snow-universe, #theme-snow-mid, #theme-snow-foreground) {
+  transition: none !important;
+}
+
 /* Suppress foreground floating snow during active overlay / modal sessions */
 body.theme-overlay-open #theme-snow-mid,
 body.theme-overlay-open #theme-snow-foreground,
@@ -716,7 +778,7 @@ html[data-background='snow'] .postNav-card::after {
   align-items: center;
   justify-content: center;
   background: var(--background);
-  transition: opacity 0.42s var(--animation-in), visibility 0.42s var(--animation-in);
+  transition: opacity 0.18s var(--animation-in), visibility 0.18s var(--animation-in);
 }
 
 #loading-box.loaded {

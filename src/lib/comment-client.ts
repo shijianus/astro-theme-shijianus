@@ -4,6 +4,8 @@ export type PostType = 'gesture' | 'boost' | 'comment' | 'emoji';
 
 export { resolveGeoInfo, getFlagEmoji, type GeoItemInfo } from './geo-names';
 
+import { readJsonWithRetry, type ReadOptions } from './resilient-fetch';
+
 export type CommentIdentity = {
   id: string;
   name: string;
@@ -35,6 +37,7 @@ export type BlogComment = {
   quoteId?: string | null;
   quote?: CommentQuote | null;
   postType: PostType;
+  title?: string | null;
   isOwn?: boolean;
   boostLimit?: number;
   tag?: string;
@@ -240,6 +243,34 @@ export function getCommentInitials(name: string) {
 // ----------------------------------------------------
 // Real API Client Methods for Cloudflare D1 Backend
 // ----------------------------------------------------
+// The board and the detail reader must agree on which posts can be opened.
+export function isGuestbookRow(value: unknown): boolean {
+  const row = value as Partial<BlogComment> | null;
+  return !!row && typeof row.id === 'string' && /^[\w-]+$/.test(row.id) &&
+    row.postSlug === 'guestbook' && (row.status === 'published' || row.status === 'pinned') &&
+    (row.parentId == null || typeof row.parentId === 'string') &&
+    typeof row.message === 'string' && typeof row.authorName === 'string' && typeof row.authorId === 'string' &&
+    typeof row.createdAt === 'string' && Number.isFinite(Date.parse(row.createdAt)) &&
+    (row.title == null || typeof row.title === 'string') && (row.tag == null || typeof row.tag === 'string') &&
+    (row.authorAvatar == null || typeof row.authorAvatar === 'string') && Number.isFinite(row.likesCount);
+}
+
+// Unlike a genuine empty list, a failed read must reach the board's retry UI.
+export function fetchGuestbookList(token: string, options: ReadOptions = {}): Promise<BlogComment[]> {
+  const headers: Record<string, string> = {};
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
+    headers['X-Comment-Session-Token'] = token;
+  }
+  return readJsonWithRetry(() => '/api/comments?slug=guestbook&sort=new', (payload) => {
+    const data = payload as { ok?: boolean; comments?: BlogComment[] } | null;
+    if (data?.ok !== true || !Array.isArray(data.comments)) return null;
+    const rows = data.comments.filter(isGuestbookRow);
+    if (!rows.length && data.comments.length) return null;
+    return [...new Map(rows.map(row => [row.id, row])).values()];
+  }, { ...options, headers });
+}
+
 export async function fetchComments(
   slug: string,
   sort: 'hot' | 'new' = 'new',
@@ -265,14 +296,10 @@ export async function fetchComments(
     if (filters?.type && filters.type !== 'all') {
       params.set('type', filters.type);
     }
-    const res = await fetch(`/api/comments?${params.toString()}`, {
-      headers,
-    });
-    const result = await safeFetchJson<{ ok: boolean; comments: BlogComment[] }>(res);
-    if (result.ok && result.data && Array.isArray(result.data.comments)) {
-      return result.data.comments;
-    }
-    return [];
+    return await readJsonWithRetry(() => `/api/comments?${params.toString()}`, (payload) => {
+      const result = payload as { comments?: BlogComment[] } | null;
+      return Array.isArray(result?.comments) ? result.comments : null;
+    }, { headers });
   } catch (err) {
     console.warn('[CommentClient] Failed to fetch comments:', err);
     return [];

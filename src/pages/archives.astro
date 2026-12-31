@@ -61,9 +61,10 @@ let articleIndex = 0;
                   <article class="article-sort-item">
                     <a class="article-sort-item-img" href={getPostPath(entry)}>
                       <img
-                        src={resolveDisplayCover(entry, true)}
+                        src={resolveDisplayCover(entry, true, 320)}
                         alt={resolveDisplayCoverAlt(entry, true)}
-                        loading="lazy"
+                        loading={articleIndex === 1 ? 'eager' : 'lazy'}
+                        fetchpriority={articleIndex === 1 ? 'high' : 'auto'}
                         decoding="async"
                         data-fallback-src={siteConfig.post.hero.fallbackImage || '/media/shijianus/default.png'}
                         data-remote-fallback-src={siteConfig.post.hero.remoteFallbackImage || '/media/shijianus/default.png'}

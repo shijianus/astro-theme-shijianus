@@ -1,5 +1,6 @@
 ---
 import { friendsConfig, type MomentItem } from '../../config/friends';
+import { avatarImage, coverImage } from '../../lib/media-variants';
 
 interface Props {
   moments?: MomentItem[];
@@ -20,7 +21,7 @@ const totalLikes = moments.reduce((acc, m) => acc + (m.likes || 0), 0);
     <div
       id="qzone-space-cover"
       class="moments-hero__cover qzone-space-cover"
-      style={settings.coverBg ? `background-image: url('${settings.coverBg}'); background-size: cover; background-position: center;` : undefined}
+      style={settings.coverBg ? `background-image: url('${coverImage(settings.coverBg, 1280)}'); background-size: cover; background-position: center;` : undefined}
     >
       <div class="space-cover-glow"></div>
     </div>
@@ -30,7 +31,7 @@ const totalLikes = moments.reduce((acc, m) => acc + (m.likes || 0), 0);
         <img
           id="qzone-hero-avatar"
           class="profile-avatar"
-          src={friendsConfig.siteInfo.avatar}
+          src={avatarImage(friendsConfig.siteInfo.avatar)}
           alt={friendsConfig.siteInfo.name}
           loading="eager"
         />
@@ -100,7 +101,7 @@ const totalLikes = moments.reduce((acc, m) => acc + (m.likes || 0), 0);
                 title="查看详情"
               >
                 <div class="author-avatar-wrap">
-                  <img class="moment-avatar" src={item.avatar} alt={item.author} loading="lazy" />
+                  <img class="moment-avatar" src={avatarImage(item.avatar)} alt={item.author} loading="lazy" decoding="async" />
                   {item.isOwner && <span class="avatar-crown-badge">👑</span>}
                 </div>
 
@@ -771,7 +772,7 @@ const totalLikes = moments.reduce((acc, m) => acc + (m.likes || 0), 0);
         if (activeBar) activeBar.classList.remove('hidden');
         if (visitorFields) visitorFields.classList.add('hidden');
 
-        if (accAvatar) accAvatar.src = account.avatar || '/media/shijianus/avatar.jpg';
+        if (accAvatar) accAvatar.src = account.avatar === '/media/shijianus/avatar.jpg' || !account.avatar ? '/media/preview/avatar-256.webp' : account.avatar;
         if (accName) accName.textContent = account.name;
         if (accBadge) {
           if (account.role === 'admin') {
@@ -897,7 +898,7 @@ const totalLikes = moments.reduce((acc, m) => acc + (m.likes || 0), 0);
       inpageCommentsList.innerHTML = comments.map((c) => {
         const isMaster = c.authorRole === 'admin' || (c.authorName && (c.authorName === 'shijianus' || c.authorName.includes('站长')));
         const isEpomail = c.authorRole === 'reader' || (c.authorEmail && (c.authorEmail.includes('@epomail') || c.authorEmail.endsWith('@epomail.bond')));
-        const avatarUrl = isMaster ? '/media/shijianus/avatar.jpg' : (c.authorAvatar || computeVisitorAvatar(c.authorName || 'visitor'));
+        const avatarUrl = isMaster || c.authorAvatar === '/media/shijianus/avatar.jpg' ? '/media/preview/avatar-256.webp' : (c.authorAvatar || computeVisitorAvatar(c.authorName || 'visitor'));
         const isMyComment = Boolean(
           (currentToken && c.sessionToken === currentToken) ||
           (currentAcc && (currentAcc.role === 'admin' || currentAcc.name === c.authorName))

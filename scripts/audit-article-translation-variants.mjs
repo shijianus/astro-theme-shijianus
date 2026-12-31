@@ -21,7 +21,7 @@ import { normalizeLangCode, LANG_SUFFIX_REGEX, getPostCanonicalSlug } from '../s
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
-const DIST_DIR = path.resolve(ROOT, 'dist');
+const DIST_DIR = path.resolve(ROOT, process.env.TEST_DIST_DIR || 'dist');
 const POSTS_DIR = path.resolve(ROOT, 'src/content/posts');
 const PORT = 4335;
 const BASE_URL = process.env.TEST_BASE_URL ? process.env.TEST_BASE_URL.replace(/\/+$/, '') : `http://127.0.0.1:${PORT}`;
@@ -117,9 +117,10 @@ function scanAllSourcePosts() {
       inferredLang = (s === 'zh-hant' || s === 'zh-tw' || s === 'zh-hk') ? 'zh-Hant' : (s === 'zh-cn' || s === 'zh-hans') ? 'zh-CN' : s;
     }
 
-    const lang = normalizeLangCode(meta.lang) || inferredLang;
+    if (meta.draft === 'true') continue;
+    const lang = normalizeLangCode(meta.lang || inferredLang);
     const i18nKey = meta.i18nKey || inferredBase;
-    const isProtected = Boolean(meta.access || raw.includes('passwordHash') || meta.password);
+    const isProtected = Object.hasOwn(meta, 'access');
 
     postInfoList.push({
       file,
@@ -263,23 +264,36 @@ async function runAudit() {
       continue;
     }
 
-    // Unlocked post: Extract all .article-translation-variant elements
-    const variantLocators = page.locator('#article-container .article-translation-variant');
-    const variantCount = await variantLocators.count();
-
+    const active = page.locator('#article-container .article-translation-variant');
     const expectedLangs = groupResult.expectedLangs;
-    const sourceLangsSorted = [...expectedLangs].sort();
-
-    console.log(`   Expected languages from source: [${sourceLangsSorted.join(', ')}] (count: ${expectedLangs.length})`);
-    console.log(`   Rendered .article-translation-variant elements: ${variantCount}`);
-
-    const renderedLangs = [];
+    const initialLang = await active.getAttribute('data-lang');
+    const manifest = await page.evaluate(() => {
+      const config = document.getElementById('shijianus-article-variants-data');
+      return config ? JSON.parse(config.textContent).availableLangs : [document.getElementById('article-container').dataset.lang];
+    });
+    assert((await active.count()) === 1 && await active.isVisible(), 'Only one initial article body is mounted');
+    assert([...manifest].sort().join() === [...expectedLangs].sort().join(), 'All source languages are available');
     const variantDetails = [];
-
-    for (let i = 0; i < variantCount; i++) {
-      const v = variantLocators.nth(i);
+    for (const targetLang of expectedLangs) {
+      if (expectedLangs.length > 1) {
+        await page.evaluate((lang) => window.switchArticleLanguage(lang), targetLang);
+      }
+      const v = active;
+      const count = await v.count();
+      const current = await page.evaluate(() => ({
+        article: document.getElementById('article-container').dataset.lang,
+        html: document.documentElement.lang,
+        toc: [...document.querySelectorAll('.variant-toc-list')].filter(el => el.style.display !== 'none').map(el => el.dataset.lang),
+      }));
+      const switched = count === 1 && await v.isVisible() && await v.getAttribute('data-lang') === targetLang &&
+        current.article === targetLang && current.html === targetLang && current.toc.every(lang => lang === targetLang);
+      groupResult.switchingTests.push({ targetLang, count, ...current, switched });
+      if (!assert(switched, 'Active content, document and TOC agree: ' + targetLang, JSON.stringify(current))) {
+        groupResult.passed = false;
+        groupResult.anomalies.push('Switch failed: ' + targetLang);
+        continue;
+      }
       const dataLang = await v.getAttribute('data-lang');
-      renderedLangs.push(dataLang);
 
       const styleDisplay = await v.evaluate((el) => el.style.display);
       const isVisible = await v.isVisible();
@@ -311,50 +325,14 @@ async function runAudit() {
 
     groupResult.renderedVariants = variantDetails;
 
-    // Check 1: Does variant count match expected languages from source?
-    const countMatch = assert(
-      variantCount === expectedLangs.length,
-      `Variant count (${variantCount}) matches expected source files (${expectedLangs.length})`,
-      `Rendered: [${renderedLangs.join(', ')}], Expected: [${sourceLangsSorted.join(', ')}]`
-    );
-    if (!countMatch) {
-      groupResult.passed = false;
-      groupResult.anomalies.push(
-        `Variant count mismatch: Rendered ${variantCount} [${renderedLangs.join(', ')}], expected ${expectedLangs.length} [${sourceLangsSorted.join(', ')}]`
-      );
+    assert(variantDetails.length === expectedLangs.length, 'All translations were rendered individually');
+    if (expectedLangs.length > 1) {
+      await page.evaluate((lang) => window.switchArticleLanguage(lang), initialLang);
+      assert((await active.count()) === 1 && await active.getAttribute('data-lang') === initialLang,
+        'Switching back reuses the original article without duplicating it');
     }
 
-    // Check 2: Are all expected language variants actually present in the DOM?
-    for (const expectedLang of expectedLangs) {
-      const found = renderedLangs.includes(expectedLang);
-      const ok = assert(found, `Language variant [data-lang="${expectedLang}"] is rendered in DOM`, `Missing in: [${renderedLangs.join(', ')}]`);
-      if (!ok) {
-        groupResult.passed = false;
-        groupResult.anomalies.push(`Missing language variant in DOM: "${expectedLang}"`);
-      }
-    }
-
-    // Check 3: Check for duplicate variants with the same data-lang
-    const duplicateLangs = renderedLangs.filter((l, idx) => renderedLangs.indexOf(l) !== idx);
-    const noDuplicates = assert(duplicateLangs.length === 0, `No duplicate language variants in DOM`, `Duplicates: [${duplicateLangs.join(', ')}]`);
-    if (!noDuplicates) {
-      groupResult.passed = false;
-      groupResult.anomalies.push(`Duplicate variants in DOM: [${duplicateLangs.join(', ')}]`);
-    }
-
-    // Check 4: Initial visibility state - exactly ONE variant should be visible
-    const initiallyVisible = variantDetails.filter((v) => v.isVisible);
-    const singleVisible = assert(
-      initiallyVisible.length === 1,
-      `Exactly 1 variant is visible on initial load`,
-      `Visible count: ${initiallyVisible.length} (${initiallyVisible.map((v) => v.dataLang).join(', ')})`
-    );
-    if (!singleVisible) {
-      groupResult.passed = false;
-      groupResult.anomalies.push(`Initial visibility anomaly: ${initiallyVisible.length} variants visible`);
-    }
-
-    // Check 5: Content substantiveness and quality for every variant
+    // Content substantiveness and quality for every variant
     for (const v of variantDetails) {
       const substantive = assert(
         v.charCount >= 20,
@@ -378,52 +356,6 @@ async function runAudit() {
       }
     }
 
-    // Check 6: Interactive Language Switching across all rendered variants
-    if (variantCount > 1) {
-      for (const targetLang of renderedLangs) {
-        // Test real button click in PostHero first, fallback to switchArticleLanguage
-        const btn = page.locator(`.post-hero__lang-tag[data-target-lang="${targetLang}"]`);
-        if ((await btn.count()) > 0) {
-          await btn.first().click();
-        } else {
-          await page.evaluate((tLang) => {
-            if (typeof window.switchArticleLanguage === 'function') {
-              window.switchArticleLanguage(tLang);
-            }
-          }, targetLang);
-        }
-
-        await page.waitForTimeout(150);
-
-        // Verify active visibility
-        const currentActive = await page.evaluate(() => {
-          const visible = Array.from(document.querySelectorAll('.article-translation-variant')).filter(
-            (el) => el.style.display !== 'none'
-          );
-          return visible.map((el) => el.dataset.lang);
-        });
-
-        const switchOk = assert(
-          currentActive.length === 1 && currentActive[0] === targetLang,
-          `Switching to [${targetLang}] displays ONLY [${targetLang}] variant`,
-          `Currently active: [${currentActive.join(', ')}]`
-        );
-
-        if (!switchOk) {
-          groupResult.passed = false;
-          groupResult.anomalies.push(`Switching failed for [${targetLang}]: active variants are [${currentActive.join(', ')}]`);
-        }
-
-        // Verify article container attribute
-        const containerLang = await page.getAttribute('#article-container', 'data-lang');
-        assert(containerLang === targetLang, `#article-container data-lang updated to "${targetLang}"`);
-
-        // Verify documentElement lang
-        const docLang = await page.evaluate(() => document.documentElement.lang);
-        assert(docLang === targetLang, `document.documentElement.lang updated to "${targetLang}"`);
-      }
-    }
-
     auditResults.push(groupResult);
   }
 
@@ -433,7 +365,8 @@ async function runAudit() {
   const redirectTestUrl = `${BASE_URL}/posts/hello-world-en/`;
   try {
     const rResp = await page.goto(redirectTestUrl, { waitUntil: 'domcontentloaded', timeout: 10000 });
-    await page.waitForTimeout(500);
+    await page.waitForURL('**/posts/hello-world/');
+    await page.locator('#article-container .article-translation-variant[data-lang="en"]').waitFor({ state: 'visible' });
     const finalUrl = page.url();
     assert(finalUrl.includes('/posts/hello-world/'), `Direct suffix URL /posts/hello-world-en/ redirects to canonical URL`, `Final URL: ${finalUrl}`);
     const activeLang = await page.evaluate(() => {

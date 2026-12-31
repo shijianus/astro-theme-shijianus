@@ -9,6 +9,9 @@
   "scripts": {
     "start": "astro dev --host 0.0.0.0",
     "dev": "astro dev --host 0.0.0.0",
+    "dev:stable": "node scripts/dev-stable.mjs",
+    "dev:stable:status": "node scripts/dev-stable.mjs --status",
+    "test:guestbook:local": "node scripts/verify-guestbook-local.mjs && node scripts/verify-dev-stable.mjs",
     "check": "astro check",
     "preview:host": "astro preview --host 0.0.0.0",
     "broadcast:sync": "node scripts/sync-broadcast.mjs",
@@ -17,9 +20,9 @@
     "console:sync": "node scripts/sync-console-metrics.mjs",
     "version:sync": "node scripts/sync-content-versions.mjs",
     "moments:sync": "node scripts/sync-friends-moments.mjs",
-    "prebuild": "node scripts/verify-starry-universe-lock.mjs && node scripts/sync-lab-sandbox-env.mjs && node scripts/sync-content-versions.mjs && node scripts/sync-broadcast.mjs && node scripts/sync-post-i18n.mjs && node scripts/sync-console-metrics.mjs && node scripts/sync-friends-moments.mjs",
-    "build": "node scripts/sync-lab-sandbox-env.mjs && node scripts/sync-content-versions.mjs && node scripts/sync-broadcast.mjs && node scripts/sync-post-i18n.mjs && node scripts/sync-console-metrics.mjs && node scripts/sync-friends-moments.mjs && BLOG_BUILD_TARGET=static PUBLIC_STATIC_EXPORT=1 astro build",
-    "build:static": "node scripts/sync-lab-sandbox-env.mjs && node scripts/sync-content-versions.mjs && node scripts/sync-broadcast.mjs && node scripts/sync-post-i18n.mjs && node scripts/sync-console-metrics.mjs && node scripts/sync-friends-moments.mjs && BLOG_BUILD_TARGET=static PUBLIC_STATIC_EXPORT=1 astro build",
+    "prebuild": "node scripts/verify-starry-universe-lock.mjs",
+    "build": "node scripts/build-static.mjs",
+    "build:static": "node scripts/build-static.mjs",
     "prebuild:static": "node scripts/verify-starry-universe-lock.mjs",
     "guard:starfield": "node scripts/verify-starry-universe-lock.mjs",
     "verify:starfield": "node scripts/verify-starry-universe-sky.mjs",
@@ -27,6 +30,8 @@
     "build:clean": "npm run clean && npm run build",
     "pages:build": "npm run clean && npm run build:static",
     "pages:dev": "npm run pages:build && wrangler pages dev dist --compatibility-date=2026-04-27",
+    "pages:local": "node scripts/pages-local.mjs",
+    "test:pages:local": "node scripts/verify-pages-local.mjs",
     "cf:d1:create": "wrangler d1 create shijianus-blog-db",
     "cf:d1:migrate": "wrangler d1 migrations apply DB --remote",
     "cf:deploy": "npm run pages:build && wrangler pages deploy dist --project-name shijianus-blog --branch main --commit-dirty=true",
@@ -72,6 +77,7 @@
     "maxmind": "^5.0.6",
     "mermaid": "^12.3.0",
     "opencc-js": "^1.0.5",
+    "parse5": "^8.1.1",
     "qrcode": "^1.5.4",
     "quickjs-emscripten": "^0.32.0",
     "react": "^19.2.4",
@@ -80,23 +86,30 @@
     "remark-gfm": "^4.0.1",
     "remark-math": "^6.0.0",
     "tailwind-merge": "^3.5.0",
-    "tailwindcss": "^4.2.2"
+    "tailwindcss": "^4.2.2",
+    "three": "^0.187.0",
+    "tweakpane": "^4.0.5"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@playwright/test": "^1.63.0",
     "@tailwindcss/postcss": "^4.2.4",
+    "@tweakpane/core": "^2.0.5",
     "@types/js-yaml": "^4.0.9",
     "@types/markdown-it": "^14.2.0",
+    "@types/three": "^0.187.0",
     "autoprefixer": "^10.5.0",
     "playwright": "^1.63.0",
     "postcss": "^8.5.13",
     "puppeteer": "^25.17.0",
     "simple-icons": "^16.29.0",
     "typescript": "^5.8.2",
-    "wrangler": "^4.160.0"
+    "wrangler": "^4.177.0"
   },
   "overrides": {
+    "dompurify": "^3.5.2",
+    "domutils": "^4.1.2",
+    "parse5": "$parse5",
     "baseline-browser-mapping": "^2.11.35",
     "browserslist": "^4.29.5",
     "esbuild": "^0.28.2",
@@ -105,7 +118,7 @@
     "sharp": "^0.35.5",
     "undici": "^7.30.2",
     "vite": "^8.4.0",
-    "ws": "^8.22.2",
+    "ws": "^8.23.4",
     "zod": "^4.6.7"
   }
 }

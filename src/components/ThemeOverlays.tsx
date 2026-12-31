@@ -50,6 +50,7 @@ import {
 } from 'lucide-react';
 import type { SiteBroadcastData } from '../lib/broadcast';
 import { siteConfig } from '../config/site';
+import { avatarImage } from '../lib/media-variants';
 import {
   createCommentId,
   getCommentInitials,
@@ -281,6 +282,16 @@ const CUSTOM_STATUS_EMOJIS: readonly string[] = [
   '🐱', '🐶', '🎵', '☀️',
 ] as const;
 
+// The event handlers stay live, but closed panels need no SSR or hydration.
+// Keep a visited panel mounted for its exit animation and form/scroll state.
+function useVisitedPanel(open: boolean) {
+  const [visited, setVisited] = useState(open);
+  useEffect(() => {
+    if (open) setVisited(true);
+  }, [open]);
+  return open || visited;
+}
+
 export function ThemeOverlays({
   brandName,
   authorName,
@@ -305,6 +316,9 @@ export function ThemeOverlays({
   const [consoleOpen, setConsoleOpen] = useState(features.centerConsole && consolePanel.enabled && consolePanel.defaultOpen);
   const [consoleNoticeOpen, setConsoleNoticeOpen] = useState(false);
   const [notificationOpen, setNotificationOpen] = useState(false);
+  const showSearchPanel = useVisitedPanel(searchOpen);
+  const showConsolePanel = useVisitedPanel(consoleOpen);
+  const showAccountPanel = useVisitedPanel(notificationOpen);
   const [query, setQuery] = useState('');
   const [theme, setTheme] = useState<ThemeMode>('light');
   const [background, setBackground] = useState(defaultBackground);
@@ -367,7 +381,7 @@ export function ThemeOverlays({
   const [syncStats, setSyncStats] = useState(stats);
   const [closeBtnStyle, setCloseBtnStyle] = useState<React.CSSProperties>({});
   const avatarFileInputRef = useRef<HTMLInputElement>(null);
-  const [userStats, setUserStats] = useState<UserStats>(getDefaultUserStats());
+  const [userStats, setUserStats] = useState<UserStats>(getDefaultUserStats);
   const userLevel = useMemo(() => {
     return computeUserLevel(userStats, account?.role, account?.email);
   }, [userStats, account?.role, account?.email]);
@@ -575,6 +589,7 @@ export function ThemeOverlays({
   }, [commentThreadVersion]);
 
   const activityData = useMemo(() => {
+    if (!showConsolePanel) return [];
     // 权威真实日期同步：优先使用后端边缘计算同步的真实 52 周活动记录
     if (dynamicActivity && dynamicActivity.length > 0) {
       return dynamicActivity.map((day: any) => ({
@@ -666,7 +681,7 @@ export function ThemeOverlays({
       });
     }
     return data;
-  }, [posts, dynamicPosts, dynamicActivity]);
+  }, [showConsolePanel, posts, dynamicPosts, dynamicActivity]);
 
   const selectedActivity = useMemo(() => {
     if (!selectedActivityDate) return null;
@@ -713,6 +728,7 @@ export function ThemeOverlays({
   }, [tags]);
 
   const siteStats = useMemo(() => {
+    if (!showConsolePanel) return [];
     const sPosts = syncStats?.posts ?? 0;
     const sReading = syncStats?.readingMinutes ?? 0;
     const sWords = syncStats?.totalWords ?? 0;
@@ -792,7 +808,7 @@ export function ThemeOverlays({
         href: '/status/',
       },
     ];
-  }, [stats, posts, t, localeVariant]);
+  }, [showConsolePanel, syncStats, posts, t, localeVariant]);
   const particles = useMemo(() => {
     return Array.from({ length: particleCount }, (_, index) => ({
       left: `${(index * 37) % 100}%`,
@@ -1373,7 +1389,7 @@ export function ThemeOverlays({
     window.dispatchEvent(new CustomEvent('shijianus:account-visibility', { detail: notificationOpen })); // Linking account and notification panel for now as they share the overlay
 
     if (searchOpen) {
-      window.setTimeout(() => searchInputRef.current?.focus(), 30);
+      searchInputRef.current?.focus({ preventScroll: true });
     } else {
       setQuery('');
     }
@@ -1802,7 +1818,7 @@ export function ThemeOverlays({
         </div>
       )}
 
-      {features.searchPanel && (
+      {features.searchPanel && showSearchPanel && (
         <section id="local-search" className={`theme-search ${searchOpen ? 'show' : ''}`} aria-hidden={!searchOpen}>
           <button type="button" className="search-mask" onClick={() => setSearchOpen(false)} aria-label={convertText('关闭搜索面板', localeVariant)} />
           <div className="search-dialog" role="dialog" aria-modal="true" aria-label={t('search.title', '站内搜索')}>
@@ -1848,9 +1864,10 @@ export function ThemeOverlays({
                     }}
                   >
                     <img
-                      src={moment.avatar || '/media/shijianus/avatar.jpg'}
+                      src={searchOpen ? avatarImage(moment.avatar || '/media/shijianus/avatar.jpg') : undefined}
                       alt=""
                       loading="lazy"
+                      decoding="async"
                       style={{ borderRadius: moment.isOwner ? '6px' : '50%' }}
                     />
                     <span className="search-result-item__content">
@@ -1866,13 +1883,15 @@ export function ThemeOverlays({
                 filteredPosts.map((post) => (
                   <a className="search-result-item" href={post.href} key={post.href}>
                     <img
-                      src={post.cover}
+                      src={searchOpen ? post.cover : undefined}
                       alt=""
                       loading="lazy"
+                      decoding="async"
                       data-fallback-src={siteConfig.post.hero.fallbackImage}
                       data-remote-fallback-src={siteConfig.post.hero.remoteFallbackImage}
                       onError={(e) => {
                         const target = e.currentTarget;
+                        if (target.dataset.fallbackApplied === 'true') return;
                         if (target.dataset.failed === '1') {
                           target.src = siteConfig.post.hero.remoteFallbackImage;
                           target.dataset.failed = '2';
@@ -1899,7 +1918,7 @@ export function ThemeOverlays({
         </section>
       )}
 
-      {features.centerConsole && (
+      {features.centerConsole && showConsolePanel && (
         <section id="console" className={consoleOpen ? 'show' : ''} aria-hidden={!consoleOpen}>
           <button type="button" className="console-mask" onClick={() => setConsoleOpen(false)} aria-label={convertText('关闭控制台', localeVariant)} />
           
@@ -2197,6 +2216,7 @@ export function ThemeOverlays({
         </section>
       )}
 
+      {showAccountPanel && (
       <section className={`theme-account-overlay ${notificationOpen ? 'show' : ''}`} aria-hidden={!notificationOpen} data-no-translate="true">
         <button
           type="button"
@@ -2250,11 +2270,11 @@ export function ThemeOverlays({
               }}
             >
               {account?.avatar ? (
-                <img src={account.avatar} alt={account.name || brandName} loading="lazy" />
+                <img src={notificationOpen ? avatarImage(account.avatar) : undefined} alt={account.name || brandName} loading="lazy" />
               ) : account?.role === 'admin' ? (
-                <img src="/media/shijianus/avatar.jpg" alt={account.name || brandName} loading="lazy" />
+                <img src={notificationOpen ? avatarImage(siteConfig.site.author.avatar) : undefined} alt={account.name || brandName} loading="lazy" />
               ) : accountForm.avatar ? (
-                <img src={accountForm.avatar} alt={accountForm.name || convertText('读者', localeVariant)} loading="lazy" />
+                <img src={notificationOpen ? avatarImage(accountForm.avatar) : undefined} alt={accountForm.name || convertText('读者', localeVariant)} loading="lazy" />
               ) : account ? (
                 <span>{getCommentInitials(account.name || brandName)}</span>
               ) : accountForm.name ? (
@@ -3465,6 +3485,7 @@ export function ThemeOverlays({
           )}
         </div>
       </section>
+      )}
 
       {features.centerConsole && !consolePanel.enabled && (
         <section className={`theme-search console-notice ${consoleNoticeOpen ? 'show' : ''}`} aria-hidden={!consoleNoticeOpen}>

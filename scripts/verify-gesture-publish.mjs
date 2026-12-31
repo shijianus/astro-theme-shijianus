@@ -14,7 +14,7 @@ async function assertMinimumTargets(scope, name) {
   return targets.length;
 }
 
-await withGuestbook(async ({ page, base, add, errors, ctx }) => {
+await withGuestbook(async ({ page, base, add, db, errors, ctx }) => {
   await add('legacy', '现有讨论的默认规则。');
   await add('outside', '另一条讨论。');
   const create = (boostLimit) => page.request.post(base + '/api/comments', {
@@ -47,6 +47,15 @@ await withGuestbook(async ({ page, base, add, errors, ctx }) => {
     assert.equal(thread.subGestures.length, 2);
     assert.equal((await publish(id, '跨主题', { replyToId: 'outside' })).status(), 400);
     console.log(limit + ' 字边界，主帖和子楼层均通过');
+  }
+
+  await add('cap_root', '检查短回复在满额楼层上的发布行为。', { boost_limit: 8 });
+  await add('cap_floor', '这是需要单独计数的楼层。', { parent_id: 'cap_root', reply_to_id: 'cap_root' });
+  await add('cap_race', '最后一个名额被其他读者使用。', { boost_limit: 8 });
+  for (const [id, count] of [['cap_root', 53], ['cap_floor', 44], ['cap_race', 52]]) {
+    await db.batch(Array.from({ length: count }, (_, i) => db.prepare(
+      'INSERT INTO boosts (id,gesture_id,user_id,author_name,content) VALUES (?,?,?,?,?)',
+    ).bind(`${id}_${i}`, id, 'local_reader', '读者', `短评 ${i}`)));
   }
 
   const quoted = (await (await publish('legacy', '引用', { quoteId: 'legacy' })).json()).subGesture;
@@ -92,30 +101,33 @@ await withGuestbook(async ({ page, base, add, errors, ctx }) => {
   const shot = async (p, name) => {
     if (process.env.GESTURE_SHOTS) await p.screenshot({path: process.env.GESTURE_SHOTS + '/' + name + '.png'});
   };
-  await page.locator('#floor-1 .gd-boost-trigger').click();
+  await page.locator('#floor-1 .is-reply-primary').click();
   console.log('mobile composer: ' + await assertMinimumTargets(page.locator('.gd-reply-composer'), 'mobile composer') + ' touch targets at least 44 × 44');
   await page.locator('.gd-reply-composer').getByTitle('表情').click();
   console.log('emoji picker: ' + await assertMinimumTargets(page.locator('.gd-popover-panel'), 'emoji picker') + ' touch targets at least 44 × 44');
   await page.keyboard.press('Escape');
   await draft.fill('👩‍💻'.repeat(8));
-  await expect(kind).toHaveText('Boost');
+  await expect(kind).toHaveText('Boost / Gesture 可选');
+  await expect(submission).toHaveCount(2);
   await shot(page, 'mobile');
-  await submission.click();
+  await page.locator('.gd-submit-reply-btn[data-publish-mode="boost"]').click();
   await expect(page.locator('#floor-1 .gd-zone3-boost')).toContainText('👩‍💻'.repeat(8));
-  await expect(page.locator('.gd-boost-reply-btn')).toHaveCount(0);
-  await page.locator('#floor-1').getByRole('button', { name: '发布到主帖' }).click();
+  await expect(page.locator('.gd-boost-entry .gd-boost-trigger')).toHaveCount(0);
+  await page.locator('#floor-1 .is-reply-primary').click();
   await draft.fill('字'.repeat(9));
   await expect(kind).toHaveText('Gesture');
+  await expect(submission).toHaveCount(1);
   await submission.click();
   await expect(page.locator('#floor-2 .gd-floor-markdown')).toHaveText('字'.repeat(9));
   await assertOwn(page.locator('#floor-2'));
   await owner.reload();
-  await expect(root.locator('.gd-boost-reply-btn')).toBeVisible();
-  await root.locator('.gd-boost-reply-btn').click();
+  await expect(root.locator('.gd-boost-entry .gd-boost-trigger')).toBeVisible();
+  await root.locator('.gd-boost-entry .gd-boost-trigger').click();
   const ownDraft = owner.locator('.gd-reply-textarea');
   const send = owner.locator('.gd-submit-reply-btn');
   await ownDraft.fill('谢谢！');
   await expect(owner.locator('.gd-publish-kind')).toHaveText('Gesture');
+  await expect(owner.locator('.gd-submit-reply-btn--boost')).toHaveCount(0);
   await shot(owner, 'boost-reply');
   await send.click();
   await expect(owner.locator('#floor-3 .gd-floor-markdown')).toHaveText('谢谢！');
@@ -131,18 +143,23 @@ await withGuestbook(async ({ page, base, add, errors, ctx }) => {
   await second.getByTitle('移出书签').click();
   await second.locator('.is-reply-primary').click();
   await ownDraft.fill('恰好八字用作短评');
-  await expect(owner.locator('.gd-publish-kind')).toHaveText('Boost');
+  await expect(owner.locator('.gd-publish-kind')).toHaveText('Boost / Gesture 可选');
+  await expect(owner.locator('.gd-submit-reply-btn')).toHaveCount(2);
   await owner.getByTitle('最小化编辑器').click();
-  await root.locator('.gd-boost-reply-btn').click();
+  await root.locator('.gd-boost-entry .gd-boost-trigger').click();
   await expect(ownDraft).toHaveValue('');
+  await expect(root.locator('.gd-boost-entry .gd-icon-btn.gd-boost-trigger')).toHaveCount(1);
+  await expect(owner.locator('.gd-zone4-action-bar .gd-boost-trigger, .gd-zone3-boost > .gd-boost-trigger')).toHaveCount(0);
   await owner.getByTitle('关闭并保留草稿').click();
-  await second.locator('.gd-boost-trigger').click();
+  await second.locator('.is-reply-primary').click();
   await expect(ownDraft).toHaveValue('恰好八字用作短评');
-  await send.click();
+  await owner.locator('.gd-submit-reply-btn[data-publish-mode="boost"]').click();
   await expect(second.locator('.gd-zone3-boost')).toContainText('恰好八字用作短评');
   await second.locator('.is-reply-primary').click();
-  await ownDraft.fill('补充一条公开讨论的细节。');
-  await send.click();
+  await ownDraft.fill('用短句开新楼');
+  await expect(send).toHaveCount(2);
+  await owner.getByRole('button', { name: '发布 Gesture', exact: true }).click();
+  await expect(owner.locator('#floor-4 .gd-floor-markdown')).toHaveText('用短句开新楼');
   await expect(owner.locator('#floor-4 .gd-reply-target-pill')).toBeVisible();
   await page.reload();
   await page.locator('#floor-3').getByRole('button', { name: 'Pulse', exact: true }).click();
@@ -157,11 +174,39 @@ await withGuestbook(async ({ page, base, add, errors, ctx }) => {
   await page.locator('.gd-reply-composer input[type=file]').setInputFiles('public/favicon.png');
   await expect(page.locator('.gd-thumb-item img')).toBeVisible();
   await expect(kind).toHaveText('Gesture');
-  await submission.click();
+  await page.locator('.gd-submit-reply-btn[data-publish-mode="gesture"]').click();
   const publishedImage = page.locator('#floor-5 .gd-floor-markdown img');
   await expect(publishedImage).toBeVisible();
   await expect.poll(() => publishedImage.evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
   console.log('PASS: local image attachment published and loaded');
+
+  await page.goto(base + '/guestbook/#gesture-cap_root');
+  for (const [floor, cap] of [[1, 53], [2, 44]]) {
+    const target = page.locator(`#floor-${floor}`);
+    await target.getByRole('button', { name: '回复', exact: true }).click();
+    await draft.fill('满额后继续');
+    await expect(kind).toHaveText('Gesture');
+    await expect(page.locator('.gd-char-count')).toContainText(`Boost 已满（${cap} 条）`);
+    await expect(submission).toHaveCount(1);
+    await expect(submission).toHaveText('回复');
+    await submission.click();
+    await expect(page.locator(`#floor-${floor + 2} .gd-floor-markdown`)).toHaveText('满额后继续');
+  }
+
+  await page.goto(base + '/guestbook/#gesture-cap_race');
+  await page.locator('[data-gesture-id="cap_race"] .is-reply-primary').click();
+  await draft.fill('最后一条');
+  await expect(submission).toHaveCount(2);
+  const competing = await publish('cap_race', '竞争占位', { publishMode: 'boost' });
+  assert.equal(competing.status(), 200, await competing.text());
+  await page.locator('.gd-submit-reply-btn[data-publish-mode="boost"]').click();
+  await expect(page.locator('.gd-char-count')).toContainText('Boost 已满（53 条）');
+  await expect(draft).toHaveValue('最后一条');
+  await expect(submission).toHaveCount(1);
+  await submission.click();
+  await expect(page.locator('#floor-2 .gd-floor-markdown')).toHaveText('最后一条');
+  console.log('PASS: full targets offer Gesture only; a lost last slot keeps the draft for confirmation');
+
   await reader.close();
   assert.deepEqual(errors, []);
   console.log('PASS: independent author and reader, automatic publishing, own actions, Boost context, floor menus, drafts, bookmarks and Pulse');

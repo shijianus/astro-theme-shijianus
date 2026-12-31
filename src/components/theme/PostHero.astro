@@ -1,6 +1,7 @@
 ---
 import { CalendarDays, Clock3, Eye, FileText, FolderOpen, RefreshCw, TimerReset, Tag as TagIcon, type LucideIcon } from 'lucide-react';
 import { normalizeLangCode } from '../../lib/content';
+import { coverImage } from '../../lib/media-variants';
 
 type PostHeroMetaItem = {
   label: string;
@@ -14,6 +15,8 @@ interface Props {
   title: string;
   summary?: string;
   image?: string;
+  imageSrcset?: string;
+  imageSizes?: string;
   imageAlt?: string;
   video?: string;
   videoPoster?: string;
@@ -56,6 +59,8 @@ const {
   title,
   summary = '',
   image = '',
+  imageSrcset,
+  imageSizes,
   imageAlt = '',
   video = '',
   videoPoster = image,
@@ -133,14 +138,14 @@ const hasMedia = Boolean(image || video);
       {video ? (
         <video
           src={video}
-          poster={videoPoster}
+          poster={coverImage(videoPoster, 1600)}
           class="post-hero__video"
           autoplay
           muted
           loop
           playsinline
           preload="metadata"
-          data-video-fallback={fallbackImage}
+          data-video-fallback={coverImage(fallbackImage, 640)}
           data-video-remote-fallback={remoteFallbackImage}
         >
           <track kind="captions" />
@@ -149,6 +154,8 @@ const hasMedia = Boolean(image || video);
         <img
           id="post-top-bg"
           src={image}
+          srcset={imageSrcset}
+          sizes={imageSizes}
           alt={imageAlt}
           class="post-hero__image"
           loading="eager"
@@ -239,29 +246,8 @@ const hasMedia = Boolean(image || video);
       if (!(root instanceof HTMLElement)) return;
       const image = root.querySelector('.post-hero__image');
       const video = root.querySelector('.post-hero__video');
-      const fallback = image instanceof HTMLElement ? image.getAttribute('data-image-fallback') || '' : '';
-      const remoteFallback = image instanceof HTMLElement ? image.getAttribute('data-remote-fallback') || '' : '';
       const videoFallback = video instanceof HTMLElement ? video.getAttribute('data-video-fallback') || '' : '';
       const videoRemoteFallback = video instanceof HTMLElement ? video.getAttribute('data-video-remote-fallback') || '' : '';
-
-      if (image instanceof HTMLImageElement) {
-        image.addEventListener('error', () => {
-          if (image.dataset.fallbackTier === '1' || (fallback && image.src.endsWith(fallback))) {
-            if (remoteFallback && image.src !== remoteFallback) {
-              image.dataset.fallbackTier = '2';
-              image.src = remoteFallback;
-            }
-            return;
-          }
-          image.dataset.fallbackTier = '1';
-          if (fallback && !image.src.endsWith(fallback)) {
-            image.src = fallback;
-          } else if (remoteFallback) {
-            image.dataset.fallbackTier = '2';
-            image.src = remoteFallback;
-          }
-        });
-      }
 
       if (video instanceof HTMLVideoElement && (videoFallback || videoRemoteFallback)) {
         video.addEventListener('error', () => {

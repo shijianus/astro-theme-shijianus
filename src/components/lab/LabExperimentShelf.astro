@@ -1,0 +1,22 @@
+---
+import { ArrowRight, ArrowUpRight, ChevronDown, Code2, FlaskConical, Play } from 'lucide-react';
+import { OFFICIAL_LAB_EXPERIMENTS } from '../../data/lab-experiments';
+---
+
+<details class="studio-experiments" id="studio-experiments">
+  <summary><FlaskConical size={16} aria-hidden="true" /><b>交互实验集</b><span>{OFFICIAL_LAB_EXPERIMENTS.length} 个可拆解的代码示例<ChevronDown size={15} aria-hidden="true" /></span></summary>
+  <div class="studio-experiment-intro"><p>从星轨到分形。打开独立预览，或把示例带进代码工坊，试试自己的想法。</p><a href="/lab/playground/"><Code2 size={14} aria-hidden="true" />打开代码工坊<ArrowUpRight size={13} aria-hidden="true" /></a></div>
+  <div class="studio-experiment-grid">
+    {OFFICIAL_LAB_EXPERIMENTS.map((experiment, index) => (
+      <article class="studio-experiment">
+        <a class="studio-experiment-art" href={`/lab/preview/${experiment.slug}/`} aria-label={`独立预览${experiment.title.split(' (')[0]}`}>
+          <svg viewBox="0 0 240 110" fill="none" aria-hidden="true">
+            <path d="M0 82H240M0 98H240M30 110L92 0M76 110L107 0M120 110V0M165 110L136 0M212 110L151 0" stroke="currentColor" opacity=".09" />
+            {index === 0 ? <><ellipse cx="120" cy="59" rx="67" ry="34" stroke="currentColor" stroke-width="1.5" /><ellipse cx="120" cy="59" rx="49" ry="25" stroke="currentColor" opacity=".65" /><ellipse cx="120" cy="59" rx="31" ry="16" stroke="currentColor" opacity=".4" /><circle cx="158" cy="31" r="3" fill="currentColor" /><circle cx="72" cy="78" r="2" fill="currentColor" /><circle cx="125" cy="57" r="2" fill="white" /></> : index === 1 ? <><path d="M79 48L164 25L137 86L119 61L79 48Z" stroke="currentColor" stroke-width="1.5" fill="currentColor" fill-opacity=".12" /><path d="M119 61L164 25M119 61L115 79L129 74" stroke="currentColor" /><path d="M43 74L88 61M53 88L94 71" stroke="currentColor" opacity=".3" /></> : index === 2 ? <>{Array.from({ length: 19 }, (_, n) => <path d={`M${39 + n * 9} ${55 - Math.sin(n * 1.2) * 25}V${55 + Math.sin(n * 1.2) * 25}`} stroke="currentColor" stroke-width="3" stroke-linecap="round" />)}</> : index === 3 ? <><rect x="58" y="27" width="124" height="58" rx="4" stroke="currentColor" /><path d="M74 58H98L109 43L126 68L141 48H166" stroke="currentColor" stroke-width="2" /><path d="M74 39H99M74 74H166" stroke="currentColor" opacity=".25" /></> : index === 4 ? <><path d="M70 28H153V44H98V61H171V79H119" stroke="currentColor" stroke-width="2" /><circle cx="70" cy="28" r="5" fill="currentColor" /><circle cx="119" cy="79" r="5" stroke="currentColor" /><path d="M106 21H164M141 93H179" stroke="currentColor" opacity=".25" /></> : index === 5 ? <><path d="M48 25C77 80 104 104 139 61S177 29 193 52" stroke="currentColor" stroke-width="1.7" />{[[48,25],[64,53],[84,78],[112,83],[139,61],[166,38],[193,52]].map(([cx, cy]) => <circle cx={cx} cy={cy} r="3" fill="currentColor" />)}</> : index === 6 ? <><path d="M120 19C181 16 184 84 145 88C104 109 58 73 78 41C88 22 102 26 120 19Z" stroke="currentColor" stroke-width="1.5" fill="currentColor" fill-opacity=".08" /><path d="M120 29C165 27 168 77 139 80C109 95 75 69 90 46C97 31 107 34 120 29Z" stroke="currentColor" opacity=".4" /></> : <>{[0,30,60,90,120,150].map(angle => <ellipse cx="120" cy="55" rx="52" ry="18" transform={`rotate(${angle} 120 55)`} stroke="currentColor" opacity=".7" />)}<circle cx="120" cy="55" r="7" stroke="currentColor" /></>}
+          </svg><span><Play size={10} fill="currentColor" aria-hidden="true" /></span>
+        </a>
+        <div class="studio-experiment-info"><h3>{experiment.title.split(' (')[0]}</h3><p>{experiment.tags.slice(0, 3).join(' · ')}</p><div><a href={`/lab/${experiment.slug}/`}>原理与源码<ArrowUpRight size={11} aria-hidden="true" /></a><a href={`/lab/playground/?slug=${experiment.slug}`}>修改示例<ArrowRight size={11} aria-hidden="true" /></a></div></div>
+      </article>
+    ))}
+  </div>
+</details>

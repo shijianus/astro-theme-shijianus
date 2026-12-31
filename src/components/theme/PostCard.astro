@@ -8,7 +8,7 @@ import {
   getDisplayPostTitle,
   getPostPath,
   getTagPath,
-  resolveDisplayCover,
+  cardCoverAttributes,
 } from '../../lib/content';
 import { formatDisplayDate } from '../../lib/theme';
 
@@ -24,7 +24,10 @@ const title = getDisplayPostTitle(entry);
 const isSticky = Boolean(entry.data.sticky && entry.data.sticky > 0);
 const isNew = index === 0;
 const category = getDisplayPostCategory(entry);
-const cover = resolveDisplayCover(entry);
+// The first row is already in view on most displays. Give the preload scanner
+// a usable size before grid layout; keep native auto-sizing for later rows.
+const firstRow = index < 2;
+const cover = cardCoverAttributes(entry, firstRow ? '(max-width: 767px) 100vw, min(48vw, 560px)' : undefined);
 const tags = entry.data.tags ?? [];
 const summary = getDisplayPostSummary(entry, 80);
 
@@ -42,13 +45,14 @@ const pubDateFormatted = formatDisplayDate(entry.data.pubDate);
   <div class="h-32 sm:h-36 w-full overflow-hidden relative rounded-t-xl bg-transparent shrink-0">
     <img
       class="object-cover w-full h-full transition-all duration-500 group-hover:scale-105 group-hover:brightness-[0.92]"
-      src={cover || siteConfig.post.hero.fallbackImage || '/media/shijianus/default.png'}
+      {...cover}
       alt={title}
-      loading="lazy"
+      loading={firstRow ? 'eager' : 'lazy'}
+      fetchpriority={index === 0 ? 'high' : 'auto'}
       decoding="async"
       data-fallback-src={siteConfig.post.hero.fallbackImage || '/media/shijianus/default.png'}
       data-remote-fallback-src={siteConfig.post.hero.remoteFallbackImage || '/media/shijianus/default.png'}
-      onerror={`if(!this.dataset.fallbackApplied){this.dataset.fallbackApplied='true';if(!this.src.endsWith('${siteConfig.post.hero.fallbackImage || '/media/shijianus/default.png'}')){this.src='${siteConfig.post.hero.fallbackImage || '/media/shijianus/default.png'}';}else{this.onerror=null;}}else{this.onerror=null;}`}
+      onerror="this.removeAttribute('srcset'); if(!this.dataset.fallbackApplied){this.dataset.fallbackApplied='true';this.src=this.dataset.fallbackSrc;}"
     />
   </div>
 

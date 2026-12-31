@@ -143,6 +143,9 @@ const ssrConfig = SSR_I18N[normalizedArticleLang] || SSR_I18N['zh-CN'];
 const initialBrandTitle = ssrConfig.brandTitle;
 const initialLoadingText = ssrConfig.loadingText;
 const initialActions = ssrConfig.actions;
+// The summary is already available at build time. Paint its final height with
+// the article, instead of replacing a one-line placeholder after hydration.
+const initialSummary = staticSummariesByLang[normalizedArticleLang] || staticSummary || summary || initialLoadingText;
 ---
 
 <section
@@ -197,7 +200,7 @@ const initialActions = ssrConfig.actions;
   </div>
 
   <div class="shijianus-ai-summary__screen">
-    <p class="shijianus-ai-summary__output" data-ai-output>{initialLoadingText}</p>
+    <p class="shijianus-ai-summary__output" data-ai-output>{initialSummary}</p>
   </div>
 
   <div class="shijianus-ai-summary__actions">
@@ -429,9 +432,16 @@ const initialActions = ssrConfig.actions;
 
     const typeInto = (node, value, onComplete) => {
       if (!(node instanceof HTMLElement)) return;
-      const cursor = '<span class="shijianus-ai-summary__cursor"></span>';
       let index = 0;
       const text = (value || '').trim();
+      // Invalidate a previous animation even when the next result is empty,
+      // already rendered, or too long to animate.
+      const runId = `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+      node.dataset.typeRunId = runId;
+      if (node.textContent?.trim() === text) {
+        if (onComplete) onComplete();
+        return;
+      }
       if (!text) {
         node.textContent = '';
         if (onComplete) onComplete();
@@ -442,19 +452,21 @@ const initialActions = ssrConfig.actions;
         if (onComplete) onComplete();
         return;
       }
-      const runId = `${Date.now()}-${Math.random().toString(16).slice(2)}`;
-      node.dataset.typeRunId = runId;
-      node.innerHTML = '';
+      const textNode = document.createTextNode('');
+      const cursor = document.createElement('span');
+      cursor.className = 'shijianus-ai-summary__cursor';
+      node.replaceChildren(textNode, cursor);
       const step = text.length > 100 ? 3 : 2;
 
       const tick = () => {
         if (node.dataset.typeRunId !== runId) return;
         index = Math.min(text.length, index + step);
-        node.innerHTML = `${text.slice(0, index)}${index < text.length ? cursor : ''}`;
+        textNode.data = text.slice(0, index);
         if (index < text.length) {
           window.setTimeout(tick, /[,.，。！？!?\n]/.test(text.charAt(index - 1)) ? 32 : 16);
-        } else if (onComplete) {
-          onComplete();
+        } else {
+          cursor.remove();
+          if (onComplete) onComplete();
         }
       };
 
@@ -957,11 +969,21 @@ const initialActions = ssrConfig.actions;
 
         // Otherwise, reload the summary in the new language
         const currentMode = MODES[currentModeIndex].id;
-        applyMode(currentMode, { force: true });
+        applyMode(currentMode);
       };
 
+      // A translated body can arrive after the site locale changes. Never send
+      // the old article to the summary endpoint under the new language.
+      const syncLanguage = (lang) => {
+        const article = document.getElementById('article-container');
+        if (article?.getAttribute('aria-busy') === 'true') return;
+        handleLocaleSwitch(lang);
+      };
+      window.addEventListener('shijianus:article-content', () => {
+        syncLanguage(document.documentElement.dataset.localeVariant);
+      });
       window.addEventListener('shijianus:localechange', (e) => {
-        handleLocaleSwitch(e?.detail);
+        queueMicrotask(() => syncLanguage(e.detail));
       });
 
       // Mutation observer on <html data-locale-variant> to catch any direct DOM locale changes
@@ -969,7 +991,7 @@ const initialActions = ssrConfig.actions;
         for (const m of mutations) {
           if (m.attributeName === 'data-locale-variant') {
             const next = document.documentElement.dataset.localeVariant;
-            if (next) handleLocaleSwitch(next);
+            if (next) syncLanguage(next);
           }
         }
       });

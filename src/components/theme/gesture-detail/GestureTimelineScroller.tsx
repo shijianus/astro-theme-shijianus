@@ -476,8 +476,8 @@ export function GestureTimelineScroller({
             <button
               type="button"
               className="gd-tl-glass-btn gd-tl-icon-btn"
-              aria-label="发布到主帖"
-              title="发布到主帖"
+              aria-label="回复主帖"
+              title="回复主帖"
               onClick={onQuickReply}
             >
               <IconReplyFilled size={15} />
@@ -658,7 +658,7 @@ export function GestureTimelineScroller({
                     }}
                   >
                     <IconReplyFilled size={14} />
-                    <span>发布到主帖</span>
+                    <span>回复主帖</span>
                   </button>
                 )}
 

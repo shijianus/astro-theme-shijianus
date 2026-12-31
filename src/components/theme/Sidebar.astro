@@ -279,7 +279,7 @@ const renderTocNodes = (nodes: TocNode[]) =>
       const { heading, index, level, children } = node;
       const childrenHtml = children.length > 0 ? `<ol class="toc-child-list">${renderTocNodes(children)}</ol>` : '';
       return `
-        <li class="toc-item" style="--toc-level:${level};">
+        <li class="toc-item" data-level="${level}" style="--toc-level:${level};">
           <a href="#${escapeHtml(heading.slug)}" class="toc-link level-${level}" data-depth="${heading.depth}" data-heading-id="${escapeHtml(heading.slug)}" aria-current="false">
             <span class="toc-text-group">
               <span class="toc-text">${escapeHtml(heading.text)}</span>
@@ -374,7 +374,7 @@ const renderTocNodes = (nodes: TocNode[]) =>
                   <a href={getPostPath(entry)} class="aside-list-item">
                     <span class="thumbnail">
                       <img
-                        src={resolveDisplayCover(entry, true)}
+                        src={resolveDisplayCover(entry, true, 320)}
                         alt={getDisplayPostTitle(entry, true)}
                         loading="lazy"
                         decoding="async"
@@ -638,7 +638,7 @@ const renderTocNodes = (nodes: TocNode[]) =>
                 <a href={getPostPath(entry)} class="aside-list-item">
                   <span class="thumbnail">
                     <img
-                      src={resolveDisplayCover(entry, true)}
+                      src={resolveDisplayCover(entry, true, 320)}
                       alt={getDisplayPostTitle(entry, true)}
                       loading="lazy"
                       decoding="async"
@@ -902,19 +902,10 @@ const renderTocNodes = (nodes: TocNode[]) =>
     display: inline !important;
   }
 
-  /* Depth filtering rules */
-  #card-toc[data-depth-filter='1'] .toc-item:not([style*="--toc-level:0"]) {
-    display: none !important;
-  }
-  #card-toc[data-depth-filter='2'] .toc-item[style*="--toc-level:2"],
-  #card-toc[data-depth-filter='2'] .toc-item[style*="--toc-level:3"],
-  #card-toc[data-depth-filter='2'] .toc-item[style*="--toc-level:4"],
-  #card-toc[data-depth-filter='2'] .toc-item[style*="--toc-level:5"] {
-    display: none !important;
-  }
-  #card-toc[data-depth-filter='3'] .toc-item[style*="--toc-level:3"],
-  #card-toc[data-depth-filter='3'] .toc-item[style*="--toc-level:4"],
-  #card-toc[data-depth-filter='3'] .toc-item[style*="--toc-level:5"] {
+  /* Static and runtime TOCs use the same level, independent of CSSOM whitespace. */
+  #card-toc[data-depth-filter='1'] .toc-item:not([data-level='0']),
+  #card-toc[data-depth-filter='2'] .toc-item:not([data-level='0'], [data-level='1']),
+  #card-toc[data-depth-filter='3'] .toc-item:not([data-level='0'], [data-level='1'], [data-level='2']) {
     display: none !important;
   }
 
@@ -1244,12 +1235,17 @@ const renderTocNodes = (nodes: TocNode[]) =>
   };
 
   let scrollListenerCleanup: (() => void) | null = null;
+  const desktopToc = window.matchMedia('(min-width: 1201px)');
 
   function initTocScrollSpy(activeLang?: string) {
     if (scrollListenerCleanup) {
       scrollListenerCleanup();
       scrollListenerCleanup = null;
     }
+
+    // The mobile drawer has its own navigation. Measuring hidden desktop
+    // headings still forces layout of the entire long article on every scroll.
+    if (!desktopToc.matches) return;
 
     const tocCard = document.getElementById('card-toc');
     if (!tocCard) return;
@@ -1293,6 +1289,7 @@ const renderTocNodes = (nodes: TocNode[]) =>
     if (!headings.length) return;
 
     // Smooth click handler for active TOC links with header offset
+    const actions = new AbortController();
     links.forEach(link => {
       link.addEventListener('click', (e) => {
         e.preventDefault();
@@ -1326,7 +1323,7 @@ const renderTocNodes = (nodes: TocNode[]) =>
           }
           setTimeout(updateActive, 100);
         }
-      });
+      }, { signal: actions.signal });
     });
 
     const isLinkVisible = (link: HTMLElement) => {
@@ -1335,7 +1332,10 @@ const renderTocNodes = (nodes: TocNode[]) =>
       return window.getComputedStyle(item).display !== 'none';
     };
 
+    let lastHeading: HTMLElement | null = null;
     const setActive = (targetHeading: { id: string; el: HTMLElement; link: HTMLAnchorElement; depth: number }) => {
+      if (targetHeading.el === lastHeading) return;
+      lastHeading = targetHeading.el;
       let activeLink = targetHeading.link;
 
       // If the targeted heading is hidden by depth filter, find the nearest visible ancestor or preceding visible item
@@ -1394,18 +1394,15 @@ const renderTocNodes = (nodes: TocNode[]) =>
         return;
       }
 
-      // Find last heading whose top has reached or passed topOffset
-      let current = headings[0]!;
-      for (let i = 0; i < headings.length; i++) {
-        const rect = headings[i]!.el.getBoundingClientRect();
-        if (rect.top <= topOffset) {
-          current = headings[i]!;
-        } else {
-          break;
-        }
+      // Heading order is stable, but heights can change as media loads.
+      let low = 0;
+      let high = headings.length;
+      while (low + 1 < high) {
+        const mid = (low + high) >>> 1;
+        if (headings[mid]!.el.getBoundingClientRect().top <= topOffset) low = mid;
+        else high = mid;
       }
-
-      setActive(current);
+      setActive(headings[low]!);
     };
 
     let ticking = false;
@@ -1419,18 +1416,21 @@ const renderTocNodes = (nodes: TocNode[]) =>
       }
     };
 
+    const refreshActive = () => {
+      lastHeading = null;
+      onScroll();
+    };
     window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll, { passive: true });
-    const onDepthChanged = () => setTimeout(updateActive, 40);
-    const onReadModeChanged = () => setTimeout(updateActive, 60);
-    window.addEventListener('shijianus:toc-depth-changed', onDepthChanged);
-    window.addEventListener('shijianus:readmode-changed', onReadModeChanged);
+    window.addEventListener('resize', refreshActive, { passive: true });
+    window.addEventListener('shijianus:toc-depth-changed', refreshActive);
+    window.addEventListener('shijianus:readmode-changed', refreshActive);
 
     scrollListenerCleanup = () => {
+      actions.abort();
       window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
-      window.removeEventListener('shijianus:toc-depth-changed', onDepthChanged);
-      window.removeEventListener('shijianus:readmode-changed', onReadModeChanged);
+      window.removeEventListener('resize', refreshActive);
+      window.removeEventListener('shijianus:toc-depth-changed', refreshActive);
+      window.removeEventListener('shijianus:readmode-changed', refreshActive);
     };
 
     updateActive();
@@ -1441,6 +1441,9 @@ const renderTocNodes = (nodes: TocNode[]) =>
     const tocCard = document.getElementById('card-toc');
     if (!tocCard) return;
 
+    // A locale event can arrive before the requested article fragment. Never
+    // build a new table of contents from the previous language's headings.
+    targetLang = document.getElementById('article-container')?.dataset.lang || targetLang;
     const tMeta = TOC_I18N[targetLang] || TOC_I18N['zh-CN'];
 
     // 1. Update Title Header
@@ -1458,7 +1461,8 @@ const renderTocNodes = (nodes: TocNode[]) =>
                                   document.getElementById('article-container');
 
       if (activeArticleVariant) {
-        const domHeadings = Array.from(activeArticleVariant.querySelectorAll('h2, h3, h4, h5, h6')) as HTMLElement[];
+        const domHeadings = activeArticleVariant.querySelectorAll<HTMLElement>('h2[id], h3[id], h4[id], h5[id], h6[id]');
+        const baseDepth = Number(domHeadings[0]?.tagName.slice(1) || 2);
         if (domHeadings.length > 0) {
           variantList = document.createElement('div');
           variantList.className = 'variant-toc-list';
@@ -1471,14 +1475,11 @@ const renderTocNodes = (nodes: TocNode[]) =>
 
           domHeadings.forEach((h, index) => {
             const depth = parseInt(h.tagName.substring(1), 10);
-            const level = Math.max(0, depth - 2);
-            let id = h.id;
-            if (!id) {
-              id = 'heading-' + index;
-              h.id = id;
-            }
+            const level = Math.max(0, depth - baseDepth);
+            const id = h.id;
             const li = document.createElement('li');
             li.className = 'toc-item';
+            li.dataset.level = String(level);
             li.style.setProperty('--toc-level', String(level));
 
             const a = document.createElement('a');
@@ -1569,10 +1570,12 @@ const renderTocNodes = (nodes: TocNode[]) =>
 
   document.addEventListener('astro:page-load', setupSidebarToc);
   document.addEventListener('DOMContentLoaded', setupSidebarToc);
+  desktopToc.addEventListener('change', () => initTocScrollSpy(document.documentElement.lang));
 </script>
 
 <script is:inline>
   function adjustTocFlex() {
+    if (window.matchMedia('(max-width: 1200px)').matches) return;
     const tocCards = document.querySelectorAll('#card-toc');
     const isReadMode =
       document.body.classList.contains('read-mode') ||

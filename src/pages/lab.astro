@@ -1,20 +1,27 @@
 ---
 import { getCollection } from 'astro:content';
 import BlogLayout from '../layouts/BlogLayout.astro';
-import LabDashboard from '../components/theme/LabDashboard.astro';
+import LabStudio from '../components/lab/LabStudio';
+import { OFFICIAL_LAB_EXPERIMENTS } from '../data/lab-experiments';
+import { LAB_CATEGORY_META } from '../lib/lab-schema';
 import { getPublicPosts } from '../lib/content';
 import { createSidebarData } from '../lib/theme';
 
 const posts = getPublicPosts(await getCollection('posts'));
 const sidebarData = createSidebarData(posts);
+// Keep the original code and runtime out of the gallery's hydration payload.
+const experiments = OFFICIAL_LAB_EXPERIMENTS.map(({ slug, title, subtitle, category, tags, author, language, createdAt }) => ({
+  id: slug, title: title.split(' (')[0], description: subtitle, tags, author: author.name,
+  category: LAB_CATEGORY_META[category].shortLabel, language, createdAt,
+}));
 ---
 
 <BlogLayout
-  title="实验田 | 极客组件与交互实验室"
-  description="探索代码表现力的边界。包含天体星轨模拟器、3D 气动纸飞机、Web Audio 触觉声效矩阵与多币种结算实验。"
+  title="实验田 | 模型与代码工坊"
+  description="浏览、预览和发布 3D 模型与创意代码，探索 Blender 建模、Three.js 交互和 Python 参数化几何作品。"
   showAside={false}
   pageType="page"
   sidebarData={sidebarData}
 >
-  <LabDashboard />
+  <div class="studio-page"><LabStudio client:load experiments={experiments} /></div>
 </BlogLayout>

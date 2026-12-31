@@ -1,14 +1,13 @@
 import assert from 'node:assert/strict';
-import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { writeFile, mkdir } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import { expect } from '@playwright/test';
-import { withGuestbook } from './guestbook-test-server.mjs';
+import { seedWelcome, withGuestbook } from './guestbook-test-server.mjs';
 import { assertReadingColors, readReadingColors } from './gesture-reading-contracts.mjs';
 
 const phase = process.env.GESTURE_PHASE || 'after';
 const out = `reports/gesture-reading-v2/${phase}`;
 await mkdir(out, { recursive: true });
-const source = JSON.parse(await readFile('reports/gesture-reading-v2/baseline/welcome-source.json', 'utf8'));
 const result = { phase, head: process.env.GESTURE_SOURCE_HEAD || execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(),
   environment: { node: process.version, platform: process.platform, database: 'ephemeral Miniflare D1; no production binding', dpr: 1 },
   source: 'Frozen public GET trackView=0 snapshot + explicitly local Markdown/short fixtures', captures: [], checks: [], errors: [] };
@@ -25,17 +24,7 @@ await withGuestbook(async ({ db, page, ctx, base, add, errors }) => {
     return route.continue({ url: url.href });
   });
   await ctx.route('**/v2-fixture-tall.svg',route=>route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="800" height="2400" viewBox="0 0 800 2400"><defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="#dce5f3"/><stop offset="1" stop-color="#94a6c4"/></linearGradient></defs><path fill="url(#g)" d="M0 0h800v2400H0z"/><text x="60" y="120" fill="#202938" font-size="40">LOCAL IMAGE FIXTURE · 800 × 2400</text></svg>'}));
-  for (const n of [source.gesture, ...source.subGestures]) {
-    await add(n.id, n.message, { title: n.title, tags: JSON.stringify(n.tags), parent_id: n.parentId,
-      reply_to_id: n.replyToId, quote_id: n.quoteId, quote_source: n.quote ? JSON.stringify(n.quote) : null,
-      author_id: n.authorId, author_name: n.authorName, author_avatar: n.authorAvatar, author_role: n.authorRole,
-      likes_count: n.likesCount, reactions: JSON.stringify(n.reactions), status: n.status,
-      views_count: n.viewsCount, edit_count: n.editCount, created_at: n.createdAt, updated_at: n.updatedAt });
-  }
-  for (const boosts of Object.values(source.boostsByGestureId)) for (const b of boosts) {
-    await db.prepare('INSERT INTO boosts(id,gesture_id,user_id,author_name,author_avatar,content,created_at) VALUES (?,?,?,?,?,?,?)')
-      .bind(b.id,b.gestureId,b.userId,b.authorName,b.authorAvatar||'',b.content,b.createdAt).run();
-  }
+  await seedWelcome({ db, add });
   const markdown = ['中文与 English 混排，让讨论回到内容本身。保留每一个想法，也让下一位读者容易找到上下文。',
     '## 从一个可复现的问题开始', '记录环境、观察现象，再分享推断。段落之间留出呼吸的空间，阅读就能自然延续。',
     '- 保留 Markdown 与原生身份\n- 代码和表格各自滚动\n  - 多层列表\n\n1. 先读正文\n2. 再展开上下文',
@@ -114,7 +103,7 @@ await withGuestbook(async ({ db, page, ctx, base, add, errors }) => {
   await page.locator('#floor-2 .gd-reply-context.is-children').evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'})); await shot('children-expanded-dark-1440');
   await page.locator('#floor-1 [aria-label="Pulse"]').click(); await shot('emoji-dark-1440');
   await page.keyboard.press('Escape');
-  await page.locator('#floor-1 [aria-label="发布到主帖"]').click();
+  await page.locator('#floor-1 .is-reply-primary').click();
   await page.locator('.gd-reply-textarea').fill('本地草稿'); await shot('boost-draft-dark-1440');
   await page.getByTitle('关闭并保留草稿').click();
   if(await page.locator('#floor-1 .gd-boost-more').count()) await page.locator('#floor-1 .gd-boost-more').click();
@@ -128,7 +117,7 @@ await withGuestbook(async ({ db, page, ctx, base, add, errors }) => {
   const box=await rail.boundingBox(); await page.mouse.move(box.x+10,box.y+5); await page.mouse.down(); await page.mouse.move(box.x+10,box.y+box.height*.6,{steps:6}); await page.mouse.up(); await shot('timeline-jump-dark-1440');
   await theme('light'); await page.locator('#floor-1 [aria-label="Pulse"]').click(); await shot('emoji-light-1440'); await page.keyboard.press('Escape');
   await page.setViewportSize({width:390,height:844}); await open('v2_markdown');
-  await page.locator('#floor-2 [aria-label="发布到该楼层"]').click(); await page.locator('.gd-reply-textarea').fill('本地手机回复草稿，切换预览后应保留。'); await shot('composer-light-390');
+  await page.locator('#floor-2 .is-reply-primary').click(); await page.locator('.gd-reply-textarea').fill('本地手机回复草稿，切换预览后应保留。'); await shot('composer-light-390');
   await page.getByTitle('预览', {exact:true}).click();
   await expect(page.locator('.gd-reply-preview')).toContainText('本地手机回复草稿');
   await page.getByTitle('关闭并保留草稿').click();

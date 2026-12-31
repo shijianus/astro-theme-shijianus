@@ -13,17 +13,20 @@ import {
   toggleGestureSubscription,
   type GestureDetailResponse,
   type GestureNode,
+  type GestureReplyPayload,
 } from '../../../lib/gesture-detail-client';
 import { GestureHeaderZone } from './GestureHeaderZone';
 import { GestureFloorCard } from './GestureFloorCard';
 import { GestureRelatedAndTopicMap } from './GestureRelatedAndTopicMap';
 import { GestureTimelineScroller } from './GestureTimelineScroller';
+import { useGuestbookRecovery } from '../guestbook/useGuestbookRecovery';
 import { GestureInlineReplyComposer } from './GestureInlineReplyComposer';
 
 interface Props {
   gestureId: string;
   fallbackGesture?: BlogComment | null;
   fallbackReplies?: BlogComment[];
+  onUnavailable: (id: string) => void;
   onSyncNewComment: (comment: BlogComment) => void;
   channels: readonly { id: string; label: string }[];
   identity: CommentIdentity | null;
@@ -344,7 +347,7 @@ function GestureDetailThread({
 
   async function submitReply(
     node: GestureNode,
-    payload: { message: string; quoteId: string | null },
+    payload: GestureReplyPayload,
   ): Promise<boolean> {
     if (publishing.current || !editor || node.id !== editor.id || isMine(node)) return false;
     publishing.current = true;
@@ -357,6 +360,7 @@ function GestureDetailThread({
         identity,
       });
       if (!res.ok || (!res.subGesture && !res.boost)) {
+        if (res.code === 'BOOST_CAP_REACHED') await refresh();
         onToast(res.error || '发布失败');
         return false;
       }
@@ -626,6 +630,7 @@ function GestureDetailThread({
           key={`${identity?.id || 'visitor'}:${target.id}`}
           draftKey={`gesture-reply-draft:${identity?.id || 'visitor'}:${gestureId}:${target.id}`}
           replyTarget={target}
+          boostCount={thread.boostsByGestureId?.[target.id]?.length ?? 0}
           openSequence={editor.seq}
           boostLimit={op.boostLimit ?? BOOST_LIMIT}
           onClose={closeEditor}

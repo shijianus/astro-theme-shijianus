@@ -1,6 +1,7 @@
 ---
 import type { CSSProperties } from 'react';
 import { convertText } from '../../lib/client-locale';
+import { avatarImage, coverImage } from '../../lib/media-variants';
 
 interface Props {
   name: string;
@@ -32,11 +33,14 @@ const {
 } = Astro.props;
 
 const variantClass = variant === 'glass' ? 'is-glass' : (variant === 'solid' ? 'is-solid' : '');
+// This decorative layer is blurred by 18px even on high-DPI screens.
+const backdrop = coverImage(cover, 320);
+const avatarSrc = avatarImage(avatar);
 ---
 
 <section
   class={`card-widget card-info profile-card ${variantClass}`}
-  style={`--profile-cover: url(${cover});`}
+  style={`--profile-cover: url(${JSON.stringify(backdrop)});`}
   id="sidebar-profile-card"
 >
   <div class="profile-card__backdrop" aria-hidden="true"></div>
@@ -50,7 +54,7 @@ const variantClass = variant === 'glass' ? 'is-glass' : (variant === 'solid' ? '
     </div>
     
     <div class="author-info-avatar">
-      <img src={avatar} alt={name} class="avatar-img" loading="lazy" decoding="async" />
+      <img src={avatarSrc} data-fallback-src={avatarSrc !== avatar ? avatar : undefined} alt={name} class="avatar-img" width="118" height="118" loading="eager" decoding="async" />
       <div class="author-status" aria-hidden="true">
         <span class="status-emoji">💻</span>
       </div>
@@ -122,7 +126,21 @@ const variantClass = variant === 'glass' ? 'is-glass' : (variant === 'solid' ? '
 
   function initProfileCard() {
     const card = document.getElementById('sidebar-profile-card');
-    if (!card) return;
+    if (!card || card.dataset.profileBound) return;
+    card.dataset.profileBound = 'true';
+    const events = new AbortController();
+    document.addEventListener('astro:before-swap', () => {
+      events.abort();
+      delete card.dataset.profileBound;
+    }, { once: true });
+
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(([entry]) => {
+        card.toggleAttribute('data-offscreen', !entry.isIntersecting);
+      });
+      observer.observe(card);
+      document.addEventListener('astro:before-swap', () => observer.disconnect(), { once: true });
+    }
 
     const sayHiBtn = document.getElementById('author-info__sayhi');
     const sayHiText = document.getElementById('profile-sayhi-text');
@@ -145,7 +163,7 @@ const variantClass = variant === 'glass' ? 'is-glass' : (variant === 'solid' ? '
       sayHiIndex = (sayHiIndex + 1) % sayHiPhrases.length;
       const v = normaliseLocaleVariant(document.documentElement.dataset.localeVariant || readStoredLocaleVariant());
       if (sayHiText) sayHiText.textContent = convertText(sayHiPhrases[sayHiIndex], v);
-    });
+    }, { signal: events.signal });
 
     const onLocaleChange = (e: Event) => {
       const detail = (e as CustomEvent).detail;
@@ -153,7 +171,7 @@ const variantClass = variant === 'glass' ? 'is-glass' : (variant === 'solid' ? '
       applyLocale(raw || readStoredLocaleVariant());
     };
 
-    window.addEventListener('shijianus:localechange', onLocaleChange);
+    window.addEventListener('shijianus:localechange', onLocaleChange, { signal: events.signal });
     applyLocale(document.documentElement.dataset.localeVariant || readStoredLocaleVariant());
   }
 
@@ -202,7 +220,8 @@ const variantClass = variant === 'glass' ? 'is-glass' : (variant === 'solid' ? '
   .profile-card__backdrop::before {
     content: "";
     position: absolute;
-    inset: 0;
+    inset: -8%;
+    filter: blur(18px) saturate(180%) brightness(1.05);
     background-image: var(--profile-cover);
     background-size: cover;
     background-position: center;
@@ -210,6 +229,7 @@ const variantClass = variant === 'glass' ? 'is-glass' : (variant === 'solid' ? '
     overflow: hidden !important;
     z-index: 0;
     transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    animation: none;
   }
 
   .profile-card:hover .profile-card__backdrop::before {
@@ -220,14 +240,13 @@ const variantClass = variant === 'glass' ? 'is-glass' : (variant === 'solid' ? '
   .profile-card__backdrop::after {
     content: "";
     position: absolute;
-    inset: 0;
-    background-image: linear-gradient(-45deg, 
+    inset: 0 -50%;
+    background-image: linear-gradient(-45deg,
       rgba(66, 90, 239, 0.3), 
       rgba(157, 80, 255, 0.3), 
       rgba(53, 139, 255, 0.3), 
       rgba(114, 46, 209, 0.3)
     );
-    background-size: 400% 400%;
     animation: profile-gradient-pan 15s ease infinite !important;
     border-radius: 8px !important;
     overflow: hidden !important;
@@ -243,11 +262,16 @@ const variantClass = variant === 'glass' ? 'is-glass' : (variant === 'solid' ? '
   }
 
   @keyframes profile-gradient-pan {
-    0% { background-position: 0% 50%; }
-    50% { background-position: 100% 50%; }
-    100% { background-position: 0% 50%; }
+    0%, 100% { transform: translateX(-25%); }
+    50% { transform: translateX(25%); }
   }
   
+  .profile-card[data-offscreen] .profile-card__backdrop::after,
+  .profile-card[data-offscreen] .card-content::after,
+  .profile-card[data-offscreen] .author-info-avatar::before {
+    animation-play-state: paused !important;
+  }
+
   /* 第三层：磨砂玻璃内容层 */
   .profile-card .card-content {
     position: relative;
@@ -255,9 +279,10 @@ const variantClass = variant === 'glass' ? 'is-glass' : (variant === 'solid' ? '
     overflow: hidden !important;
     border-radius: 8px !important;
     background: rgba(255, 255, 255, 0.02) !important;
-    backdrop-filter: blur(18px) saturate(180%) brightness(1.05);
+    /* The backdrop already blurs the image; avoid resampling its animated gradient. */
+    backdrop-filter: none;
     border: 1px solid rgba(255, 255, 255, 0.1);
-    transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: background-color 0.5s, border-color 0.5s, box-shadow 0.5s;
     min-height: 360px !important;
     height: 100% !important;
     box-sizing: border-box !important;
@@ -290,9 +315,8 @@ const variantClass = variant === 'glass' ? 'is-glass' : (variant === 'solid' ? '
   }
 
   @keyframes sweep {
-    0% { left: -150%; }
-    30% { left: 150%; }
-    100% { left: 150%; }
+    0% { transform: translateX(0) skewX(-25deg); }
+    30%, 100% { transform: translateX(375%) skewX(-25deg); }
   }
 
   .author-info-avatar {

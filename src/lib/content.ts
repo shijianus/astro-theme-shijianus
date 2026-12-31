@@ -1,4 +1,5 @@
 import type { CollectionEntry } from 'astro:content';
+import { coverImage, type CoverWidth } from './media-variants.ts';
 
 type PostEntry = CollectionEntry<'posts'>;
 
@@ -65,12 +66,27 @@ export function resolveGroup(entry: PostEntry) {
   return entry.data.group ?? 'General';
 }
 
-export function resolveExplicitCover(entry: PostEntry) {
+function originalCover(entry: PostEntry) {
   return entry.data.cover || entry.data.coverVideoPoster || entry.data.image?.url || '';
 }
 
-export function resolveCover(entry: PostEntry) {
-  return resolveExplicitCover(entry) || DEFAULT_POST_COVER;
+// Supply the same candidates to the preload scanner and the rendered image.
+function responsiveCover(source: string, sizes: string, hero = false) {
+  const src = coverImage(source, hero ? 1600 : 640);
+  if (src === source) return { src, srcset: undefined, sizes: undefined };
+  const widths: CoverWidth[] = hero ? [640, 960, 1280, 1600] : [320, 640, 960, 1280];
+  const srcset = widths.map((width) => `${coverImage(source, width)} ${width}w`).join(', ');
+  return { src, srcset, sizes };
+}
+
+export function articleCoverAttributes(entry: PostEntry) {
+  const source = originalCover(entry);
+  if (entry.data.coverVideo) return { src: coverImage(source, 1600), srcset: undefined, sizes: undefined };
+  return responsiveCover(source, '(max-width: 768px) 100vw, min(83vw, 1300px)', true);
+}
+
+export function resolveCover(entry: PostEntry, width: CoverWidth = 640) {
+  return coverImage(originalCover(entry) || DEFAULT_POST_COVER, width);
 }
 
 export function resolveCoverAlt(entry: PostEntry) {
@@ -140,8 +156,13 @@ export function getDisplayPostSummary(entry: PostEntry, maxLength = 170, revealP
   return PROTECTED_POST_SUMMARY;
 }
 
-export function resolveDisplayCover(entry: PostEntry, revealProtected = false) {
-  return revealProtected || !hasPostAccess(entry) ? resolveCover(entry) : PROTECTED_POST_COVER;
+export function resolveDisplayCover(entry: PostEntry, revealProtected = false, width: CoverWidth = 640) {
+  return revealProtected || !hasPostAccess(entry) ? resolveCover(entry, width) : coverImage(PROTECTED_POST_COVER, width);
+}
+
+export function cardCoverAttributes(entry: PostEntry, sizes = 'auto, (max-width: 767px) 100vw, min(48vw, 560px)') {
+  const source = hasPostAccess(entry) ? PROTECTED_POST_COVER : originalCover(entry) || DEFAULT_POST_COVER;
+  return responsiveCover(source, sizes);
 }
 
 export function resolveDisplayCoverAlt(entry: PostEntry, revealProtected = false) {
@@ -159,12 +180,19 @@ export function estimateReadingMinutes(entry: PostEntry) {
   return Math.max(1, Math.round(tokenCount / 220));
 }
 
+// Astro can return fresh entry objects across routes. Invalidate by body on edits.
+const wordCounts = new Map<string, { body: string; count: number }>();
+
 export function estimateWordCount(entry: PostEntry) {
-  const plain = entry.body.replace(/[`#>*_[\]\(\)!-]/g, ' ').replace(/\s+/g, ' ').trim();
-  if (!plain) return 0;
-  const compact = plain.replace(/\s+/g, '');
-  const latinTokens = plain.split(/\s+/).filter(Boolean).length;
-  return Math.max(compact.length, latinTokens);
+  const body = entry.body ?? '';
+  const cached = wordCounts.get(entry.id);
+  if (cached?.body === body) return cached.count;
+
+  // Each word has at least one non-whitespace character, so this is also
+  // the maximum of the previous compact length and whitespace token count.
+  const count = body.replace(/[`#>*_[\]\(\)!\s-]/g, '').length;
+  wordCounts.set(entry.id, { body, count });
+  return count;
 }
 
 export function slugifySegment(value: string) {
@@ -198,11 +226,15 @@ export function collectTags(posts: PostEntry[], options: { includeProtected?: bo
   const tags = new Map<string, { label: string; slug: string; count: number }>();
 
   for (const post of sourcePosts) {
+    const seen = new Set<string>();
     for (const tag of post.data.tags) {
-      const current = tags.get(tag);
-      tags.set(tag, {
-        label: tag,
-        slug: slugifySegment(tag),
+      const slug = slugifySegment(tag);
+      if (!slug || seen.has(slug)) continue;
+      seen.add(slug);
+      const current = tags.get(slug);
+      tags.set(slug, {
+        label: current?.label ?? tag,
+        slug,
         count: (current?.count ?? 0) + 1,
       });
     }

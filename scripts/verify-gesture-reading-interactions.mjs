@@ -46,7 +46,7 @@ await withGuestbook(async({page,base,db,add,ctx,errors})=>{
   await expect(page.locator('#floor-1003 .gd-quote-card')).toContainText('本地读者 0');
   await expect(page.locator('#floor-1003 .gd-floor-markdown')).toContainText('<img src=x onerror=alert(1)>');
   assert.equal(await page.locator('#floor-1003 .gd-floor-markdown img').count(),0);
-  await page.locator('#floor-1003 [aria-label="发布到该楼层"]').click();
+  await page.locator('#floor-1003 .is-reply-primary').click();
   await expect(page.locator('.gd-composer-chip')).toContainText(quoted.authorName);
   const draft='测试发布失败时应该保留编辑器里的这一整段本地草稿。';
   await page.locator('.gd-reply-textarea').fill(draft);
@@ -183,7 +183,7 @@ await withGuestbook(async({page,base,db,add,ctx,errors})=>{
   await page.keyboard.press('Escape');
   await expect(page.locator('.shijianus-music-pocket__panel')).toHaveCount(0);
   result.checks.push('native search opens, accepts query and closes; progress dock yields to search; original music panel opens and closes without playback or remote writes');
-  await page.locator('#floor-2 [aria-label="发布到该楼层"]').click();
+  await page.locator('#floor-2 .is-reply-primary').click();
   await page.locator('.gd-reply-textarea').fill('本地缩短视口草稿');
   await page.setViewportSize({width:360,height:480});
   await page.locator('.gd-reply-textarea').scrollIntoViewIfNeeded();

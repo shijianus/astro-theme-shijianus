@@ -4,6 +4,7 @@ import BlogLayout from '../layouts/BlogLayout.astro';
 import { siteConfig } from '../config/site';
 import { getDisplayPostTitle, getPostPath, getPublicPosts, resolveDisplayCover, resolveDisplayCoverAlt } from '../lib/content';
 import articleI18nMap from '../.generated/article-i18n-map.json';
+import '../styles/404.css';
 
 const posts = getPublicPosts(await getCollection('posts')).slice(0, 4);
 

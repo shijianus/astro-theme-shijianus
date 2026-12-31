@@ -182,49 +182,22 @@ export function isVisibleGesture(row?: RawCommentRow | null): row is RawCommentR
   return Boolean(row && row.post_slug === 'guestbook' && row.post_type !== 'boost' && ['published', 'pinned'].includes(row.status));
 }
 
-export function syncDevStore(action: 'load' | 'save') {
-  if (typeof process === 'undefined' || !process.cwd || typeof process.versions?.node === 'undefined') return;
-  try {
-    const getMod = (process as any).getBuiltinModule;
-    const fs = (globalThis as any).__node_fs || (typeof getMod === 'function' ? getMod('node:fs') : undefined);
-    const path = (globalThis as any).__node_path || (typeof getMod === 'function' ? getMod('node:path') : undefined);
-    if (!fs || !path) return;
-    const storePath = path.resolve(process.cwd(), '.comments-dev.json');
-    const boostsPath = path.resolve(process.cwd(), '.boosts-dev.json');
-    if (action === 'load') {
-      if (fs.existsSync(storePath)) {
-        const raw = fs.readFileSync(storePath, 'utf8');
-        const list = JSON.parse(raw);
-        if (Array.isArray(list)) {
-          memoryFallbackStore.clear();
-          for (const item of list) {
-            memoryFallbackStore.set(item.id, item);
-          }
-        }
-      }
-      if (fs.existsSync(boostsPath)) {
-        const raw = fs.readFileSync(boostsPath, 'utf8');
-        const list = JSON.parse(raw);
-        if (Array.isArray(list)) {
-          memoryBoostsStore.clear();
-          for (const item of list) {
-            memoryBoostsStore.set(item.id, item);
-          }
-        }
-      }
-    } else {
-      fs.writeFileSync(storePath, JSON.stringify(Array.from(memoryFallbackStore.values()), null, 2), 'utf8');
-      fs.writeFileSync(boostsPath, JSON.stringify(Array.from(memoryBoostsStore.values()), null, 2), 'utf8');
-    }
-  } catch {}
-}
-
-syncDevStore('load');
-
-let gestureTablesEnsured = false;
+const gestureTables = new WeakMap<D1DatabaseLike, Promise<void>>();
 
 export async function ensureGestureTables(db?: D1DatabaseLike) {
-  if (!db || !db.prepare || gestureTablesEnsured) return;
+  if (!db) return;
+  let ready = gestureTables.get(db);
+  if (!ready) {
+    ready = createGestureTables(db).catch((error) => {
+      gestureTables.delete(db);
+      throw error;
+    });
+    gestureTables.set(db, ready);
+  }
+  return ready;
+}
+
+async function createGestureTables(db: D1DatabaseLike) {
   try {
     await db.prepare(`
       CREATE TABLE IF NOT EXISTS comments (
@@ -314,10 +287,9 @@ export async function ensureGestureTables(db?: D1DatabaseLike) {
         PRIMARY KEY (gesture_id, user_id)
       );
     `).bind().run();
-
-    gestureTablesEnsured = true;
   } catch (err) {
     console.error('[GestureShared] Table ensure error:', err);
+    throw err;
   }
 }
 
@@ -461,11 +433,7 @@ export function mapRowToClientComment(
   };
 }
 
-/**
- * Official starter Gesture & replies for `pinned_welcome_official` so that
- * `/guestbook/#gesture-pinned_welcome_official` has complete, authentic starter data
- * even on a brand-new empty D1 database, while allowing real user replies/boosts/reactions to persist.
- */
+// Canonical local fixture for both APIs. No runtime dependency on reports or the caller's cwd.
 export const STARTER_PINNED_GESTURE_ROW: RawCommentRow = {
   id: 'pinned_welcome_official',
   post_slug: 'guestbook',
@@ -478,20 +446,21 @@ export const STARTER_PINNED_GESTURE_ROW: RawCommentRow = {
   title: '🌟 欢迎来到读者留言与交流广场',
   tags: JSON.stringify(['官方置顶', '随心闲聊']),
   edit_count: 2,
-  views_count: 1280,
+  views_count: 1327,
   author_id: 'admin',
   author_name: 'shijianus',
   author_avatar: '/media/shijianus/avatar.jpg',
   author_website: 'https://blog.epocanvas.com',
   author_role: 'admin',
   message: CLEAN_STARTER_OP_MESSAGE,
-  likes_count: 18,
+  likes_count: 19,
   reactions: JSON.stringify({
-    summary: { '👍': 7, '❤️': 5, '🚀': 4, '💡': 2 },
+    summary: { '👍': 7, '❤️': 6, '🚀': 4, '💡': 2 },
     users: {
       reader_alice: '👍',
       reader_lanfeng: '👍',
       reader_xiwang: '❤️',
+      welcome_visitor: '❤️',
       reader_bob: '🚀',
       reader_carol: '💡',
     },
@@ -499,6 +468,7 @@ export const STARTER_PINNED_GESTURE_ROW: RawCommentRow = {
       reader_alice: { name: 'Alice' },
       reader_lanfeng: { name: 'lanfeng' },
       reader_xiwang: { name: 'Mr.XiWang' },
+      welcome_visitor: { name: '访客' },
       reader_bob: { name: 'Bob_Dev' },
       reader_carol: { name: 'Carol_UI' },
     },

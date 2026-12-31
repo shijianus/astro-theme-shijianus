@@ -5,6 +5,7 @@ import {
   QrCode,
 } from 'lucide-react';
 import { siteConfig } from '../../config/site';
+import { avatarImage } from '../../lib/media-variants';
 import QrCodeImage from './QrCodeImage.astro';
 import PostRewardExtension from './PostRewardExtension';
 
@@ -91,8 +92,8 @@ const needsMarquee = finalTitle.length > 25;
     {/* 2. 作者头像与座右铭（间距经过像素级精校，绝不遮挡名称） */}
     <div class="post-copyright__author_box">
       <a class="post-copyright__author_img" href="/about/" title={authorName}>
-        <img class="post-copyright__author_img_back" src={authorAvatar} alt={authorName} loading="lazy" />
-        <img class="post-copyright__author_img_front" src={authorAvatar} alt={authorName} loading="lazy" />
+        <img class="post-copyright__author_img_back" src={avatarImage(authorAvatar)} alt={authorName} loading="lazy" decoding="async" />
+        <img class="post-copyright__author_img_front" src={avatarImage(authorAvatar)} alt={authorName} loading="lazy" decoding="async" />
       </a>
       <div class="post-copyright__author_name">{authorName}</div>
       <div class="post-copyright__author_desc">{authorRole}</div>

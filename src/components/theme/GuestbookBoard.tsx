@@ -30,7 +30,7 @@ import {
   GripVertical,
 } from 'lucide-react';
 import {
-  fetchComments,
+  fetchGuestbookList,
   createComment,
   readCommentIdentity,
   getCommentInitials,
@@ -39,9 +39,13 @@ import {
   type CommentIdentity,
 } from '../../lib/comment-client';
 import { renderCommentMarkdown } from '../../lib/comment-markdown';
-import { BOOST_LIMIT, MAX_BOOST_LIMIT, MIN_BOOST_LIMIT, PULSE_LABEL, isBoostLimit } from '../../lib/gesture-text';
+import { avatarImage } from '../../lib/media-variants';
+import { BOOST_LIMIT, MAX_BOOST_LIMIT, MIN_BOOST_LIMIT, PULSE_LABEL, isBoostLimit, parseGestureHash } from '../../lib/gesture-text';
+import { ReadError } from '../../lib/resilient-fetch';
+import { useGuestbookRecovery } from './guestbook/useGuestbookRecovery';
 import { resolveAuthorBadges } from '../../lib/gesture-client';
 import { GestureDetailPage } from './gesture-detail/GestureDetailPage';
+import { GuestbookErrorBoundary } from './guestbook/GuestbookErrorBoundary';
 import { getOrCreateGestureSessionToken } from '../../lib/gesture-detail-client';
 
 // Board topic channels / dimensions configuration
@@ -267,99 +271,6 @@ const STARTER_BOOSTS: BlogComment[] = [
   },
 ];
 
-// Official Pinned Welcome Thread (Clean & Welcoming, zero lecturing)
-export const OFFICIAL_PINNED_POSTS: BlogComment[] = [
-  {
-    id: 'pinned_welcome_official',
-    postSlug: 'guestbook',
-    parentId: null,
-    postType: 'gesture',
-    tag: 'chat',
-    authorId: 'admin',
-    authorName: 'shijianus',
-    authorAvatar: '/media/shijianus/avatar.jpg',
-    authorRole: 'admin',
-    authorWebsite: 'https://blog.epocanvas.com',
-    message: `### 🌟 欢迎来到读者留言与交流广场
-
-欢迎在此留下你的足迹、想法与问候，探讨技术、交流灵感或随心闲聊。期待与你的每一次思想碰撞！✨`,
-    likesCount: 16,
-    reactions: {
-      summary: { '👍': 8, '✨': 5, '❤️': 6 },
-      users: {},
-    },
-    status: 'pinned',
-    createdAt: '2026-08-03T08:15:00.000Z',
-    showLocation: true,
-    ipCountryFlag: '🇨🇳',
-    ipCountryName: '中国',
-    ipLocation: '浙江 · 杭州',
-  },
-];
-
-const OFFICIAL_PINNED_POST = OFFICIAL_PINNED_POSTS[0];
-
-// Starter replies for pinned post to demonstrate the floor slider immediately
-const STARTER_PINNED_REPLIES: BlogComment[] = [
-  {
-    id: 'reply_floor_2_official',
-    postSlug: 'guestbook',
-    parentId: 'pinned_welcome_official',
-    postType: 'gesture',
-    tag: 'tech',
-    authorId: 'reader_alice',
-    authorName: 'Alice',
-    authorRole: 'reader',
-    message: '刚刚把旧博客的 Markdown 笔记迁移过来，静下心写长文时还是纯文字流最耐看，代码片段和公式排版也很利落。',
-    likesCount: 3,
-    reactions: { summary: { '👍': 3 }, users: {} },
-    status: 'published',
-    createdAt: '2026-10-31T00:15:00.000Z',
-    showLocation: true,
-    ipCountryFlag: '🇨🇳',
-    ipCountryName: '中国',
-    ipLocation: '北京',
-  },
-  {
-    id: 'reply_floor_3_official',
-    postSlug: 'guestbook',
-    parentId: 'pinned_welcome_official',
-    postType: 'gesture',
-    tag: 'tech',
-    authorId: 'reader_bob',
-    authorName: 'Bob_Dev',
-    authorRole: 'reader',
-    message: '补充一个 wrangler 本地开发小技巧：把 .dev.vars 放在根目录后，本地模拟 D1 和加密环境变量都能直接跑通。',
-    likesCount: 4,
-    reactions: { summary: { '🚀': 2, '❤️': 2 }, users: {} },
-    status: 'published',
-    createdAt: '2026-10-31T00:45:00.000Z',
-    showLocation: true,
-    ipCountryFlag: '🇺🇸',
-    ipCountryName: '美国',
-    ipLocation: 'San Jose',
-  },
-  {
-    id: 'reply_floor_4_official',
-    postSlug: 'guestbook',
-    parentId: 'pinned_welcome_official',
-    postType: 'gesture',
-    tag: 'tech',
-    authorId: 'reader_carol',
-    authorName: 'Carol_UI',
-    authorRole: 'reader',
-    message: '同感，尤其是把草稿先在本地沙盒跑一遍构建检查，能提前拦住不少静态导出路径问题。',
-    likesCount: 2,
-    reactions: { summary: { '💡': 2 }, users: {} },
-    status: 'published',
-    createdAt: '2026-10-31T01:10:00.000Z',
-    showLocation: true,
-    ipCountryFlag: '🇨🇳',
-    ipCountryName: '中国',
-    ipLocation: '广东 · 深圳',
-  },
-];
-
 export function GuestbookBoard() {
   // Navigation & View state
   const [activeView, setActiveView] = useState<'list' | 'detail'>('list');
@@ -553,37 +464,60 @@ export function GuestbookBoard() {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  // Load identity & fetch comments
+  // Marks the island as alive for the page watchdog; its absence after a while means hydration never ran.
   useEffect(() => {
-    let requestVersion = 0;
+    document.getElementById('guestbook-dashboard')?.setAttribute('data-hydrated', 'true');
+  }, []);
 
-    async function loadData(nextIdentity: CommentIdentity | null) {
-      const version = ++requestVersion;
-      setIdentity(nextIdentity);
-      try {
-        setLoading(true);
-        const token = nextIdentity?.token || getOrCreateGestureSessionToken();
-        const res = await fetchComments('guestbook', 'new', token ? { token } : undefined);
-        if (version !== requestVersion) return;
-        setDbComments(Array.isArray(res) ? res : []);
-      } catch (err) {
-        if (version === requestVersion) console.error('Failed to load guestbook comments:', err);
-      } finally {
-        if (version === requestVersion) setLoading(false);
+  const listRequest = useRef<AbortController | null>(null);
+  const [listFailure, setListFailure] = useState<'temporary' | 'refused' | null>(null);
+  const unavailable = useRef(new Set<string>());
+  const hideUnavailable = useCallback((id: string) => {
+    unavailable.current.add(id);
+    setDbComments(rows => rows.filter(row => row.id !== id && row.parentId !== id));
+  }, []);
+
+  const loadData = useCallback(async (account: CommentIdentity | null) => {
+    listRequest.current?.abort();
+    const request = new AbortController();
+    listRequest.current = request;
+    setLoading(true);
+    try {
+      const token = account?.token || getOrCreateGestureSessionToken();
+      const rows = await fetchGuestbookList(token, { signal: request.signal });
+      if (request.signal.aborted) return;
+      setDbComments(rows.filter(row => !unavailable.current.has(row.id)));
+      setListFailure(null);
+    } catch (error) {
+      if (request.signal.aborted) return;
+      if (error instanceof ReadError) setDbComments([]);
+      setListFailure(error instanceof ReadError ? 'refused' : 'temporary');
+    } finally {
+      if (!request.signal.aborted) {
+        listRequest.current = null;
+        setLoading(false);
       }
     }
-
-    void loadData(readCommentIdentity());
-    const handleAccountChange = (event: Event) => {
-      const detail = (event as CustomEvent<CommentIdentity | null>).detail;
-      void loadData(detail ?? readCommentIdentity());
-    };
-    window.addEventListener('shijianus:comment-account-change', handleAccountChange);
-    return () => {
-      requestVersion += 1;
-      window.removeEventListener('shijianus:comment-account-change', handleAccountChange);
-    };
   }, []);
+  useGuestbookRecovery(listFailure === 'temporary', () => {
+    if (!listRequest.current) void loadData(identity);
+  });
+  useEffect(() => {
+    const changeAccount = (event?: Event) => {
+      const account = (event as CustomEvent<CommentIdentity | null>)?.detail ?? readCommentIdentity();
+      unavailable.current.clear();
+      setIdentity(account);
+      setDbComments([]);
+      setListFailure(null);
+      void loadData(account);
+    };
+    changeAccount();
+    window.addEventListener('shijianus:comment-account-change', changeAccount);
+    return () => {
+      listRequest.current?.abort();
+      window.removeEventListener('shijianus:comment-account-change', changeAccount);
+    };
+  }, [loadData]);
 
   // Sync with URL hash for direct links (e.g., #gesture-<id> or #gesture-<id>-floor-<n>)
   useEffect(() => {
@@ -662,24 +596,10 @@ export function GuestbookBoard() {
     return `${dur}s`;
   }, [allBoostComments.length]);
 
-  // Merge starter pinned posts (all 4 official topics) & starter replies with DB comments
-  const allGestureCommentsWithPinned = useMemo(() => {
-    const existingIds = new Set(dbComments.map((c) => c.id));
-    const missingPinned = OFFICIAL_PINNED_POSTS.filter((p) => !existingIds.has(p.id));
-    let list = [...missingPinned, ...dbComments];
-
-    // Ensure starter replies exist if pinned post has no replies
-    const hasStarterReplies = list.some((c) => c.parentId === OFFICIAL_PINNED_POSTS[0].id);
-    if (!hasStarterReplies) {
-      list = [...list, ...STARTER_PINNED_REPLIES];
-    }
-    return list;
-  }, [dbComments]);
-
   // The server can identify visitors and site owners even when their author IDs differ.
   const ownGestureIds = useMemo(() => {
     const ids = new Set<string>();
-    for (const comment of allGestureCommentsWithPinned) {
+    for (const comment of dbComments) {
       const isOwn = comment.isOwn ?? (
         (identity?.id && identity.id === comment.authorId) ||
         (identity?.role === 'admin' && comment.authorId === 'admin')
@@ -687,7 +607,7 @@ export function GuestbookBoard() {
       if (isOwn) ids.add(comment.id);
     }
     return ids;
-  }, [allGestureCommentsWithPinned, identity]);
+  }, [dbComments, identity]);
 
   // Hide old self-bookmarks without removing another account's bookmarks on this device.
   const bookmarkedPostIds = useMemo(
@@ -755,7 +675,7 @@ export function GuestbookBoard() {
     const top: BlogComment[] = [];
     const rep: Record<string, BlogComment[]> = {};
 
-    for (const c of allGestureCommentsWithPinned) {
+    for (const c of dbComments) {
       // Exclude Boost from Gesture feed
       if (c.postType === 'boost') continue;
 
@@ -768,7 +688,7 @@ export function GuestbookBoard() {
     }
 
     return { topLevelGestures: top, repliesByParent: rep };
-  }, [allGestureCommentsWithPinned]);
+  }, [dbComments]);
 
   // Filtered Gestures according to the 8 horizontal categories
   const filteredGestures = useMemo(() => {
@@ -779,6 +699,7 @@ export function GuestbookBoard() {
       const q = searchQuery.toLowerCase().trim();
       list = list.filter(
         (c) =>
+          c.title?.toLowerCase().includes(q) ||
           c.message.toLowerCase().includes(q) ||
           (c.authorName && c.authorName.toLowerCase().includes(q)) ||
           (c.tag && c.tag.toLowerCase().includes(q))
@@ -868,8 +789,8 @@ export function GuestbookBoard() {
   // Current Active Gesture in detail view
   const currentGesture = useMemo(() => {
     if (!activeGestureId) return null;
-    return allGestureCommentsWithPinned.find((c) => c.id === activeGestureId) || null;
-  }, [activeGestureId, allGestureCommentsWithPinned]);
+    return dbComments.find((c) => c.id === activeGestureId) || null;
+  }, [activeGestureId, dbComments]);
 
   // Current Active Gesture's replies
   const currentReplies = useMemo(() => {
@@ -1137,7 +1058,7 @@ export function GuestbookBoard() {
               <div key={`track1-${b.id}`} className="gb-boost-pill-card">
                 <div className="gb-boost-pill__avatar">
                   {b.authorAvatar ? (
-                    <img src={b.authorAvatar} alt={b.authorName} />
+                    <img src={avatarImage(b.authorAvatar)} alt={b.authorName} loading="lazy" decoding="async" />
                   ) : (
                     <span>{getCommentInitials(b.authorName)}</span>
                   )}
@@ -1167,7 +1088,7 @@ export function GuestbookBoard() {
               <div key={`track2-${b.id}`} className="gb-boost-pill-card is-reverse">
                 <div className="gb-boost-pill__avatar is-purple">
                   {b.authorAvatar ? (
-                    <img src={b.authorAvatar} alt={b.authorName} />
+                    <img src={avatarImage(b.authorAvatar)} alt={b.authorName} loading="lazy" decoding="async" />
                   ) : (
                     <span>{getCommentInitials(b.authorName)}</span>
                   )}
@@ -1197,7 +1118,7 @@ export function GuestbookBoard() {
               <div key={`track3-${b.id}`} className="gb-boost-pill-card is-teal">
                 <div className="gb-boost-pill__avatar is-emerald">
                   {b.authorAvatar ? (
-                    <img src={b.authorAvatar} alt={b.authorName} />
+                    <img src={avatarImage(b.authorAvatar)} alt={b.authorName} loading="lazy" decoding="async" />
                   ) : (
                     <span>{getCommentInitials(b.authorName)}</span>
                   )}
@@ -1403,7 +1324,7 @@ export function GuestbookBoard() {
 
                 // Extract title if present
                 const titleMatch = item.message.match(/^###\s+(.*)$/m);
-                const title = titleMatch ? titleMatch[1] : cleanExcerpt.slice(0, 48) || '无标题讨论';
+                const title = item.title || titleMatch?.[1] || cleanExcerpt.slice(0, 48) || '无标题讨论';
 
                 return (
                   <article
@@ -1425,7 +1346,7 @@ export function GuestbookBoard() {
                     <div className="gb-gesture-row__avatar-wrap">
                       <div className="gb-gesture-row__avatar">
                         {item.authorAvatar ? (
-                          <img src={item.authorAvatar} alt={item.authorName} />
+                          <img src={avatarImage(item.authorAvatar)} alt={item.authorName} loading="lazy" decoding="async" />
                         ) : (
                           <span>{getCommentInitials(item.authorName)}</span>
                         )}
@@ -1525,19 +1446,27 @@ export function GuestbookBoard() {
            DETAIL VIEW (GESTURE 详情与楼层时间轴滑块 - 独立沉浸架构)
            ======================================================== */
         activeGestureId && (
-          <GestureDetailPage
-            gestureId={activeGestureId}
-            fallbackGesture={currentGesture}
-            fallbackReplies={currentReplies}
-            channels={CHANNELS}
-            identity={identity}
-            bookmarkedPostIds={bookmarkedPostIds}
-            onToggleBookmark={toggleBookmark}
-            onBackToList={closeGestureDetail}
-            onToast={showToast}
-            onZoomImage={(src) => setZoomedImage(src)}
-            onSyncNewComment={(comment) => setDbComments((prev) => [...prev, comment])}
-          />
+          <GuestbookErrorBoundary
+            key={activeGestureId}
+            message="讨论加载失败，请重试"
+            buttonLabel="重试"
+            backLabel="返回 Gesture 列表"
+            onBack={closeGestureDetail}
+          >
+            <GestureDetailPage
+              gestureId={activeGestureId}
+              fallbackGesture={currentGesture}
+              fallbackReplies={currentReplies}
+              channels={CHANNELS}
+              identity={identity}
+              bookmarkedPostIds={bookmarkedPostIds}
+              onToggleBookmark={toggleBookmark}
+              onBackToList={closeGestureDetail}
+              onToast={showToast}
+              onZoomImage={(src) => setZoomedImage(src)}
+              onSyncNewComment={(comment) => setDbComments((prev) => [...prev, comment])}
+            />
+          </GuestbookErrorBoundary>
         )
       )}
 

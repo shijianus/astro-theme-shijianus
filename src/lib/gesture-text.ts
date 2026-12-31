@@ -2,6 +2,13 @@ export const BOOST_LIMIT = 16;
 export const MIN_BOOST_LIMIT = 8;
 export const MAX_BOOST_LIMIT = 32;
 export const PULSE_LABEL = 'Pulse';
+export const GESTURE_REPLY_LIMIT = 5000;
+
+export type GestureReplyMode = 'boost' | 'gesture';
+
+export function scopedBoostCapacity(isSubGesture: boolean) {
+  return isSubGesture ? 44 : 53;
+}
 
 export function isBoostLimit(value: unknown): value is number {
   return typeof value === 'number' && Number.isInteger(value) && value >= MIN_BOOST_LIMIT && value <= MAX_BOOST_LIMIT;

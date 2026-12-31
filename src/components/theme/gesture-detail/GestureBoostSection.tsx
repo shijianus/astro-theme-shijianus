@@ -3,7 +3,6 @@ import { Rocket } from 'lucide-react';
 import { normalizeBoostDisplay } from '../../../lib/gesture-text';
 import type { GestureBoost, GestureNode } from '../../../lib/gesture-detail-client';
 import { GestureAvatar } from './GestureAvatar';
-import { IconReplyFilled } from './GestureIcons';
 import { GestureReplyContext } from './GestureReplyContext';
 
 interface Props {
@@ -11,13 +10,12 @@ interface Props {
   childrenMap: Map<string, GestureNode[]>;
   floorIndex: number;
   onReply: (boost: GestureBoost) => void;
-  onBoost?: () => void;
   onJump: (target: number, origin: number) => void;
   onJumpAndExpandChildren?: (floor: number, id: string, origin: number) => void;
 }
 
 export function GestureBoostSection({
-  boosts, childrenMap, floorIndex, onReply, onBoost, onJump, onJumpAndExpandChildren,
+  boosts, childrenMap, floorIndex, onReply, onJump, onJumpAndExpandChildren,
 }: Props) {
   const [expanded, setExpanded] = useState(false);
   const [selected, setSelected] = useState('');
@@ -40,9 +38,9 @@ export function GestureBoostSection({
             {boost.isOwn ? (
               <span className="gd-boost-pill" title={`${boost.authorName}：${text}`}>{content}</span>
             ) : (
-              <button type="button" className="gd-boost-pill gd-boost-reply-btn"
+              <button type="button" className="gd-icon-btn gd-boost-trigger"
                 aria-label={`回复 ${label}：${text}`} title={`回复 ${label}`} onClick={() => onReply(boost)}>
-                {content}<IconReplyFilled size={12} />
+                {content}<Rocket size={14} fill="currentColor" aria-hidden="true" />
               </button>
             )}
             {count > 0 && (
@@ -57,11 +55,6 @@ export function GestureBoostSection({
         <button type="button" className="gd-boost-more" aria-expanded={expanded}
           onClick={() => { setExpanded(!expanded); setSelected(''); }}>
           {expanded ? '收起 Boost' : `还有 ${boosts.length - 3} 条 Boost`}
-        </button>
-      )}
-      {onBoost && (
-        <button type="button" className="gd-icon-btn gd-boost-trigger" title="发布 Boost" aria-label="发布 Boost" onClick={onBoost}>
-          <Rocket size={16} fill="currentColor" />
         </button>
       )}
       {replies && replies.length > 0 && (

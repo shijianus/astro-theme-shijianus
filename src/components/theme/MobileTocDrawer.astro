@@ -325,15 +325,29 @@ const renderMobileNodes = (nodes: TocNode[]): string =>
 </style>
 
 <script>
+  import { getTocMeta } from '../../config/i18n';
+
   function initMobileTocDrawer() {
     const drawer = document.getElementById('mobile-toc-drawer');
     if (!drawer) return;
 
     const backdrop = document.getElementById('mobile-toc-backdrop');
     const closeBtn = document.getElementById('mobile-toc-close');
-    const links = Array.from(drawer.querySelectorAll<HTMLAnchorElement>('.mobile-toc-link'));
+    const updateActive = () => {
+      // The drawer locks page scrolling. Measure once on open, not on every
+      // scroll of the desktop page while the drawer is hidden.
+      const links = drawer.querySelectorAll<HTMLAnchorElement>('.mobile-toc-link');
+      let current = links[0];
+      for (const link of links) {
+        const heading = document.getElementById(link.dataset.headingId || '');
+        if (heading && heading.getBoundingClientRect().top > 90) break;
+        if (heading) current = link;
+      }
+      links.forEach((link) => link.classList.toggle('active', link === current));
+    };
 
     const openDrawer = () => {
+      updateActive();
       drawer.classList.add('open');
       drawer.setAttribute('aria-hidden', 'false');
       document.body.style.overflow = 'hidden';
@@ -366,77 +380,49 @@ const renderMobileNodes = (nodes: TocNode[]): string =>
       }
     });
 
-    // Link smooth scrolling + auto close
-    links.forEach((link) => {
-      link.addEventListener('click', (e) => {
-        e.preventDefault();
-        closeDrawer();
-
-        let hash = '';
-        try {
-          hash = decodeURIComponent(link.hash.replace(/^#/, ''));
-        } catch {
-          hash = link.hash.replace(/^#/, '');
-        }
-
-        const target = document.getElementById(hash);
-        if (target) {
-          const topOffset = 70;
-          const rect = target.getBoundingClientRect();
-          const targetY = window.scrollY + rect.top - topOffset;
-          window.scrollTo({ top: Math.max(0, targetY), behavior: 'smooth' });
-          if (history.pushState) {
-            history.pushState(null, '', '#' + encodeURIComponent(hash));
-          }
-        }
-      });
+    drawer.addEventListener('click', (event) => {
+      const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('.mobile-toc-link') : null;
+      if (!link?.dataset.headingId) return;
+      const target = document.getElementById(link.dataset.headingId);
+      if (!target) return;
+      event.preventDefault();
+      closeDrawer();
+      const top = window.scrollY + target.getBoundingClientRect().top - 70;
+      window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+      history.pushState(null, '', '#' + encodeURIComponent(target.id));
     });
 
-    // Scroll spy for active item in mobile drawer
-    const headingElements = links
-      .map((link) => {
-        let hash = '';
-        try {
-          hash = decodeURIComponent(link.hash.replace(/^#/, ''));
-        } catch {
-          hash = link.hash.replace(/^#/, '');
-        }
-        const el = document.getElementById(hash);
-        return { id: hash, el, link };
-      })
-      .filter((h): h is { id: string; el: HTMLElement; link: HTMLAnchorElement } => Boolean(h.el));
-
-    if (headingElements.length > 0) {
-      const updateMobileActive = () => {
-        const topOffset = 90;
-        let current = headingElements[0]!;
-        for (let i = 0; i < headingElements.length; i++) {
-          const rect = headingElements[i]!.el.getBoundingClientRect();
-          if (rect.top <= topOffset) {
-            current = headingElements[i]!;
-          } else {
-            break;
-          }
-        }
-        links.forEach((l) => {
-          l.classList.toggle('active', l === current.link);
-        });
-      };
-
-      let ticking = false;
-      const onScroll = () => {
-        if (!ticking) {
-          window.requestAnimationFrame(() => {
-            updateMobileActive();
-            ticking = false;
-          });
-          ticking = true;
-        }
-      };
-
-      window.addEventListener('scroll', onScroll, { passive: true });
-      updateMobileActive();
-    }
+    window.addEventListener('shijianus:article-content', (event) => {
+      const article = (event as CustomEvent<HTMLElement>).detail;
+      const list = drawer.querySelector('.mobile-toc-list');
+      if (!list) return;
+      const headings = article.querySelectorAll<HTMLElement>('h2[id], h3[id], h4[id], h5[id], h6[id]');
+      const base = Number(headings[0]?.tagName.slice(1) || 2);
+      const items = Array.from(headings, (heading) => {
+        const depth = Number(heading.tagName.slice(1));
+        const level = Math.max(0, depth - base);
+        const item = document.createElement('li');
+        item.className = 'mobile-toc-item';
+        item.style.setProperty('--toc-level', String(level));
+        const link = document.createElement('a');
+        link.href = '#' + encodeURIComponent(heading.id);
+        link.className = 'mobile-toc-link level-' + level;
+        link.dataset.headingId = heading.id;
+        link.dataset.depth = String(depth);
+        const label = document.createElement('span');
+        label.className = 'mobile-toc-text';
+        label.textContent = heading.textContent;
+        link.append(label);
+        item.append(link);
+        return item;
+      });
+      list.replaceChildren(...items);
+      const count = drawer.querySelector('.mobile-toc-count');
+      const title = drawer.querySelector('.mobile-toc-title');
+      const meta = getTocMeta(article.dataset.lang || 'zh-CN');
+      if (count) count.textContent = headings.length + ' ' + meta.unit;
+      if (title) title.textContent = meta.title;
+    });
   }
 
   document.addEventListener('astro:page-load', initMobileTocDrawer);

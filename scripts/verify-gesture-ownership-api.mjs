@@ -267,6 +267,34 @@ for (const storage of ['D1', 'memory']) {
       await boost(longFloor.id, alice, short + '长', 400);
       await legacy(alice, { parentId: longFloor.id, message: short + '长', postType: 'boost' }, 400);
     }
+    const capped = (await create(alice, { boostLimit: 8 })).comment;
+    const sub = (await publish(capped.id, capped.id, bob, { publishMode: 'gesture' })).subGesture;
+    assert.equal(sub.message, '好', 'explicit short Gesture must not become a Boost');
+    const short = '👩‍💻'.repeat(8);
+    for (const [target, cap] of [[capped, 53], [sub, 44]]) {
+      const send = (extra = {}, status = 200) => publish(capped.id, target.id, visitor, { message: short, ...extra }, status);
+      for (const message of ['甲\n乙', '![图](x)', short + '字']) {
+        await send({ publishMode: 'boost', message }, 400);
+        assert.equal((await send({ message })).subGesture.replyToId, target.id);
+      }
+      await send({ publishMode: 'boost', quoteId: target.id }, 400);
+      assert.equal((await send({ quoteId: target.id })).subGesture.quoteId, target.id);
+      for (let i = 1; i < cap; i++) {
+        assert.equal((await send({ publishMode: 'boost' })).boost.gestureId, target.id);
+      }
+      const contenders = await Promise.all([send(), send(), send()]);
+      assert.equal(contenders.filter(row => row.boost).length, 1, `only the last of ${cap} slots is free`);
+      assert.equal(contenders.filter(row => row.subGesture?.replyToId === target.id).length, 2);
+      assert.equal((await send({ publishMode: 'boost' }, 409)).code, 'BOOST_CAP_REACHED');
+      assert.equal((await boost(target.id, visitor, '满额', 409)).code, 'BOOST_CAP_REACHED');
+      await legacy(visitor, { parentId: capped.id, replyToId: target.id, postType: 'boost' }, 409);
+      assert.equal((await send({ publishMode: 'gesture' })).subGesture.replyToId, target.id);
+      assert.equal((await detail(capped.id)).boostsByGestureId[target.id].length, cap);
+    }
+    const independent = (await reply(capped.id, sub.id, alice)).subGesture;
+    assert.equal((await boost(independent.id, bob)).boost.gestureId, independent.id);
+    console.log(`${storage}: per-target caps 53/44, simultaneous last slot, short Gesture choice and automatic fallback passed`);
+
     for (const size of [17, 30, 31]) await call('/api/comments', { action: 'create', slug: 'guestbook', postType: 'boost', message: '字'.repeat(size) }, visitor, size <= 30 ? 200 : 400);
     const publicBoost = (await call('/api/comments', { action: 'create', slug: 'guestbook', postType: 'boost', message: 'Public micro-post' }, otherVisitor)).comment;
     await call('/api/comments', { action: 'create', slug: 'guestbook', parentId: publicBoost.id, message: 'Public reply forbidden' }, alice, 400);

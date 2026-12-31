@@ -1,4 +1,7 @@
 ---
+import 'katex/dist/katex.min.css';
+import '../styles/markdown-enhancements.css';
+
 interface Props {
   externalEncryptData?: {
     hash: string;
@@ -1153,15 +1156,23 @@ const tExtGate = EXT_GATE_I18N[lang] || EXT_GATE_I18N['zh-CN'];
       });
     };
 
+    // Restore the unloaded control before a cached language body can be mounted again.
+    const openPlayers = new Map();
+    const closePlayers = () => {
+      openPlayers.forEach((button, frame) => frame.replaceWith(button));
+      openPlayers.clear();
+    };
+
     // -------------------------------------------------------
     // Main per-page enhancement runner
     // -------------------------------------------------------
-    const initContentEnhancements = async () => {
-      const currentLang = resolveContentLang();
+    const initContentEnhancements = async (root) => {
+      const currentLang = resolveContentLang(root);
       updateExtEncryptBanners(currentLang);
       updateExtEncryptGate(currentLang);
 
-      const articles = document.querySelectorAll('[data-content-features], .article-body, .post-content, #article-container, .page-main');
+      const articles = root instanceof HTMLElement ? [root]
+        : document.querySelectorAll('[data-content-features], .article-body, .post-content, #article-container, .page-main');
       if (!articles.length) return;
 
       // 1. Spoilers and Hidden Inline Text Nodes
@@ -2058,7 +2069,7 @@ const tExtGate = EXT_GATE_I18N[lang] || EXT_GATE_I18N['zh-CN'];
                              chat.dataset.animation === 'true' ||
                              chat.classList.contains('is-animated');
 
-          if (!isAnimated) return;
+          if (!isAnimated || typeof IntersectionObserver === 'undefined') return;
 
           chat.classList.add('chat-animated-container');
           const messages = Array.from(chat.querySelectorAll('.chat-message'));
@@ -2144,8 +2155,8 @@ const tExtGate = EXT_GATE_I18N[lang] || EXT_GATE_I18N['zh-CN'];
               msg.classList.add('is-chat-hidden');
             });
 
-            // Trigger autoplay on any video dynamic avatars
-            chat.querySelectorAll('video').forEach((v) => {
+            // Deferred avatar sources are restored only when their own message is visible.
+            chat.querySelectorAll('video:not([data-chat-autoplay])').forEach((v) => {
               try { v.play().catch(() => {}); } catch (_) {}
             });
 
@@ -2310,14 +2321,11 @@ const tExtGate = EXT_GATE_I18N[lang] || EXT_GATE_I18N['zh-CN'];
           if (card.dataset.audioBound === 'true') return;
           card.dataset.audioBound = 'true';
 
-          // Image fallback to default.png
+          // The head-level handler owns retries, including failures before
+          // this enhancer runs. Do not install a second, unbounded handler.
           const img = card.querySelector('.audio-card__cover img');
           if (img instanceof HTMLImageElement) {
-            img.addEventListener('error', () => {
-              if (img.src !== '/media/shijianus/default.png') {
-                img.src = '/media/shijianus/default.png';
-              }
-            });
+            img.dataset.fallbackSrc ||= '/media/preview/default-640.webp';
           }
 
           const audio = card.querySelector('audio');
@@ -2344,6 +2352,26 @@ const tExtGate = EXT_GATE_I18N[lang] || EXT_GATE_I18N['zh-CN'];
 
       // 4.5 Video Embed Protection & Native Controls
       const enhanceVideos = (article) => {
+        // No player or remote thumbnail exists in the static HTML. The watch link works without JS.
+        article.querySelectorAll('button.article-video__load[data-player-src]:disabled').forEach((button) => {
+          const src = button.dataset.playerSrc;
+          if (!/^https?:\/\//i.test(src)) return;
+          button.disabled = false;
+          button.addEventListener('click', () => {
+            const frame = document.createElement('iframe');
+            frame.title = button.dataset.playerTitle || button.textContent;
+            frame.allow = button.dataset.allow ?? 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+            for (const name of ['allowfullscreen', 'sandbox', 'referrerpolicy']) {
+              const value = button.getAttribute(`data-${name}`);
+              if (value !== null) frame.setAttribute(name, value);
+            }
+            frame.src = src;
+            openPlayers.set(frame, button);
+            button.replaceWith(frame);
+            frame.focus({ preventScroll: true });
+          });
+        });
+
         article.querySelectorAll('.video-embed-card').forEach((card) => {
           if (card.dataset.videoBound === 'true') return;
           card.dataset.videoBound = 'true';
@@ -2452,7 +2480,7 @@ const tExtGate = EXT_GATE_I18N[lang] || EXT_GATE_I18N['zh-CN'];
         lightbox.innerHTML = `
           <button type="button" class="article-lightbox__close" aria-label="${tLb.close}">✕</button>
           <div class="article-lightbox__img-wrap">
-            <img class="article-lightbox__img" src="" alt="" />
+            <img class="article-lightbox__img" alt="" />
           </div>
           <div class="article-lightbox__caption"></div>
         `;
@@ -2482,7 +2510,7 @@ const tExtGate = EXT_GATE_I18N[lang] || EXT_GATE_I18N['zh-CN'];
           img.dataset.lightboxBound = 'true';
           img.style.cursor = 'zoom-in';
           img.addEventListener('click', () => {
-            if (lightboxImg) lightboxImg.src = img.src;
+            if (lightboxImg) lightboxImg.src = img.dataset.originalSrc || img.currentSrc || img.src;
             if (lightboxCaption) lightboxCaption.textContent = img.alt || img.getAttribute('title') || '';
             lightbox.classList.add('is-open');
           });
@@ -2744,6 +2772,7 @@ const tExtGate = EXT_GATE_I18N[lang] || EXT_GATE_I18N['zh-CN'];
     // so it gets re-created on the new page.
     // -------------------------------------------------------
     document.addEventListener('astro:before-swap', () => {
+      closePlayers();
       // Reset modal state and non-persisted in-memory lock state
       _modalInitialized = false;
       _currentActiveTarget = null;
@@ -2762,6 +2791,10 @@ const tExtGate = EXT_GATE_I18N[lang] || EXT_GATE_I18N['zh-CN'];
       initContentEnhancements();
     }
     document.addEventListener('astro:page-load', initContentEnhancements);
+    window.addEventListener('shijianus:article-content', (event) => {
+      closePlayers();
+      if (event.detail instanceof HTMLElement) initContentEnhancements(event.detail);
+    });
 
     // Re-localize all interactive components on global locale change
     window.addEventListener('shijianus:localechange', (e) => {
@@ -3066,7 +3099,7 @@ const tExtGate = EXT_GATE_I18N[lang] || EXT_GATE_I18N['zh-CN'];
 ))}
 
 <script>
-  import mermaid from 'mermaid';
+  import { observeArticleBlocks } from '../scripts/article-visibility';
   import { load as yamlLoad } from 'js-yaml';
   import {
     parseSafeMarkdownLink,
@@ -3099,8 +3132,9 @@ const tExtGate = EXT_GATE_I18N[lang] || EXT_GATE_I18N['zh-CN'];
     return { name: res.name, url: res.url };
   }
 
-  const renderMarkdownFormBlocks = () => {
-    const articles = document.querySelectorAll('[data-content-features], .article-body, .post-content, #article-container, main');
+  const renderMarkdownFormBlocks = (root?: HTMLElement) => {
+    const articles = root ? [root]
+      : document.querySelectorAll('[data-content-features], .article-body, .post-content, #article-container, main');
     if (!articles.length) return;
 
     for (const article of articles) {
@@ -3383,7 +3417,7 @@ const tExtGate = EXT_GATE_I18N[lang] || EXT_GATE_I18N['zh-CN'];
                     const img = document.createElement('img');
                     img.src = safeImg;
                     img.alt = '头像预览';
-                    img.addEventListener('error', () => { img.src = DEFAULT_FRIEND_AVATAR_PATH; });
+                    img.dataset.fallbackSrc = DEFAULT_FRIEND_AVATAR_PATH;
                     const txt = document.createElement('span');
                     txt.textContent = '头像直链有效（若远程图床防盗链将回退默认品牌图标）';
                     avPreview.append(img, txt);
@@ -3856,7 +3890,7 @@ const tExtGate = EXT_GATE_I18N[lang] || EXT_GATE_I18N['zh-CN'];
                 avImg.src = validation.data.avatar;
                 avImg.className = 'sheet-avatar-img';
                 avImg.alt = validation.data.name;
-                avImg.addEventListener('error', () => { avImg.src = DEFAULT_FRIEND_AVATAR_PATH; });
+                avImg.dataset.fallbackSrc = DEFAULT_FRIEND_AVATAR_PATH;
                 const avCode = document.createElement('code');
                 avCode.textContent = validation.data.avatar;
                 avWrap.append(avImg, avCode);
@@ -4101,14 +4135,14 @@ const tExtGate = EXT_GATE_I18N[lang] || EXT_GATE_I18N['zh-CN'];
     }
   };
 
-  const renderMermaidBlocks = async () => {
-    const articles = document.querySelectorAll('[data-content-features], .article-body, .post-content');
-    if (!articles.length) return;
-
-    const isDark = document.documentElement.dataset.theme === 'dark';
+  let mermaidTheme: 'dark' | 'default' | undefined;
+  let graphCounter = 0;
+  const configureMermaid = (mermaid: typeof import('mermaid').default, theme: 'dark' | 'default') => {
+    if (mermaidTheme === theme) return;
+    const isDark = theme === 'dark';
     mermaid.initialize({
       startOnLoad: false,
-      theme: isDark ? 'dark' : 'default',
+      theme,
       securityLevel: 'loose',
       fontFamily: 'inherit',
       fontSize: 16,
@@ -4134,114 +4168,85 @@ const tExtGate = EXT_GATE_I18N[lang] || EXT_GATE_I18N['zh-CN'];
         subGraphTitleMargin: { top: 25, bottom: 20 },
       },
     });
+    mermaidTheme = theme;
+  };
 
-    let counter = 0;
-    for (const article of articles) {
-      const mermaidPreBlocks = article.querySelectorAll<HTMLElement>(
-        'pre[data-language="mermaid"], pre:has(code.language-mermaid), pre:has(code[data-language="mermaid"]), pre.mermaid'
-      );
-      if (!mermaidPreBlocks.length) continue;
+  observeArticleBlocks<HTMLVideoElement>(
+    'video[data-chat-autoplay]',
+    async (video, signal) => {
+      if (!video.dataset.chatReady) {
+        if (video.dataset.chatPoster) video.poster = video.dataset.chatPoster;
+        if (video.dataset.chatSrc) video.src = video.dataset.chatSrc;
+        video.querySelectorAll<HTMLSourceElement>('source[data-chat-src]').forEach((source) => {
+          source.src = source.dataset.chatSrc!;
+        });
+        video.muted = true;
+        video.load();
+        video.dataset.chatReady = 'true';
+      }
+      let visible = true;
+      const sync = () => {
+        if (visible && !document.hidden && video.isConnected) void video.play().catch(() => {});
+        else video.pause();
+      };
+      const observer = typeof IntersectionObserver === 'undefined' ? null : new IntersectionObserver(([entry]) => {
+        visible = entry.isIntersecting;
+        sync();
+      });
+      observer?.observe(video);
+      document.addEventListener('visibilitychange', sync, { signal });
+      signal.addEventListener('abort', () => {
+        observer?.disconnect();
+        video.pause();
+      }, { once: true });
+      sync();
+    },
+    { margin: 0 },
+  );
 
-      for (const block of mermaidPreBlocks) {
-        const pre = block.tagName === 'PRE' ? block : block.closest('pre');
-        if (!pre || (pre as HTMLElement).dataset.mermaidRendered === 'true') continue;
-        (pre as HTMLElement).dataset.mermaidRendered = 'true';
+  observeArticleBlocks(
+    `:is([data-content-features], .article-body, .post-content) :is(
+      pre[data-language="mermaid"], pre.mermaid, pre.language-mermaid,
+      pre:has(code.language-mermaid, code[data-language="mermaid"]), .mermaid-diagram-wrap[data-raw-code]
+    )`,
+    async (block, signal) => {
+      const theme = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'default';
+      const rendered = block.classList.contains('mermaid-diagram-wrap');
+      if (rendered && block.dataset.mermaidTheme === theme) return;
+      const rawCode = rendered ? block.dataset.rawCode : (block.querySelector('code') || block).textContent?.trim();
+      if (!rawCode) return;
 
-        const shell = pre.closest('.code-block-shell');
-        const rawCode = (pre.querySelector('code')?.textContent || pre.textContent || '').trim();
-        const graphId = `mermaid-svg-${Date.now()}-${counter++}`;
-        const wrap = document.createElement('div');
+      const { default: mermaid } = await import('mermaid');
+      if (signal.aborted || !block.isConnected) return;
+      configureMermaid(mermaid, theme);
+      const graphId = `mermaid-svg-${Date.now()}-${graphCounter++}`;
+      try {
+        const { svg, bindFunctions } = await mermaid.render(graphId, rawCode);
+        if (signal.aborted || !block.isConnected) return;
+        const wrap = rendered ? block : document.createElement('div');
         wrap.className = 'mermaid-diagram-wrap';
         wrap.dataset.rawCode = rawCode;
-
-        try {
-          const { svg } = await mermaid.render(graphId, rawCode);
-          wrap.innerHTML = svg;
-          if (shell) {
-            shell.parentNode?.replaceChild(wrap, shell);
-          } else {
-            pre.parentNode?.replaceChild(wrap, pre);
-          }
-        } catch (err) {
-          console.warn('Mermaid render error:', err);
-          const dangling = document.getElementById('d' + graphId) || document.getElementById(graphId);
-          if (dangling) dangling.remove();
-        }
-      }
-    }
-  };
-
-  const reRenderMermaidForTheme = async () => {
-    const isDark = document.documentElement.dataset.theme === 'dark';
-    mermaid.initialize({
-      startOnLoad: false,
-      theme: isDark ? 'dark' : 'default',
-      securityLevel: 'loose',
-      fontFamily: 'inherit',
-      fontSize: 16,
-      themeVariables: {
-        primaryColor: isDark ? '#2e2b5e' : '#eef2ff',
-        primaryTextColor: isDark ? '#e0e7ff' : '#3730a3',
-        primaryBorderColor: isDark ? '#6366f1' : '#818cf8',
-        lineColor: isDark ? '#818cf8' : '#6366f1',
-        secondaryColor: isDark ? '#1e1b4b' : '#f5f3ff',
-        tertiaryColor: isDark ? '#181825' : '#ffffff',
-        edgeLabelBackground: isDark ? '#181825' : '#ffffff',
-        nodeBorder: isDark ? '#6366f1' : '#818cf8',
-        clusterBkg: isDark ? '#181825' : '#f8fafc',
-        clusterBorder: isDark ? '#4338ca' : '#cbd5e1',
-        defaultLinkColor: isDark ? '#818cf8' : '#6366f1',
-      },
-      flowchart: {
-        htmlLabels: true,
-        curve: 'basis',
-        padding: 20,
-        nodeSpacing: 50,
-        rankSpacing: 70,
-        subGraphTitleMargin: { top: 25, bottom: 20 },
-      },
-    });
-
-    const wraps = document.querySelectorAll<HTMLElement>('.mermaid-diagram-wrap[data-raw-code]');
-    let counter = 0;
-    for (const wrap of wraps) {
-      const rawCode = wrap.dataset.rawCode;
-      if (!rawCode) continue;
-      const graphId = `mermaid-svg-theme-${Date.now()}-${counter++}`;
-      try {
-        const { svg } = await mermaid.render(graphId, rawCode);
+        wrap.dataset.mermaidTheme = theme;
         wrap.innerHTML = svg;
-      } catch (err) {
-        console.warn('Mermaid re-render error:', err);
-        const dangling = document.getElementById('d' + graphId) || document.getElementById(graphId);
-        if (dangling) dangling.remove();
+        if (!rendered) (block.closest('.code-block-shell') || block).replaceWith(wrap);
+        bindFunctions?.(wrap);
+      } catch (error) {
+        (document.getElementById('d' + graphId) || document.getElementById(graphId))?.remove();
+        throw error;
       }
-    }
-  };
+    },
+    { redrawOnThemeChange: true },
+  );
 
-  window.addEventListener('shijianus:theme', reRenderMermaidForTheme);
-
-  const themeObserver = new MutationObserver((mutations) => {
-    for (const m of mutations) {
-      if (m.type === 'attributes' && (m.attributeName === 'data-theme' || m.attributeName === 'class')) {
-        reRenderMermaidForTheme();
-        break;
-      }
-    }
-  });
-  themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class'] });
-
+  const initForms = () => renderMarkdownFormBlocks();
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => {
-      renderMermaidBlocks();
-      renderMarkdownFormBlocks();
-    }, { once: true });
+    document.addEventListener('DOMContentLoaded', initForms, { once: true });
   } else {
-    renderMermaidBlocks();
-    renderMarkdownFormBlocks();
+    initForms();
   }
-  document.addEventListener('astro:page-load', () => {
-    renderMermaidBlocks();
-    renderMarkdownFormBlocks();
+  document.addEventListener('astro:page-load', initForms);
+  window.addEventListener('shijianus:article-content', (event) => {
+    const root = (event as CustomEvent).detail;
+    if (root instanceof HTMLElement) renderMarkdownFormBlocks(root);
   });
 </script>

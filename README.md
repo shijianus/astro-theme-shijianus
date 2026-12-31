@@ -44,6 +44,9 @@ The local dev server binds to `0.0.0.0`, so it can be opened from other devices 
 | --- | --- |
 | `npm start` | Start the Astro dev server on `0.0.0.0`. Default entrypoint for platforms that expect a `start` script. |
 | `npm run dev` | Start the Astro dev server on `0.0.0.0`. |
+| `npm run dev:stable` | Serve the site through the supervisor on `http://127.0.0.1:4399`. The address shows a self-reloading page while Astro starts, Astro is restarted when it exits, and the guestbook is verified at `/__dev/health`. Add `-- --detach` to run it in the background. See [docs/local-preview.md](docs/local-preview.md). |
+| `npm run dev:stable:status` | Print the supervisor's health; exit non-zero when something is broken. |
+| `npm run test:guestbook:local` | Check that the guestbook works in every local environment and that the supervisor keeps its promises. |
 | `npm run build` | Build the static site into `dist/`. |
 | `npm run preview` | Preview the production build locally. |
 | `npm run preview:host` | Preview the production build on `0.0.0.0` for other devices. |

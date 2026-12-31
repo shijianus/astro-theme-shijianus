@@ -1,733 +1,360 @@
 ---
-import { OFFICIAL_LAB_EXPERIMENTS } from '../../data/lab-experiments';
-import { LAB_CATEGORY_META, type LabCategory } from '../../lib/lab-schema';
-import { encodeSafeInlineJson } from '../../lib/lab-sandbox-protocol';
+import { ArrowLeftRight, ArrowUpRight, AudioLines, Cog, Droplets, FlaskConical, ListTree, Orbit, Search, Send, Spline } from 'lucide-react';
+import { OFFICIAL_LAB_EXPERIMENTS as experiments } from '../../data/lab-experiments';
+import { LAB_CATEGORY_META } from '../../lib/lab-schema';
 
-const experiments = OFFICIAL_LAB_EXPERIMENTS;
-const safeExperimentsJson = encodeSafeInlineJson(
-  experiments.map((e) => ({
-    slug: e.slug,
-    title: e.title,
-    subtitle: e.subtitle,
-    principles: e.principles,
-    files: e.files,
-  }))
-);
-const categories = Object.entries(LAB_CATEGORY_META) as Array<
-  [LabCategory, { label: string; shortLabel: string; description: string }]
->;
-const allTags = Array.from(
-  new Set(experiments.flatMap((exp) => exp.tags))
-);
+const categories = [
+  { key: 'all', label: '全部实验', count: experiments.length },
+  ...Object.entries(LAB_CATEGORY_META).map(([key, meta]) => ({
+    key, label: meta.shortLabel, count: experiments.filter((exp) => exp.category === key).length,
+  })).filter(({ count }) => count > 0),
+];
+const allTags = [...new Set(experiments.flatMap(({ tags }) => tags))];
+const safeExperimentsJson = JSON.stringify(experiments).replace(/</g, '\\u003c');
+const cardIcons: Record<string, typeof FlaskConical> = {
+  'star-trails-simulator': Orbit,
+  'aerodynamic-contrail': Send,
+  'web-audio-haptics': AudioLines,
+  'fx-currency-converter': ArrowLeftRight,
+  'algorithm-execution-tracer': ListTree,
+  'verlet-rope-physics': Spline,
+  'interactive-svg-morph': Droplets,
+  'svg-generative-fractal': Cog,
+};
+const detailTestIds: Record<string, string> = {
+  'algorithm-execution-tracer': 'hero-link-tracer',
+  'interactive-svg-morph': 'hero-link-svg-morph',
+};
 ---
 
-<section id="lab-dashboard" class="lab-dashboard">
-  <!-- 1. 顶部实验室 Hero -->
-  <div class="lab-hero theme-card">
-    <div class="lab-hero__content">
-      <div class="lab-hero__top-row">
-        <div class="lab-hero__badge">
-          <span class="badge-dot"></span>
-          <span>LAB EXPERIMENTS · 创意图形与算法实验室</span>
-        </div>
-        <div class="lab-hero__cta-group">
-          <a href="/lab/playground/" class="lab-hero__cta is-primary" data-testid="hero-link-playground">
-            ⚡ 进入独立代码工坊
-          </a>
-          <a href="/lab/algorithm-execution-tracer/" class="lab-hero__cta" data-testid="hero-link-tracer">
-            🧭 算法逐步执行可视化
-          </a>
-          <a href="/lab/interactive-svg-morph/" class="lab-hero__cta" data-testid="hero-link-svg-morph">
-            🫧 SVG 矢量滤镜工坊
-          </a>
-        </div>
-      </div>
+<section id="lab-dashboard" class="lab-dashboard" aria-labelledby="lab-section-title" tabindex="-1">
+  <header class="lab-section-head lab-hero">
+    <h2 id="lab-section-title"><FlaskConical size={22} aria-hidden="true" />交互实验</h2>
+    <a class="lab-workshop-link" href="/lab/playground/" data-testid="hero-link-playground">
+      代码工坊 <ArrowUpRight size={16} aria-hidden="true" />
+    </a>
+  </header>
 
-      <h1 class="lab-hero__title">探索代码边界，在隔离沙盒中直观感受物理与矢量数学</h1>
-      <p class="lab-hero__desc">
-        这里是专为极客与开发者打造的创意图形展厅与独立交互工坊。涵盖天体极坐标星轨、3D 空间气动力学、原生 SVG 滤镜流体、参数化几何齿轮分形与算法逐行可视化。所有实验均提供真实交互演示、自包含完整源码与原理剖析，支持在独立安全沙盒中在线修改运行、单步调试及一键导出。
-      </p>
-
-      <div class="lab-stats">
-        <div class="stat-item">
-          <strong>{experiments.length}</strong>
-          <small>官方在线实验</small>
-        </div>
-        <div class="stat-item">
-          <strong>100%</strong>
-          <small>开放自包含源码</small>
-        </div>
-        <div class="stat-item">
-          <strong>60 FPS</strong>
-          <small>GPU 硬件加速</small>
-        </div>
-        <div class="stat-item">
-          <strong>双层隔离</strong>
-          <small>Opaque 跨站安全沙盒</small>
-        </div>
-      </div>
+  <div class="lab-filter-bar" role="region" aria-label="筛选实验">
+    <div class="lab-filter-categories" role="tablist" aria-label="实验分类">
+      {categories.map(({ key, label, count }) => (
+        <button
+          type="button" role="tab" id={`lab-category-${key}`} aria-controls="lab-experiments-grid"
+          aria-selected={key === 'all' ? 'true' : 'false'} tabindex={key === 'all' ? 0 : -1}
+          class:list={['lab-cat-pill', { 'is-active': key === 'all' }]} data-filter-category={key}
+        >
+          {label}<span>{count}</span>
+        </button>
+      ))}
     </div>
-  </div>
-
-  <!-- 2. 实验广场筛选与检索工具栏 -->
-  <div class="lab-filter-bar theme-card" role="region" aria-label="实验检索与分类筛选">
-    <div class="lab-filter-categories" role="tablist" aria-label="按实验分类浏览">
-      <button
-        type="button"
-        role="tab"
-        aria-selected="true"
-        class="lab-cat-pill is-active"
-        data-filter-category="all"
-      >
-        全部实验 ({experiments.length})
-      </button>
-      {categories.map(([catKey, meta]) => {
-        const count = experiments.filter((e) => e.category === catKey).length;
-        if (count === 0) return null;
-        return (
-          <button
-            type="button"
-            role="tab"
-            aria-selected="false"
-            class="lab-cat-pill"
-            data-filter-category={catKey}
-          >
-            {meta.shortLabel} ({count})
-          </button>
-        );
-      })}
-    </div>
-
     <div class="lab-filter-right">
       <select id="lab-tag-select" class="lab-tag-select" aria-label="按技术标签筛选">
-        <option value="all">全部技术栈标签</option>
-        {allTags.map((tag) => (
-          <option value={tag}>#{tag}</option>
-        ))}
+        <option value="all">全部技术标签</option>
+        {allTags.map((tag) => <option value={tag}>#{tag}</option>)}
       </select>
-      <input
-        id="lab-search-input"
-        type="search"
-        placeholder="搜索实验名称、算法或标签..."
-        aria-label="搜索实验"
-        class="lab-search-input"
-      />
+      <label class="lab-search-field">
+        <Search size={16} aria-hidden="true" />
+        <input id="lab-search-input" class="lab-search-input" type="search" placeholder="搜索名称、算法或标签" aria-label="搜索实验" />
+      </label>
     </div>
   </div>
+  <p id="lab-result-count" class="stat-item" role="status" aria-live="polite" aria-atomic="true">{experiments.length} 个实验</p>
 
-  <!-- 3. 实验模块网格 (100% 保留原有 4 大实时交互实验，并扩展至 6 大完整实验) -->
-  <div id="lab-experiments-grid" class="lab-grid">
-    <!-- 实验 1：天体星轨模拟器 -->
-    <article
-      class="lab-card theme-card"
-      data-exp-slug="star-trails-simulator"
-      data-exp-category="physics"
-      data-exp-tags="Canvas,物理仿真,天体力学,极坐标,60FPS"
-      data-exp-title="天体星轨模拟器 Star Trails Simulator Canvas 极坐标长曝光天球旋转物理引擎"
-    >
-      <div class="lab-card__header">
-        <div class="card-icon">🌌</div>
-        <div class="card-title-group">
-          <div class="card-title-row">
-            <h2 class="card-title">天体星轨模拟器 (Star Trails Simulator)</h2>
-            <span class="card-badge">官方精选 · v1.2.0</span>
-          </div>
-          <span class="card-sub">Canvas 极坐标长曝光天球旋转物理引擎</span>
-        </div>
-      </div>
+  <div id="lab-experiments-grid" class="lab-grid" role="tabpanel" aria-labelledby="lab-category-all">
+    {experiments.map(({ slug, category, title, subtitle, description, tags }) => {
+      const Icon = cardIcons[slug] || FlaskConical;
+      return (
+        <article class="lab-card" data-exp-slug={slug} data-exp-category={category} data-exp-tags={tags.join(',')} data-exp-title={`${title} ${subtitle} ${description}`}>
+          <header class="lab-card__header">
+            <span class="card-icon"><Icon size={19} aria-hidden="true" /></span>
+            <div class="card-title-group">
+              <h3 class="card-title">{title.split(' (')[0]}</h3>
+              <p class="card-sub">{subtitle}</p>
+            </div>
+          </header>
 
-      <div class="canvas-preview-box">
-        <canvas id="lab-star-canvas" width="600" height="340" class="lab-canvas"></canvas>
-      </div>
+          {slug === 'star-trails-simulator' && (
+            <>
+              <div class="canvas-preview-box">
+                <canvas id="lab-star-canvas" role="img" aria-label="天体星轨" width="600" height="340" class="lab-canvas"></canvas>
+              </div>
 
-      <div class="controls-grid">
-        <div class="control-row">
-          <label>地平纬度 (Latitude): <span id="lat-val">39° N</span></label>
-          <input type="range" id="star-lat-slider" min="0" max="90" value="39" class="lab-slider" />
-        </div>
-        <div class="control-row">
-          <label>旋转角速度 (Speed): <span id="speed-val">1.5x</span></label>
-          <input type="range" id="star-speed-slider" min="1" max="50" value="15" class="lab-slider" />
-        </div>
-        <div class="control-actions">
-          <button id="btn-star-reset" type="button" class="lab-btn">重置清屏</button>
-          <button id="btn-star-bloom" type="button" class="lab-btn is-active">镜头光晕: 开启</button>
-        </div>
-      </div>
+              <div class="controls-grid">
+                <div class="control-row">
+                  <label for="star-lat-slider">地平纬度 <span id="lat-val">39° N</span></label>
+                  <input type="range" id="star-lat-slider" min="0" max="90" value="39" class="lab-slider" />
+                </div>
+                <div class="control-row">
+                  <label for="star-speed-slider">旋转角速度 <span id="speed-val">1.5x</span></label>
+                  <input type="range" id="star-speed-slider" min="1" max="50" value="15" class="lab-slider" />
+                </div>
+                <div class="control-actions">
+                  <button id="btn-star-reset" type="button" class="lab-btn">重置清屏</button>
+                  <button id="btn-star-bloom" type="button" class="lab-btn is-active">镜头光晕: 开启</button>
+                </div>
+              </div>
+            </>
+          )}
+          {slug === 'aerodynamic-contrail' && (
+            <>
+              <div class="plane-preview-box">
+                <div id="plane-viewport" class="plane-viewport">
+                  <div id="plane-3d" class="plane-3d">
+                    <svg class="plane-svg" viewBox="0 0 24 24" fill="none">
+                      <path d="M21.5 2.5L2 9.5l8.5 3 3 8.5 8-18.5z" fill="#425aef" />
+                      <path d="M10.5 12.5L21.5 2.5" stroke="#ffffff" stroke-width="1.5" />
+                    </svg>
+                  </div>
+                  <div id="contrail-particles" class="contrail-particles"></div>
+                </div>
+              </div>
 
-      <div class="lab-card__footer">
-        <div class="card-tag-row">
-          <span class="tech-tag">#Canvas</span>
-          <span class="tech-tag">#极坐标</span>
-          <span class="tech-tag">#60FPS</span>
-        </div>
-        <div class="card-action-links">
-          <button
-            type="button"
-            class="lab-link-btn btn-open-source-modal"
-            data-target-slug="star-trails-simulator"
-          >
-            📄 源码与原理
-          </button>
-          <a href="/lab/star-trails-simulator/" class="lab-link-btn">🔍 实验详情</a>
-          <a href="/lab/playground/?slug=star-trails-simulator" class="lab-link-btn is-accent">
-            ⚡ 在线编辑运行
-          </a>
-          <a href="/lab/preview/star-trails-simulator/" class="lab-link-btn" title="独立预览入口">
-            ↗ 预览
-          </a>
-        </div>
-      </div>
-    </article>
+              <div class="controls-grid">
+                <div class="control-row">
+                  <label for="pitch-slider">俯仰角 <span id="pitch-val">15°</span></label>
+                  <input type="range" id="pitch-slider" min="-45" max="45" value="15" class="lab-slider" />
+                </div>
+                <div class="control-row">
+                  <label for="roll-slider">滚转角 <span id="roll-val">-10°</span></label>
+                  <input type="range" id="roll-slider" min="-60" max="60" value="-10" class="lab-slider" />
+                </div>
+                <div class="control-actions">
+                  <button id="btn-plane-turbo" type="button" class="lab-btn">喷气加速</button>
+                </div>
+              </div>
+            </>
+          )}
+          {slug === 'web-audio-haptics' && (
+            <>
+              <div class="sound-pad-grid">
+                <button type="button" class="sound-pad" data-tone="cyber">
+                  <span class="pad-icon">✨</span>
+                  <span class="pad-name">Cyber Chime</span>
+                  <small>880Hz 正弦琶音</small>
+                </button>
+                <button type="button" class="sound-pad" data-tone="laser">
+                  <span class="pad-icon">🔫</span>
+                  <span class="pad-name">Laser Pulse</span>
+                  <small>指数下扫频</small>
+                </button>
+                <button type="button" class="sound-pad" data-tone="click">
+                  <span class="pad-icon">⌨️</span>
+                  <span class="pad-name">Mechanical Clack</span>
+                  <small>高通瞬态脉冲</small>
+                </button>
+                <button type="button" class="sound-pad" data-tone="shutter">
+                  <span class="pad-icon">📸</span>
+                  <span class="pad-name">Camera Shutter</span>
+                  <small>双重机械快门</small>
+                </button>
+                <button type="button" class="sound-pad" data-tone="chord">
+                  <span class="pad-icon">🔮</span>
+                  <span class="pad-name">Success Chord</span>
+                  <small>大三和弦共振</small>
+                </button>
+                <button type="button" class="sound-pad" data-tone="jump">
+                  <span class="pad-icon">👾</span>
+                  <span class="pad-name">8-Bit Jump</span>
+                  <small>方波跳跃阶跃</small>
+                </button>
+              </div>
+              <p class="sound-note">点击打击垫试听合成音效。</p>
+            </>
+          )}
+          {slug === 'fx-currency-converter' && (
+            <>
+              <div class="fx-calc-box">
+                <div class="fx-input-row">
+                  <div class="fx-field">
+                    <label for="fx-input-val">基准金额</label>
+                    <input type="number" id="fx-input-val" value="10" min="1" max="10000" class="fx-input" />
+                  </div>
+                  <div class="fx-field">
+                    <label for="fx-from-curr">原币种</label>
+                    <select id="fx-from-curr" class="fx-select">
+                      <option value="USD">USD · 美元</option>
+                      <option value="CNY">CNY · 人民币</option>
+                      <option value="EUR">EUR · 欧元</option>
+                      <option value="JPY">JPY · 日元</option>
+                      <option value="GBP">GBP · 英镑</option>
+                      <option value="TWD">TWD · 新台币</option>
+                      <option value="HKD">HKD · 港币</option>
+                    </select>
+                  </div>
+                </div>
 
-    <!-- 实验 2：3D 纸飞机与气动尾流仿真 -->
-    <article
-      class="lab-card theme-card"
-      data-exp-slug="aerodynamic-contrail"
-      data-exp-category="physics"
-      data-exp-tags="CSS 3D,空间矩阵,欧拉角,硬件加速"
-      data-exp-title="3D 纸飞机与气动尾流 Aerodynamic Contrail CSS 3D Transform 空间投射与粒子喷射仿真"
-    >
-      <div class="lab-card__header">
-        <div class="card-icon">✈️</div>
-        <div class="card-title-group">
-          <div class="card-title-row">
-            <h2 class="card-title">3D 纸飞机与气动尾流 (Aerodynamic Contrail)</h2>
-            <span class="card-badge">官方精选 · v1.1.0</span>
-          </div>
-          <span class="card-sub">CSS 3D Transform 空间投射与粒子喷射仿真</span>
-        </div>
-      </div>
+                <div class="fx-result-grid">
+                  <div class="fx-result-card">
+                    <span class="fx-curr-code">CNY (人民币)</span>
+                    <strong id="fx-cny-out">¥ 72.50</strong>
+                  </div>
+                  <div class="fx-result-card">
+                    <span class="fx-curr-code">USD (美元)</span>
+                    <strong id="fx-usd-out">$ 10.00</strong>
+                  </div>
+                  <div class="fx-result-card">
+                    <span class="fx-curr-code">EUR (欧元)</span>
+                    <strong id="fx-eur-out">€ 9.20</strong>
+                  </div>
+                  <div class="fx-result-card">
+                    <span class="fx-curr-code">JPY (日元)</span>
+                    <strong id="fx-jpy-out">¥ 1520</strong>
+                  </div>
+                </div>
 
-      <div class="plane-preview-box">
-        <div id="plane-viewport" class="plane-viewport">
-          <div id="plane-3d" class="plane-3d">
-            <svg class="plane-svg" viewBox="0 0 24 24" fill="none">
-              <path d="M21.5 2.5L2 9.5l8.5 3 3 8.5 8-18.5z" fill="#425aef" />
-              <path d="M10.5 12.5L21.5 2.5" stroke="#ffffff" stroke-width="1.5" />
-            </svg>
-          </div>
-          <div id="contrail-particles" class="contrail-particles"></div>
-        </div>
-      </div>
+                <div class="fx-sync-bar">
+                  <span id="fx-rate-source-badge" data-testid="fx-rate-source-badge">基准汇率：USD 锚定（确定性预设）</span>
+                  <button type="button" id="btn-fx-live-sync" class="lab-link-btn" data-testid="btn-fx-live-sync">
+                    同步实时汇率
+                  </button>
+                </div>
+              </div>
+            </>
+          )}
+          {slug === 'algorithm-execution-tracer' && (
+            <>
+              <div class="algo-mini-preview">
+                <div class="algo-mini-code ignore-opencc" data-no-translate="true">
+                  <div class="mini-line"><span>5</span>for (let j = 0; j &lt; n - 1 - i; j++) &#123;</div>
+                  <div class="mini-line is-active"><span>▶ 6</span>  if (arr[j] &gt; arr[j + 1]) &#123; // 38 &gt; 14 → TRUE</div>
+                  <div class="mini-line"><span>7</span>    [arr[j], arr[j + 1]] = [arr[j + 1], arr[j]];</div>
+                </div>
+                <div class="algo-mini-bars ignore-opencc" data-no-translate="true">
+                  <div class="m-bar is-cmp" style="height: 82%"><span>38</span></div>
+                  <div class="m-bar is-cmp" style="height: 36%"><span>14</span></div>
+                  <div class="m-bar" style="height: 66%"><span>29</span></div>
+                  <div class="m-bar" style="height: 22%"><span>7</span></div>
+                  <div class="m-bar is-ok" style="height: 95%"><span>42</span></div>
+                </div>
+              </div>
 
-      <div class="controls-grid">
-        <div class="control-row">
-          <label>俯仰角 (Pitch): <span id="pitch-val">15°</span></label>
-          <input type="range" id="pitch-slider" min="-45" max="45" value="15" class="lab-slider" />
-        </div>
-        <div class="control-row">
-          <label>滚转角 (Roll): <span id="roll-val">-10°</span></label>
-          <input type="range" id="roll-slider" min="-60" max="60" value="-10" class="lab-slider" />
-        </div>
-        <div class="control-actions">
-          <button id="btn-plane-turbo" type="button" class="lab-btn">🚀 喷气加速模式</button>
-        </div>
-      </div>
+              <p class="sound-note">
+                打开逐步追踪器，单步查看冒泡排序、二分查找和快速排序。
+              </p>
+            </>
+          )}
+          {slug === 'verlet-rope-physics' && (
+            <>
+              <div class="canvas-preview-box">
+                <canvas id="lab-verlet-canvas" role="img" aria-label="悬链线质点" width="600" height="340" class="lab-canvas"></canvas>
+              </div>
 
-      <div class="lab-card__footer">
-        <div class="card-tag-row">
-          <span class="tech-tag">#CSS 3D</span>
-          <span class="tech-tag">#欧拉角</span>
-          <span class="tech-tag">#硬件加速</span>
-        </div>
-        <div class="card-action-links">
-          <button
-            type="button"
-            class="lab-link-btn btn-open-source-modal"
-            data-target-slug="aerodynamic-contrail"
-          >
-            📄 源码与原理
-          </button>
-          <a href="/lab/aerodynamic-contrail/" class="lab-link-btn">🔍 实验详情</a>
-          <a href="/lab/playground/?slug=aerodynamic-contrail" class="lab-link-btn is-accent">
-            ⚡ 在线编辑运行
-          </a>
-          <a href="/lab/preview/aerodynamic-contrail/" class="lab-link-btn" title="独立预览入口">
-            ↗ 预览
-          </a>
-        </div>
-      </div>
-    </article>
+              <div class="controls-grid">
+                <div class="control-actions">
+                  <button id="btn-verlet-wave" type="button" class="lab-btn is-active">
+                    施加横向张力脉冲
+                  </button>
+                  <button id="btn-verlet-gravity" type="button" class="lab-btn">
+                    重力方向: 标准向下
+                  </button>
+                </div>
+              </div>
+            </>
+          )}
+          {slug === 'interactive-svg-morph' && (
+            <>
+              <div class="svg-preview-box">
+                <svg id="dash-morph-svg" role="img" aria-label="可拖动的流体粒子" viewBox="0 0 600 340" class="lab-dash-svg">
+                  <defs>
+                    <radialGradient id="dash-bg-glow" cx="50%" cy="50%" r="50%">
+                      <stop offset="0%" stop-color="#425aef" stop-opacity="0.25" />
+                      <stop offset="100%" stop-color="#020617" stop-opacity="0" />
+                    </radialGradient>
+                    <linearGradient id="dash-morph-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#38bdf8" />
+                      <stop offset="50%" stop-color="#425aef" />
+                      <stop offset="100%" stop-color="#a855f7" />
+                    </linearGradient>
+                    <filter id="dash-goo" x="-30%" y="-30%" width="160%" height="160%">
+                      <feGaussianBlur in="SourceGraphic" stdDeviation="14" result="blur" id="dash-filter-blur" />
+                      <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 28 -10" result="goo" id="dash-filter-matrix" />
+                      <feBlend in="SourceGraphic" in2="goo" />
+                    </filter>
+                  </defs>
+                  <rect width="600" height="340" fill="#030712" />
+                  <circle cx="300" cy="170" r="240" fill="url(#dash-bg-glow)" />
+                  <g filter="url(#dash-goo)">
+                    <circle id="dash-orb-center" cx="300" cy="170" r="54" fill="url(#dash-morph-grad)" />
+                    <circle id="dash-orb-drag" cx="300" cy="170" r="42" fill="url(#dash-morph-grad)" />
+                    <circle id="dash-orb-sat-1" cx="220" cy="140" r="28" fill="url(#dash-morph-grad)" />
+                    <circle id="dash-orb-sat-2" cx="380" cy="140" r="25" fill="url(#dash-morph-grad)" />
+                    <circle id="dash-orb-sat-3" cx="300" cy="250" r="24" fill="url(#dash-morph-grad)" />
+                  </g>
+                  <circle id="dash-cursor-ring" cx="300" cy="170" r="16" fill="none" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="4 4" opacity="0.6" />
+                </svg>
+              </div>
 
-    <!-- 实验 3：Web Audio 触觉声效矩阵 -->
-    <article
-      class="lab-card theme-card"
-      data-exp-slug="web-audio-haptics"
-      data-exp-category="audio"
-      data-exp-tags="Web Audio,数字信号处理,音频合成,零外部依赖"
-      data-exp-title="Web Audio 触觉声效矩阵 Audio Haptics 振荡器实时调频合成交互音效"
-    >
-      <div class="lab-card__header">
-        <div class="card-icon">🎛️</div>
-        <div class="card-title-group">
-          <div class="card-title-row">
-            <h2 class="card-title">Web Audio 触觉声效矩阵 (Audio Haptics)</h2>
-            <span class="card-badge">官方精选 · v1.1.0</span>
-          </div>
-          <span class="card-sub">振荡器实时调频合成交互音效，0 外部音频文件</span>
-        </div>
-      </div>
+              <div class="controls-grid">
+                <div class="control-row">
+                  <label for="dash-slider-tension">流体张力阈值 <span id="dash-tension-val">28</span></label>
+                  <input type="range" id="dash-slider-tension" min="16" max="42" value="28" class="lab-slider" />
+                </div>
+                <div class="control-actions">
+                  <button id="btn-dash-morph-pulse" type="button" class="lab-btn is-active">施加流体扰动脉冲</button>
+                  <button id="btn-dash-morph-grad" type="button" class="lab-btn">切换极光配色</button>
+                </div>
+              </div>
+            </>
+          )}
+          {slug === 'svg-generative-fractal' && (
+            <>
+              <div class="svg-preview-box">
+                <svg id="dash-fractal-svg" role="img" aria-label="旋转的分形齿轮" viewBox="-300 -170 600 340" class="lab-dash-svg">
+                  <defs>
+                    <radialGradient id="dash-aurora-sun" cx="50%" cy="50%" r="50%">
+                      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.3" />
+                      <stop offset="60%" stop-color="#425aef" stop-opacity="0.08" />
+                      <stop offset="100%" stop-color="#020617" stop-opacity="0" />
+                    </radialGradient>
+                    <linearGradient id="dash-aurora-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#38bdf8" />
+                      <stop offset="35%" stop-color="#818cf8" />
+                      <stop offset="70%" stop-color="#c084fc" />
+                      <stop offset="100%" stop-color="#f472b6" />
+                    </linearGradient>
+                    <filter id="dash-mandala-glow" x="-20%" y="-20%" width="140%" height="140%">
+                      <feDropShadow dx="0" dy="0" stdDeviation="4" flood-color="#38bdf8" flood-opacity="0.6" />
+                    </filter>
+                  </defs>
+                  <rect x="-300" y="-170" width="600" height="340" fill="#030712" />
+                  <circle cx="0" cy="0" r="160" fill="url(#dash-aurora-sun)" />
+                  <g id="dash-mandala-outer" filter="url(#dash-mandala-glow)"></g>
+                  <g id="dash-gear-cluster"></g>
+                  <g id="dash-sacred-core"></g>
+                </svg>
+              </div>
 
-      <div class="sound-pad-grid">
-        <button class="sound-pad" data-tone="cyber">
-          <span class="pad-icon">✨</span>
-          <span class="pad-name">Cyber Chime</span>
-          <small>880Hz 正弦琶音</small>
-        </button>
-        <button class="sound-pad" data-tone="laser">
-          <span class="pad-icon">🔫</span>
-          <span class="pad-name">Laser Pulse</span>
-          <small>指数下扫频</small>
-        </button>
-        <button class="sound-pad" data-tone="click">
-          <span class="pad-icon">⌨️</span>
-          <span class="pad-name">Mechanical Clack</span>
-          <small>高通瞬态脉冲</small>
-        </button>
-        <button class="sound-pad" data-tone="shutter">
-          <span class="pad-icon">📸</span>
-          <span class="pad-name">Camera Shutter</span>
-          <small>双重机械快门</small>
-        </button>
-        <button class="sound-pad" data-tone="chord">
-          <span class="pad-icon">🔮</span>
-          <span class="pad-name">Success Chord</span>
-          <small>大三和弦共振</small>
-        </button>
-        <button class="sound-pad" data-tone="jump">
-          <span class="pad-icon">👾</span>
-          <span class="pad-name">8-Bit Jump</span>
-          <small>方波跳跃阶跃</small>
-        </button>
-      </div>
-      <p class="sound-note">提示：点击任意打击垫即可由浏览器实时数学合成音频波形，延迟低于 10ms。</p>
+              <div class="controls-grid">
+                <div class="control-row">
+                  <label for="dash-slider-sym">分形对称阶数 <span id="dash-sym-val">8</span></label>
+                  <input type="range" id="dash-slider-sym" min="4" max="16" value="8" class="lab-slider" />
+                </div>
+                <div class="control-actions">
+                  <button id="btn-dash-fractal-speed" type="button" class="lab-btn is-active">旋转速度: 1.5x</button>
+                  <button id="btn-dash-fractal-copy" type="button" class="lab-btn">复制 SVG 代码</button>
+                </div>
+              </div>
+            </>
+          )}
 
-      <div class="lab-card__footer">
-        <div class="card-tag-row">
-          <span class="tech-tag">#Web Audio</span>
-          <span class="tech-tag">#DSP合成</span>
-          <span class="tech-tag">#零音频文件</span>
-        </div>
-        <div class="card-action-links">
-          <button
-            type="button"
-            class="lab-link-btn btn-open-source-modal"
-            data-target-slug="web-audio-haptics"
-          >
-            📄 源码与原理
-          </button>
-          <a href="/lab/web-audio-haptics/" class="lab-link-btn">🔍 实验详情</a>
-          <a href="/lab/playground/?slug=web-audio-haptics" class="lab-link-btn is-accent">
-            ⚡ 在线编辑运行
-          </a>
-          <a href="/lab/preview/web-audio-haptics/" class="lab-link-btn" title="独立预览入口">
-            ↗ 预览
-          </a>
-        </div>
-      </div>
-    </article>
-
-    <!-- 实验 4：多币种国际结算与汇率换算器 -->
-    <article
-      class="lab-card theme-card"
-      data-exp-slug="fx-currency-converter"
-      data-exp-category="utility"
-      data-exp-tags="汇率算法,金融精度,Stripe,工程实用"
-      data-exp-title="多币种实时汇率换算器 FX Converter Stripe 国际收银台多币种自适应转换基准算法"
-    >
-      <div class="lab-card__header">
-        <div class="card-icon">💱</div>
-        <div class="card-title-group">
-          <div class="card-title-row">
-            <h2 class="card-title">多币种实时汇率换算器 (FX Converter)</h2>
-            <span class="card-badge">官方精选 · v1.1.0</span>
-          </div>
-          <span class="card-sub">Stripe 国际收银台多币种自适应转换基准算法</span>
-        </div>
-      </div>
-
-      <div class="fx-calc-box">
-        <div class="fx-input-row">
-          <div class="fx-field">
-            <label>输入基准金额</label>
-            <input type="number" id="fx-input-val" value="10" min="1" max="10000" class="fx-input" />
-          </div>
-          <div class="fx-field">
-            <label>原币种</label>
-            <select id="fx-from-curr" class="fx-select">
-              <option value="USD">USD · 美元</option>
-              <option value="CNY">CNY · 人民币</option>
-              <option value="EUR">EUR · 欧元</option>
-              <option value="JPY">JPY · 日元</option>
-              <option value="GBP">GBP · 英镑</option>
-              <option value="TWD">TWD · 新台币</option>
-              <option value="HKD">HKD · 港币</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="fx-result-grid">
-          <div class="fx-result-card">
-            <span class="fx-curr-code">CNY (人民币)</span>
-            <strong id="fx-cny-out">¥ 72.50</strong>
-          </div>
-          <div class="fx-result-card">
-            <span class="fx-curr-code">USD (美元)</span>
-            <strong id="fx-usd-out">$ 10.00</strong>
-          </div>
-          <div class="fx-result-card">
-            <span class="fx-curr-code">EUR (欧元)</span>
-            <strong id="fx-eur-out">€ 9.20</strong>
-          </div>
-          <div class="fx-result-card">
-            <span class="fx-curr-code">JPY (日元)</span>
-            <strong id="fx-jpy-out">¥ 1520</strong>
-          </div>
-        </div>
-
-        <div class="fx-sync-bar" style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; font-size: 12px; color: var(--theme-text-muted, #64748b);">
-          <span id="fx-rate-source-badge" data-testid="fx-rate-source-badge">基准汇率：USD 锚定（确定性预设）</span>
-          <button type="button" id="btn-fx-live-sync" class="lab-link-btn" data-testid="btn-fx-live-sync" style="padding: 4px 10px; font-size: 11px;">
-            🔄 同步边缘实时汇率
-          </button>
-        </div>
-      </div>
-
-      <div class="lab-card__footer">
-        <div class="card-tag-row">
-          <span class="tech-tag">#汇率算法</span>
-          <span class="tech-tag">#金融精度</span>
-          <span class="tech-tag">#Stripe</span>
-        </div>
-        <div class="card-action-links">
-          <button
-            type="button"
-            class="lab-link-btn btn-open-source-modal"
-            data-target-slug="fx-currency-converter"
-          >
-            📄 源码与原理
-          </button>
-          <a href="/lab/fx-currency-converter/" class="lab-link-btn">🔍 实验详情</a>
-          <a href="/lab/playground/?slug=fx-currency-converter" class="lab-link-btn is-accent">
-            ⚡ 在线编辑运行
-          </a>
-          <a href="/lab/preview/fx-currency-converter/" class="lab-link-btn" title="独立预览入口">
-            ↗ 预览
-          </a>
-        </div>
-      </div>
-    </article>
-
-    <!-- 实验 5：算法逐步执行与调用栈追踪器 -->
-    <article
-      class="lab-card theme-card"
-      data-exp-slug="algorithm-execution-tracer"
-      data-exp-category="algorithm"
-      data-exp-tags="执行可视化,调用栈,冒泡排序,二分查找,递归分治"
-      data-exp-title="算法逐步执行与调用栈追踪器 Algorithm Step Visualizer 冒泡排序 二分查找 递归快速排序"
-    >
-      <div class="lab-card__header">
-        <div class="card-icon">🧭</div>
-        <div class="card-title-group">
-          <div class="card-title-row">
-            <h2 class="card-title">算法逐步执行与调用栈追踪器 (Step Visualizer)</h2>
-            <span class="card-badge is-highlight">差异化核心 · v1.0.0</span>
-          </div>
-          <span class="card-sub">源码逐行高亮、变量监视、条件分支成立判定与递归调用栈时间线</span>
-        </div>
-      </div>
-
-      <div class="algo-mini-preview">
-        <div class="algo-mini-code ignore-opencc" data-no-translate="true">
-          <div class="mini-line"><span>5</span>for (let j = 0; j &lt; n - 1 - i; j++) &#123;</div>
-          <div class="mini-line is-active"><span>▶ 6</span>  if (arr[j] &gt; arr[j + 1]) &#123; // 38 &gt; 14 → TRUE</div>
-          <div class="mini-line"><span>7</span>    [arr[j], arr[j + 1]] = [arr[j + 1], arr[j]];</div>
-        </div>
-        <div class="algo-mini-bars ignore-opencc" data-no-translate="true">
-          <div class="m-bar is-cmp" style="height: 82%"><span>38</span></div>
-          <div class="m-bar is-cmp" style="height: 36%"><span>14</span></div>
-          <div class="m-bar" style="height: 66%"><span>29</span></div>
-          <div class="m-bar" style="height: 22%"><span>7</span></div>
-          <div class="m-bar is-ok" style="height: 95%"><span>42</span></div>
-        </div>
-      </div>
-
-      <p class="sound-note">
-        支持冒泡排序、二分查找与递归快速排序的「上一步 / 下一步 / 暂停 / 倍速重播」全过程状态剖析。
-      </p>
-
-      <div class="lab-card__footer">
-        <div class="card-tag-row">
-          <span class="tech-tag">#执行可视化</span>
-          <span class="tech-tag">#调用栈</span>
-          <span class="tech-tag">#单步调试</span>
-        </div>
-        <div class="card-action-links">
-          <button
-            type="button"
-            class="lab-link-btn btn-open-source-modal"
-            data-target-slug="algorithm-execution-tracer"
-          >
-            📄 源码与原理
-          </button>
-          <a href="/lab/algorithm-execution-tracer/" class="lab-link-btn is-accent">
-            🧭 进入逐步追踪器
-          </a>
-          <a href="/lab/playground/?slug=algorithm-execution-tracer" class="lab-link-btn">
-            ⚡ 在线编辑运行
-          </a>
-          <a href="/lab/preview/algorithm-execution-tracer/" class="lab-link-btn">
-            ↗ 预览
-          </a>
-        </div>
-      </div>
-    </article>
-
-    <!-- 实验 6：Verlet 积分悬链线质点物理仿真 (TypeScript) -->
-    <article
-      class="lab-card theme-card"
-      data-exp-slug="verlet-rope-physics"
-      data-exp-category="visual"
-      data-exp-tags="TypeScript,Verlet积分,物理引擎,约束求解"
-      data-exp-title="Verlet 积分悬链线质点物理仿真 TypeScript 质点弹簧约束求解器"
-    >
-      <div class="lab-card__header">
-        <div class="card-icon">🧶</div>
-        <div class="card-title-group">
-          <div class="card-title-row">
-            <h2 class="card-title">Verlet 悬链线质点物理仿真 (TypeScript)</h2>
-            <span class="card-badge">TS 安全转译 · v1.0.0</span>
-          </div>
-          <span class="card-sub">基于 TypeScript 编写的零依赖质点-弹簧距离约束求解器</span>
-        </div>
-      </div>
-
-      <div class="canvas-preview-box">
-        <canvas id="lab-verlet-canvas" width="600" height="340" class="lab-canvas"></canvas>
-      </div>
-
-      <div class="controls-grid">
-        <div class="control-actions">
-          <button id="btn-verlet-wave" type="button" class="lab-btn is-active">
-            ⚡ 施加横向张力脉冲
-          </button>
-          <button id="btn-verlet-gravity" type="button" class="lab-btn">
-            重力方向: 标准向下
-          </button>
-        </div>
-      </div>
-
-      <div class="lab-card__footer">
-        <div class="card-tag-row">
-          <span class="tech-tag">#TypeScript</span>
-          <span class="tech-tag">#Verlet积分</span>
-          <span class="tech-tag">#物理引擎</span>
-        </div>
-        <div class="card-action-links">
-          <button
-            type="button"
-            class="lab-link-btn btn-open-source-modal"
-            data-target-slug="verlet-rope-physics"
-          >
-            📄 源码与原理
-          </button>
-          <a href="/lab/verlet-rope-physics/" class="lab-link-btn">🔍 实验详情</a>
-          <a href="/lab/playground/?slug=verlet-rope-physics" class="lab-link-btn is-accent">
-            ⚡ 在线编辑运行
-          </a>
-          <a href="/lab/preview/verlet-rope-physics/" class="lab-link-btn">
-            ↗ 预览
-          </a>
-        </div>
-      </div>
-    </article>
-
-    <!-- 实验 7：SVG 动态流体滤镜与有机变幻 (feColorMatrix) -->
-    <article
-      class="lab-card theme-card"
-      data-exp-slug="interactive-svg-morph"
-      data-exp-category="visual"
-      data-exp-tags="SVG Filter,feColorMatrix,流体动力学,矢量变形,60FPS"
-      data-exp-title="SVG 动态流体滤镜与有机变幻 Organic SVG Fluid feColorMatrix 滤镜与贝塞尔流体质感"
-    >
-      <div class="lab-card__header">
-        <div class="card-icon">🫧</div>
-        <div class="card-title-group">
-          <div class="card-title-row">
-            <h2 class="card-title">SVG 动态流体滤镜与有机变幻 (SVG Gooey Morph)</h2>
-            <span class="card-badge is-highlight">原生矢量 · v1.2.0</span>
-          </div>
-          <span class="card-sub">原生 SVG &lt;filter&gt; 模糊扩散与 feColorMatrix 阈值阶跃流体融合</span>
-        </div>
-      </div>
-
-      <div class="svg-preview-box">
-        <svg id="dash-morph-svg" viewBox="0 0 600 340" class="lab-dash-svg">
-          <defs>
-            <radialGradient id="dash-bg-glow" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stop-color="#425aef" stop-opacity="0.25" />
-              <stop offset="100%" stop-color="#020617" stop-opacity="0" />
-            </radialGradient>
-            <linearGradient id="dash-morph-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#38bdf8" />
-              <stop offset="50%" stop-color="#425aef" />
-              <stop offset="100%" stop-color="#a855f7" />
-            </linearGradient>
-            <filter id="dash-goo" x="-30%" y="-30%" width="160%" height="160%">
-              <feGaussianBlur in="SourceGraphic" stdDeviation="14" result="blur" id="dash-filter-blur" />
-              <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 28 -10" result="goo" id="dash-filter-matrix" />
-              <feBlend in="SourceGraphic" in2="goo" />
-            </filter>
-          </defs>
-          <rect width="600" height="340" fill="#030712" />
-          <circle cx="300" cy="170" r="240" fill="url(#dash-bg-glow)" />
-          <g filter="url(#dash-goo)">
-            <circle id="dash-orb-center" cx="300" cy="170" r="54" fill="url(#dash-morph-grad)" />
-            <circle id="dash-orb-drag" cx="300" cy="170" r="42" fill="url(#dash-morph-grad)" />
-            <circle id="dash-orb-sat-1" cx="220" cy="140" r="28" fill="url(#dash-morph-grad)" />
-            <circle id="dash-orb-sat-2" cx="380" cy="140" r="25" fill="url(#dash-morph-grad)" />
-            <circle id="dash-orb-sat-3" cx="300" cy="250" r="24" fill="url(#dash-morph-grad)" />
-          </g>
-          <circle id="dash-cursor-ring" cx="300" cy="170" r="16" fill="none" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="4 4" opacity="0.6" />
-        </svg>
-      </div>
-
-      <div class="controls-grid">
-        <div class="control-row">
-          <label>流体张力阈值 (Tension): <span id="dash-tension-val">28</span></label>
-          <input type="range" id="dash-slider-tension" min="16" max="42" value="28" class="lab-slider" />
-        </div>
-        <div class="control-actions">
-          <button id="btn-dash-morph-pulse" type="button" class="lab-btn is-active">⚡ 施加流体扰动脉冲</button>
-          <button id="btn-dash-morph-grad" type="button" class="lab-btn">切换极光配色</button>
-        </div>
-      </div>
-
-      <div class="lab-card__footer">
-        <div class="card-tag-row">
-          <span class="tech-tag">#SVG Filter</span>
-          <span class="tech-tag">#feColorMatrix</span>
-          <span class="tech-tag">#流体动力学</span>
-          <span class="tech-tag">#60FPS</span>
-        </div>
-        <div class="card-action-links">
-          <button
-            type="button"
-            class="lab-link-btn btn-open-source-modal"
-            data-target-slug="interactive-svg-morph"
-          >
-            📄 源码与原理
-          </button>
-          <a href="/lab/interactive-svg-morph/" class="lab-link-btn">🔍 实验详情</a>
-          <a href="/lab/playground/?slug=interactive-svg-morph" class="lab-link-btn is-accent">
-            ⚡ 在线编辑运行
-          </a>
-          <a href="/lab/preview/interactive-svg-morph/" class="lab-link-btn">
-            ↗ 预览
-          </a>
-        </div>
-      </div>
-    </article>
-
-    <!-- 实验 8：SVG 参数化几何动力齿轮与多重极光分形 -->
-    <article
-      class="lab-card theme-card"
-      data-exp-slug="svg-generative-fractal"
-      data-exp-category="visual"
-      data-exp-tags="SVG Path,参数化几何,分形几何,数学美学,矢量导出"
-      data-exp-title="SVG 参数化几何动力齿轮与多重极光分形 Kinetic SVG Mandala 极坐标矢量数学 动态渐变与机械动力学"
-    >
-      <div class="lab-card__header">
-        <div class="card-icon">⚙️</div>
-        <div class="card-title-group">
-          <div class="card-title-row">
-            <h2 class="card-title">SVG 参数化几何动力齿轮与多重分形 (Kinetic Mandala)</h2>
-            <span class="card-badge is-highlight">原生矢量 · v1.2.0</span>
-          </div>
-          <span class="card-sub">SVG 极坐标矢量数学、动态渐变旋转与机械齿轮啮合传动动力学</span>
-        </div>
-      </div>
-
-      <div class="svg-preview-box">
-        <svg id="dash-fractal-svg" viewBox="-300 -170 600 340" class="lab-dash-svg">
-          <defs>
-            <radialGradient id="dash-aurora-sun" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.3" />
-              <stop offset="60%" stop-color="#425aef" stop-opacity="0.08" />
-              <stop offset="100%" stop-color="#020617" stop-opacity="0" />
-            </radialGradient>
-            <linearGradient id="dash-aurora-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#38bdf8" />
-              <stop offset="35%" stop-color="#818cf8" />
-              <stop offset="70%" stop-color="#c084fc" />
-              <stop offset="100%" stop-color="#f472b6" />
-            </linearGradient>
-            <filter id="dash-mandala-glow" x="-20%" y="-20%" width="140%" height="140%">
-              <feDropShadow dx="0" dy="0" stdDeviation="4" flood-color="#38bdf8" flood-opacity="0.6" />
-            </filter>
-          </defs>
-          <rect x="-300" y="-170" width="600" height="340" fill="#030712" />
-          <circle cx="0" cy="0" r="160" fill="url(#dash-aurora-sun)" />
-          <g id="dash-mandala-outer" filter="url(#dash-mandala-glow)"></g>
-          <g id="dash-gear-cluster"></g>
-          <g id="dash-sacred-core"></g>
-        </svg>
-      </div>
-
-      <div class="controls-grid">
-        <div class="control-row">
-          <label>分形对称阶数 (Symmetry N): <span id="dash-sym-val">8</span></label>
-          <input type="range" id="dash-slider-sym" min="4" max="16" value="8" class="lab-slider" />
-        </div>
-        <div class="control-actions">
-          <button id="btn-dash-fractal-speed" type="button" class="lab-btn is-active">旋转速度: 1.5x</button>
-          <button id="btn-dash-fractal-copy" type="button" class="lab-btn">📋 复制纯 SVG 代码</button>
-        </div>
-      </div>
-
-      <div class="lab-card__footer">
-        <div class="card-tag-row">
-          <span class="tech-tag">#SVG Path</span>
-          <span class="tech-tag">#参数化几何</span>
-          <span class="tech-tag">#分形几何</span>
-          <span class="tech-tag">#矢量导出</span>
-        </div>
-        <div class="card-action-links">
-          <button
-            type="button"
-            class="lab-link-btn btn-open-source-modal"
-            data-target-slug="svg-generative-fractal"
-          >
-            📄 源码与原理
-          </button>
-          <a href="/lab/svg-generative-fractal/" class="lab-link-btn">🔍 实验详情</a>
-          <a href="/lab/playground/?slug=svg-generative-fractal" class="lab-link-btn is-accent">
-            ⚡ 在线编辑运行
-          </a>
-          <a href="/lab/preview/svg-generative-fractal/" class="lab-link-btn">
-            ↗ 预览
-          </a>
-        </div>
-      </div>
-    </article>
+          <footer class="lab-card__footer">
+            <div class="card-tag-row">{tags.map((tag) => <span class="tech-tag">#{tag}</span>)}</div>
+            <div class="card-action-links">
+              <button type="button" class="lab-link-btn btn-open-source-modal" data-target-slug={slug} aria-haspopup="dialog" aria-controls="lab-source-modal">源码与原理</button>
+              <a class="lab-link-btn" href={`/lab/${slug}/`} data-testid={detailTestIds[slug]}>{slug === 'algorithm-execution-tracer' ? '逐步追踪器' : '实验详情'}</a>
+              <a class="lab-link-btn is-accent" href={`/lab/playground/?slug=${slug}`}>在线编辑运行</a>
+              <a class="lab-link-btn" href={`/lab/preview/${slug}/`}>独立预览</a>
+            </div>
+          </footer>
+        </article>
+      );
+    })}
+  </div>
+  <div id="lab-empty-state" class="lab-empty" hidden>
+    <p>没有符合条件的实验</p>
+    <button type="button" id="lab-clear-filters" class="lab-btn">清空搜索与筛选</button>
   </div>
 
-  <!-- 4. 社区共建与安全隔离架构说明栏 -->
-  <div class="lab-community-banner theme-card">
-    <div class="community-banner__left">
-      <span class="community-eyebrow">COMMUNITY & SECURITY ARCHITECTURE · 渐进式社区共建与安全隔离</span>
-      <h3>想分享你的交互实验或算法可视化作品？</h3>
-      <p>
-        你可以在「独立代码工坊」中直接修改任意实验源码，通过 JSON 导出或安全链接分享给他人。所有社区代码均运行在无 <code>allow-same-origin</code> 的独立 Opaque Origin 沙盒（<code>window.origin === &quot;null&quot;</code>）与严格 <code>connect-src &apos;none&apos;</code> CSP 下，从根本上保护博客账户、Cookie 与数据库安全。
-      </p>
-    </div>
-    <div class="community-banner__actions">
-      <a href="/lab/playground/" class="lab-hero__cta is-primary">🛠️ 创建并导出我的实验</a>
-    </div>
-  </div>
-
-  <!-- 5. 轻量按需源码与原理查看模态框 (避免主页首屏加载重型编辑器) -->
   <div
     id="lab-source-modal"
     class="lab-modal-backdrop"

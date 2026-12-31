@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import { siteConfig } from '../config/site';
 import LoadingScreen from '../components/LoadingScreen.astro';
+import ImageFallback from '../components/ImageFallback.astro';
 import StarryUniverse from '../components/StarryUniverse.astro';
 import { SiteHeader } from '../components/SiteHeader';
 import AnzhiyuDashboardIcon from '../components/AnzhiyuDashboardIcon.astro';
@@ -28,8 +29,6 @@ import '../styles/global.css';
 import '../styles/rebuild.css';
 import '../styles/final-pass.css';
 import '../styles/runtime-widgets.css';
-import 'katex/dist/katex.min.css';
-import '../styles/markdown-enhancements.css';
 
 interface Props {
   title: string;
@@ -68,32 +67,10 @@ const drawerHeadings = tocHeadings && tocHeadings.length > 0 ? tocHeadings : (si
 const allPosts = await getCollection('posts');
 const broadcastData = loadBroadcastData();
 
-// Data slimming: map posts to essential fields to reduce payload and memory usage
-const slimPosts = allPosts.map((post) => {
-  // We MUST calculate these before we lose the body
-  const wordCount = estimateWordCount(post);
-  const readingMinutes = estimateReadingMinutes(post);
-  
-  return {
-    ...post,
-    body: post.data.description || '', // Drop full body
-    data: {
-      ...post.data,
-      wordCount, // Pass these along if createSidebarData can use them, 
-      readingMinutes, // but SidebarData doesn't natively support them in CollectionEntry.
-    }
-  };
-});
-
-// Since createSidebarData recalculates metrics from the body, 
-// and we just emptied the body, we should probably calculate the totals here 
-// and pass them to Sidebar or modify createSidebarData.
-
-// Actually, let's just calculate the totals here and override globalData.
+// Sidebar data stays on the server. Project only the fields used by the islands below.
+const globalData = createSidebarData(allPosts);
 const totalReadingMinutes = allPosts.reduce((acc, post) => acc + estimateReadingMinutes(post), 0);
 const totalWords = allPosts.reduce((acc, post) => acc + estimateWordCount(post), 0);
-
-const globalData = createSidebarData(slimPosts as any);
 globalData.totalReadingMinutes = totalReadingMinutes;
 globalData.totalWords = totalWords;
 
@@ -105,7 +82,7 @@ const overlayPosts = globalData.recentPosts.map((entry) => {
     href: getPostPath(entry),
     description: getExcerpt(entry, 96),
     category: resolveCategory(entry),
-    cover: resolveCover(entry),
+    cover: resolveCover(entry, 320),
     date: entry.data.pubDate.toLocaleDateString('zh-CN'),
     isoDate: pubDateObj.toISOString().split('T')[0],
     updatedDate: upDateObj ? upDateObj.toISOString().split('T')[0] : undefined,
@@ -200,6 +177,7 @@ const isMantleActiveOnThisPage = Boolean(
 
 <!doctype html>
 <html
+  class="theme-ready"
   lang={lang}
   data-theme={siteConfig.theme.defaultMode}
   data-aside="expanded"
@@ -231,41 +209,34 @@ const isMantleActiveOnThisPage = Boolean(
     <link rel="stylesheet" href="/fonts/anzhiyu/anzhiyu-iconfont.css" />
     <slot name="head" />
     <script is:inline>
+      // Paint the static layout before allocating decorative layers. Do not
+      // use background-tab timers to infer the reader's rendering budget.
       (() => {
-        try {
-          const path = window.location.pathname;
-          const isHome = path === '/' || path === '' || /^\/(?:page\/\d+)$/.test(path);
-          const isLabRoot = path === '/lab' || path === '/lab/';
-          const isMajor = isHome || isLabRoot;
-
-          // 1. 非两大主界面（如 /lab/playground/, /posts/* 等分界面）直接设为 ready，绝不加载转场
-          if (!isMajor) {
-            document.documentElement.classList.add('theme-ready');
-            return;
+        const root = document.documentElement;
+        if (root.dataset.background !== 'snow') return;
+        root.dataset.motionBudget = 'pending';
+        let last = 0;
+        let samples = 0;
+        let slow = 0;
+        const measure = (time) => {
+          if (document.hidden) {
+            last = 0;
+          } else if (last) {
+            if (time - last > 34) slow++;
+            if (++samples === 5) {
+              if (slow >= 3) root.dataset.motionBudget = 'limited';
+              else delete root.dataset.motionBudget;
+              return;
+            }
           }
-
-          const prevPath = sessionStorage.getItem('shijianus-last-path') || '';
-
-          // 2. 同一个 /lab 域内流转（例如从 /lab/playground/ 返回 /lab/ 广场）：不重复转场，秒开进入
-          if (isLabRoot && prevPath.startsWith('/lab')) {
-            document.documentElement.classList.add('theme-ready');
-            return;
-          }
-
-          // 3. 首页内部分页流转（如 / 到 /page/2/）：不重复转场
-          if (isHome && (prevPath === '/' || /^\/(?:page\/\d+)$/.test(prevPath))) {
-            document.documentElement.classList.add('theme-ready');
-            return;
-          }
-
-          // 4. 从 / 根目录到 /lab 分根目录，或从 /lab 到 /，或初次进站：由 LoadingScreen 执行平滑转场
-        } catch (_) {
-          document.documentElement.classList.add('theme-ready');
-        }
+          last = document.hidden ? 0 : time;
+          requestAnimationFrame(measure);
+        };
+        requestAnimationFrame(measure);
       })();
-
-      // 实时记录前置路径供后续转场判定
-      window.addEventListener('beforeunload', () => {
+    </script>
+    <script is:inline>
+      window.addEventListener('pagehide', () => {
         try {
           sessionStorage.setItem('shijianus-last-path', window.location.pathname);
         } catch {}
@@ -303,27 +274,7 @@ const isMantleActiveOnThisPage = Boolean(
         }
       })();
     </script>
-    <script is:inline>
-      // Early Image Error Capture: Catch and rescue broken images immediately
-      (() => {
-        const DEFAULT_LOCAL_FALLBACK = '/media/shijianus/default.png';
-        window.addEventListener(
-          'error',
-          (event) => {
-            const target = event.target;
-            if (target instanceof HTMLImageElement) {
-              if (target.dataset.fallbackApplied === 'true') return;
-              target.dataset.fallbackApplied = 'true';
-              const fallback = target.getAttribute('data-fallback-src') || DEFAULT_LOCAL_FALLBACK;
-              if (!target.src.endsWith(fallback)) {
-                target.src = fallback;
-              }
-            }
-          },
-          true
-        );
-      })();
-    </script>
+    <ImageFallback />
     <!-- Modern Speculation Rules: Native Instant Page Prefetch on Hover -->
     <script type="speculationrules" is:inline>
       {
@@ -334,6 +285,7 @@ const isMantleActiveOnThisPage = Boolean(
                 { "href_matches": "/*" },
                 { "not": { "href_matches": "/api/*" } },
                 { "not": { "href_matches": "/auth/*" } },
+                { "not": { "selector_matches": "#home-pagination a" } },
                 { "not": { "href_matches": "/*\\?*" } },
                 { "not": { "href_matches": "/*#*" } }
               ]
@@ -364,7 +316,7 @@ const isMantleActiveOnThisPage = Boolean(
             'mouseover',
             (e) => {
               const anchor = e.target instanceof HTMLElement ? e.target.closest('a') : null;
-              if (!anchor || !anchor.href) return;
+              if (!anchor || !anchor.href || anchor.closest('#home-pagination') || navigator.connection?.saveData) return;
               try {
                 const u = new URL(anchor.href, window.location.origin);
                 if (u.origin !== window.location.origin) return;
@@ -760,72 +712,15 @@ const isMantleActiveOnThisPage = Boolean(
     <script src="../scripts/sticky-sidebar.ts"></script>
 
     <script is:inline>
-      (() => {
-        const DEFAULT_LOCAL_FALLBACK = '/media/shijianus/default.png';
-
-        const handleImageError = (image) => {
-          if (!(image instanceof HTMLImageElement)) return;
-          const currentSrc = image.src;
-          const localFallback = image.getAttribute('data-fallback-src') || DEFAULT_LOCAL_FALLBACK;
-
-          if (currentSrc.endsWith(DEFAULT_LOCAL_FALLBACK) || (currentSrc.endsWith(localFallback) && image.dataset.fallbackApplied === 'true')) {
-            return;
-          }
-
-          image.dataset.fallbackApplied = 'true';
-          image.dataset.fallbackStep = '1';
-          if (!currentSrc.endsWith(localFallback)) {
-            image.src = localFallback;
-          }
-        };
-
-        const bindMediaFallbacks = (root = document) => {
-          root.querySelectorAll('img').forEach((image) => {
-            if (!(image instanceof HTMLImageElement)) return;
-
-            // Immediately rescue images that failed prior to script execution
-            if (image.complete && image.naturalWidth === 0 && image.src && !image.src.endsWith(DEFAULT_LOCAL_FALLBACK)) {
-              handleImageError(image);
-            }
-
-            if (image.dataset.fallbackBound === 'true') return;
-            image.dataset.fallbackBound = 'true';
-
-            image.addEventListener('error', () => {
-              handleImageError(image);
-            });
-          });
-
-          root.querySelectorAll('video[data-fallback-src]').forEach((video) => {
-            if (!(video instanceof HTMLVideoElement)) return;
-            if (video.dataset.fallbackBound === 'true') return;
-            video.dataset.fallbackBound = 'true';
-
-            video.addEventListener('error', () => {
-              const fallbackSrc = video.getAttribute('data-fallback-src') || DEFAULT_LOCAL_FALLBACK;
-              const nextImage = document.createElement('img');
-              nextImage.src = fallbackSrc;
-              nextImage.alt = document.title;
-              nextImage.loading = 'eager';
-              nextImage.decoding = 'async';
-              nextImage.setAttribute('data-fallback-src', fallbackSrc);
-              nextImage.className = video.className.replace(/\bpost-hero__video\b/g, 'post-hero__image');
-              video.replaceWith(nextImage);
-              bindMediaFallbacks(nextImage.parentElement || document);
-            }, { once: true });
-          });
-        };
-
-        window.addEventListener('error', (event) => {
-          if (event.target instanceof HTMLImageElement) {
-            handleImageError(event.target);
-          }
-        }, true);
-
-        bindMediaFallbacks();
-        document.addEventListener('astro:page-load', () => bindMediaFallbacks());
-        document.addEventListener('DOMContentLoaded', () => bindMediaFallbacks());
-      })();
+      window.addEventListener('error', ({ target }) => {
+        if (!(target instanceof HTMLVideoElement) || !target.dataset.fallbackSrc) return;
+        const image = new Image();
+        image.src = target.dataset.fallbackSrc;
+        image.alt = document.title;
+        image.decoding = 'async';
+        image.className = target.className.replace(/\bpost-hero__video\b/g, 'post-hero__image');
+        target.replaceWith(image);
+      }, true);
     </script>
 
     <script is:inline>

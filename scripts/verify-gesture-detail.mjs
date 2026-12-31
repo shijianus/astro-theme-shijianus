@@ -474,11 +474,11 @@ await withGuestbook(async ({ db, page, base, add, errors }) => {
   await expect(page.locator('.gd-reply-textarea')).toBeFocused();
 
   // Upward Pulse picker, publishing & Edit/Delete checks
-  await op.getByLabel('发布到主帖').click();
+  await op.getByRole('button', { name: '回复', exact: true }).click();
   const boostInput = page.getByRole('textbox', { name: '发布内容' });
   await boostInput.fill('读到这里');
-  await expect(page.locator('.gd-publish-kind')).toHaveText('Boost');
-  await page.locator('.gd-submit-reply-btn').click();
+  await expect(page.locator('.gd-publish-kind')).toHaveText('Boost / Gesture 可选');
+  await page.locator('.gd-submit-reply-btn[data-publish-mode="boost"]').click();
   await expect(boostInput).toHaveValue('');
   await op.getByRole('button', { name: /还有 \d+ 条 Boost/ }).click();
   await expect(op.locator('.gd-zone3-boost')).toContainText('读到这里');

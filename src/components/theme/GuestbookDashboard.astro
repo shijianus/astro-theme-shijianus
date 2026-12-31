@@ -1,12 +1,46 @@
 ---
-import GuestbookBoard from './GuestbookBoard';
+import GuestbookIsland from './GuestbookIsland';
 import '../../styles/guestbook-board.css';
 import '../../styles/gesture-detail.css';
 ---
 
 <section id="guestbook-dashboard" class="guestbook-dashboard-wrapper">
-  <GuestbookBoard client:load />
+  <GuestbookIsland client:load />
 </section>
+
+<script is:inline>
+  // If the island never comes alive (a blocked or failed module), say so instead of staying silent.
+  // Inline on purpose: it must not depend on the very module loading it watches over.
+  (() => {
+    const root = document.getElementById('guestbook-dashboard');
+    if (!root) return;
+    const alive = () => root.hasAttribute('data-hydrated');
+    window.setTimeout(() => {
+      if (alive()) return;
+      const notice = document.createElement('div');
+      notice.id = 'guestbook-startup-notice';
+      notice.setAttribute('role', 'alert');
+      notice.innerHTML = '<span>留言板未能启动，页面脚本可能没有加载成功。</span><button type="button">重新加载</button>';
+      notice.style.cssText =
+        'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:2147483000;' +
+        'display:flex;gap:12px;align-items:center;padding:12px 16px;border-radius:12px;' +
+        'background:#1f2330;color:#fff;font:14px/1.4 system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.35)';
+      const button = notice.querySelector('button');
+      if (button) {
+        button.style.cssText =
+          'border:0;border-radius:8px;padding:6px 12px;background:#4c8dff;color:#fff;font:inherit;cursor:pointer';
+        button.addEventListener('click', () => window.location.reload());
+      }
+      root.appendChild(notice);
+      // A late arrival is still an arrival: step aside as soon as the board takes over.
+      new MutationObserver((_records, observer) => {
+        if (!alive()) return;
+        notice.remove();
+        observer.disconnect();
+      }).observe(root, { attributes: true });
+    }, 30000);
+  })();
+</script>
 
 <style>
   .guestbook-dashboard-wrapper {

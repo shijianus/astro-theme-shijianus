@@ -129,18 +129,21 @@ const items = getHomePaginationItems(currentPage, lastPage);
       }
     };
 
-    const prefetchFeedPage = async (url) => {
-      const normalized = normalizeUrl(url);
-      if (!isHomeFeedPath(normalized) || feedCache.has(normalized)) return;
-      try {
-        const resp = await fetch(normalized, {
+    // A click during a hover prefetch should reuse the same request.
+    const loadFeedPage = (path) => {
+      if (!feedCache.has(path)) {
+        const request = fetch(path, {
           headers: { 'X-Requested-With': 'HomeFeedNav', 'Accept': 'text/html' }
+        }).then((resp) => {
+          if (!resp.ok) throw new Error('Network error: ' + resp.status);
+          return resp.text();
+        }).catch((error) => {
+          feedCache.delete(path);
+          throw error;
         });
-        if (resp.ok) {
-          const text = await resp.text();
-          feedCache.set(normalized, text);
-        }
-      } catch (_) {}
+        feedCache.set(path, request);
+      }
+      return feedCache.get(path);
     };
 
     // 2. Seamless in-place feed switcher
@@ -161,18 +164,8 @@ const items = getHomePaginationItems(currentPage, lastPage);
       isNavigating = true;
 
       try {
-        let html = feedCache.get(normalizedTarget);
-        if (!html) {
-          stickyGroup.classList.add('feed-switching');
-          const resp = await fetch(normalizedTarget, {
-            headers: { 'X-Requested-With': 'HomeFeedNav', 'Accept': 'text/html' }
-          });
-          if (!resp.ok) throw new Error('Network error: ' + resp.status);
-          html = await resp.text();
-          feedCache.set(normalizedTarget, html);
-        } else {
-          stickyGroup.classList.add('feed-switching');
-        }
+        stickyGroup.classList.add('feed-switching');
+        const html = await loadFeedPage(normalizedTarget);
 
         const parser = new DOMParser();
         const newDoc = parser.parseFromString(html, 'text/html');
@@ -207,9 +200,7 @@ const items = getHomePaginationItems(currentPage, lastPage);
           window.history.pushState({ path: normalizedTarget, isHomeFeed: true }, '', normalizedTarget);
         }
 
-        // Re-bind interactive form triggers and image fallbacks
         bindJumpForms();
-        bindCardImageFallbacks();
 
         // Smooth scroll to top of article feed if scrolled down
         const nav = document.getElementById('nav');
@@ -254,24 +245,7 @@ const items = getHomePaginationItems(currentPage, lastPage);
       });
     };
 
-    // 4. Ensure card images are properly lazy loaded and resilient
-    const bindCardImageFallbacks = () => {
-      const DEFAULT_FALLBACK = '/media/shijianus/default.png';
-      document.querySelectorAll('#home-posts-sticky-group img').forEach((img) => {
-        if (!(img instanceof HTMLImageElement)) return;
-        img.loading = 'lazy';
-        img.decoding = 'async';
-        if (img.dataset.fallbackBound === 'true') return;
-        img.dataset.fallbackBound = 'true';
-        img.addEventListener('error', () => {
-          if (!img.src.endsWith(DEFAULT_FALLBACK)) {
-            img.src = DEFAULT_FALLBACK;
-          }
-        });
-      });
-    };
-
-    // 5. Global Delegated Click & Hover Prefetch
+    // 4. Global Delegated Click & Hover Prefetch
     if (!window.__HOME_FEED_NAV_BOUND__) {
       window.__HOME_FEED_NAV_BOUND__ = true;
 
@@ -317,7 +291,9 @@ const items = getHomePaginationItems(currentPage, lastPage);
         const paginationLink = target.closest('#home-pagination a');
         if (paginationLink instanceof HTMLAnchorElement) {
           const href = paginationLink.getAttribute('href');
-          if (href) prefetchFeedPage(href);
+          if (!href || navigator.connection?.saveData) return;
+          const path = normalizeUrl(href);
+          if (isHomeFeedPath(path)) loadFeedPage(path).catch(() => {});
         }
       }, true);
 
@@ -327,16 +303,8 @@ const items = getHomePaginationItems(currentPage, lastPage);
           switchHomeFeed(window.location.pathname, false);
         }
       });
-
-      // Pre-warm page 2 in idle time if currently on home page
-      if ('requestIdleCallback' in window && window.location.pathname === '/') {
-        window.requestIdleCallback(() => {
-          prefetchFeedPage('/page/2/');
-        });
-      }
     }
 
     bindJumpForms();
-    bindCardImageFallbacks();
   })();
 </script>

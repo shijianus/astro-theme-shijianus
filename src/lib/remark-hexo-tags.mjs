@@ -12,6 +12,8 @@
  * `inlineCode` AST nodes completely untouched.
  */
 
+import { prepareArticleMedia, articleImageSource } from './article-media.mjs';
+
 const BLOCK_TAG_NAMES = [
   'note',
   'subnote',
@@ -49,7 +51,7 @@ function renderSimpleMarkdownBlock(text = '') {
   const trimmed = String(text).trim();
   if (!trimmed) return '';
   // First transform any nested inline Hexo tags
-  const withInlineTags = replaceInlineHexoTags(trimmed);
+  const withInlineTags = expandInlineHexoTags(trimmed);
   const paragraphs = withInlineTags.split(/\n{2,}/);
   return paragraphs
     .map((p) => {
@@ -165,18 +167,18 @@ function renderBlockTag(tagName, rawArgs = '', rawContent = '') {
     }
 
     case 'btns': {
-      return `<div class="btns ${escapeHtmlAttr(argsStr)}" data-hexo-tag="btns">${replaceInlineHexoTags(content)}</div>`;
+      return `<div class="btns ${escapeHtmlAttr(argsStr)}" data-hexo-tag="btns">${expandInlineHexoTags(content)}</div>`;
     }
 
     case 'sitegroup': {
-      return `<div class="site-card-group" data-hexo-tag="sitegroup">${replaceInlineHexoTags(content)}</div>`;
+      return `<div class="site-card-group" data-hexo-tag="sitegroup">${expandInlineHexoTags(content)}</div>`;
     }
 
     case 'videos': {
       const parts = argsStr.split(',').map((s) => s.trim());
       const cls = parts[0] || '';
       const col = Number(parts[1]) || 0;
-      return `<div class="videos${cls ? ' ' + escapeHtmlAttr(cls) : ''}"${col > 0 ? ` col="${col}"` : ''} data-hexo-tag="videos">${replaceInlineHexoTags(content)}</div>`;
+      return `<div class="videos${cls ? ' ' + escapeHtmlAttr(cls) : ''}"${col > 0 ? ` col="${col}"` : ''} data-hexo-tag="videos">${expandInlineHexoTags(content)}</div>`;
     }
 
     case 'gallery': {
@@ -281,7 +283,12 @@ function renderBlockTag(tagName, rawArgs = '', rawContent = '') {
 /**
  * Transform single/inline Hexo tags inside a string
  */
-export function replaceInlineHexoTags(input = '') {
+export function replaceInlineHexoTags(input = '', lang = 'zh-CN') {
+  return prepareArticleMedia(expandInlineHexoTags(input), lang);
+}
+
+// Process nested tags first; apply the article's locale once, at the outer HTML boundary.
+function expandInlineHexoTags(input = '') {
   if (!input || !input.includes('{%')) return input;
 
   let out = input;
@@ -510,7 +517,7 @@ function serializeMdastNode(node) {
   return '';
 }
 
-function processParentChildren(parent) {
+function processParentChildren(parent, lang) {
   if (!parent || !Array.isArray(parent.children)) return;
   if (parent.type === 'code' || parent.type === 'inlineCode') return;
 
@@ -567,8 +574,26 @@ function processParentChildren(parent) {
     const node = parent.children[k];
     if (!node || node.type === 'code' || node.type === 'inlineCode') continue;
 
+    if (node.type === 'image' || node.type === 'imageReference') {
+      node.data ??= {};
+      const props = node.data.hProperties ??= {};
+      props.loading ??= 'lazy';
+      props.decoding ??= 'async';
+      if (node.type === 'image') {
+        const original = node.url;
+        node.url = articleImageSource(original);
+        if (node.url !== original) props['data-original-src'] = original;
+      }
+      continue;
+    }
+
+    if (node.type === 'html') {
+      node.value = prepareArticleMedia(node.value, lang);
+      continue;
+    }
+
     if (node.type === 'text' && node.value && node.value.includes('{%')) {
-      const replaced = replaceInlineHexoTags(node.value);
+      const replaced = replaceInlineHexoTags(node.value, lang);
       if (replaced !== node.value) {
         parent.children[k] = { type: 'html', value: replaced };
         continue;
@@ -579,7 +604,7 @@ function processParentChildren(parent) {
       const fullText = serializeMdastNode(node);
       if (fullText.includes('{%')) {
         // Check if the paragraph contains a paired block tag or inline tags
-        const replaced = replaceInlineHexoTags(fullText);
+        const replaced = replaceInlineHexoTags(fullText, lang);
         if (replaced !== fullText) {
           // If it starts with a block HTML tag, replace the paragraph with an html node
           if (/^\s*<(div|details|figure|pre|p\b|a\s+class="site-card")/i.test(replaced)) {
@@ -591,13 +616,13 @@ function processParentChildren(parent) {
     }
 
     if (Array.isArray(node.children)) {
-      processParentChildren(node);
+      processParentChildren(node, lang);
     }
   }
 }
 
 export default function remarkHexoTags() {
-  return (tree) => {
-    processParentChildren(tree);
+  return (tree, file) => {
+    processParentChildren(tree, file?.data?.astro?.frontmatter?.lang);
   };
 }

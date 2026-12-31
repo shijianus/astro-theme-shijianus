@@ -1,5 +1,6 @@
-import { gestureTimestamp } from './gesture-text';
-import { readCommentIdentity, type CommentIdentity } from './comment-client';
+import { gestureTimestamp, type GestureReplyMode } from './gesture-text';
+import { readCommentIdentity, isGuestbookRow, type CommentIdentity } from './comment-client';
+import { ReadError, readJsonWithRetry, type ReadOptions } from './resilient-fetch';
 
 export interface ReactionDetailItem {
   emoji: string;
@@ -102,6 +103,7 @@ export interface GestureDetailResponse {
   topicMap?: GestureTopicMap;
   legacyFloorIds?: string[];
   subscribed?: boolean;
+  unavailable?: boolean;
   error?: string;
 }
 
@@ -133,19 +135,78 @@ function buildAuthHeaders(identity?: CommentIdentity | null): Record<string, str
   return headers;
 }
 
-export async function fetchGestureDetail(id: string, trackView = true): Promise<GestureDetailResponse> {
+function toDetailThread(payload: unknown, id: string): GestureDetailResponse | null {
+  const data = payload as GestureDetailResponse | null;
+  const root = data?.gesture;
+  if (data?.ok !== true || !root || root.id !== id || root.parentId || root.postType === 'boost' ||
+      !isGuestbookRow(root) || !Array.isArray(data.subGestures)) return null;
+
+  // Optional metadata must not take down an otherwise readable post.
+  function floor(node: GestureNode, floorIndex: number): GestureNode {
+    const quote = node.quote;
+    const rx = node.reactions;
+    const details = Array.isArray(rx?.details) ? rx.details.filter(group => group &&
+      typeof group.emoji === 'string' && Number.isFinite(group.count) && Array.isArray(group.users) &&
+      group.users.every(user => typeof user?.name === 'string')) : [];
+    return {
+      ...node, floorIndex,
+      tags: Array.isArray(node.tags) ? node.tags.filter(tag => typeof tag === 'string') : [],
+      quote: quote && typeof quote.authorName === 'string' && typeof quote.excerpt === 'string' &&
+        (quote.fullMessage == null || typeof quote.fullMessage === 'string') ? quote : null,
+      reactions: rx && rx.summary && typeof rx.summary === 'object' && rx.users && typeof rx.users === 'object'
+        ? { ...rx, details } : undefined,
+    };
+  }
+  const ids = new Set([id]);
+  const replies: GestureNode[] = [];
+  for (const node of data.subGestures) {
+    if (!isGuestbookRow(node) || node.parentId !== id || node.postType === 'boost' || ids.has(node.id)) continue;
+    ids.add(node.id);
+    replies.push(floor(node, replies.length + 2));
+  }
+  const boostsByGestureId: Record<string, GestureBoost[]> = Object.create(null);
+  const seen = new Set(ids);
+  for (const key of ids) {
+    const list = data.boostsByGestureId?.[key];
+    if (!Array.isArray(list)) continue;
+    boostsByGestureId[key] = list.filter(boost => {
+      if (!boost || boost.gestureId !== key || typeof boost.id !== 'string' || seen.has(boost.id) ||
+          typeof boost.authorName !== 'string' || typeof boost.content !== 'string' || typeof boost.createdAt !== 'string') return false;
+      seen.add(boost.id);
+      return true;
+    });
+  }
+  const map = data.topicMap;
+  return {
+    ok: true, gesture: floor(root, 1), subGestures: replies, boostsByGestureId,
+    subscribed: data.subscribed === true,
+    legacyFloorIds: Array.isArray(data.legacyFloorIds) ? data.legacyFloorIds : undefined,
+    relatedLinks: Array.isArray(data.relatedLinks) ? data.relatedLinks.filter(link =>
+      typeof link?.url === 'string' && typeof link.title === 'string') : [],
+    topicMap: map && Array.isArray(map.participants) && map.participants.every(p =>
+      typeof p?.authorName === 'string' && typeof p.authorId === 'string') ? map : undefined,
+  };
+}
+
+export async function fetchGestureDetail(id: string, trackView = true, options: ReadOptions = {}): Promise<GestureDetailResponse> {
   const token = getOrCreateGestureSessionToken();
   const headers: Record<string, string> = {};
   if (token) {
     headers['X-Comment-Session-Token'] = token;
     headers['Authorization'] = `Bearer ${token}`;
   }
-  const res = await fetch(`/api/gestures?id=${encodeURIComponent(id)}&trackView=${trackView ? 1 : 0}`, { headers });
-  const contentType = res.headers.get('content-type') || '';
-  if (!contentType.includes('application/json')) {
-    return { ok: false, error: `HTTP ${res.status}` };
+  try {
+    return await readJsonWithRetry(
+      attempt => `/api/gestures?id=${encodeURIComponent(id)}&trackView=${trackView && attempt === 0 ? 1 : 0}`,
+      payload => toDetailThread(payload, id),
+      { ...options, headers },
+    );
+  } catch (error) {
+    if (!(error instanceof ReadError)) throw error;
+    const missing = error.status === 404 && error.message !== 'HTTP 404';
+    return { ok: false, unavailable: missing || error.status === 403 || error.status === 410,
+      error: missing ? '该讨论不存在或已被移除' : error.message };
   }
-  return (await res.json()) as GestureDetailResponse;
 }
 
 export async function recordGestureLinkClick(rootId: string, linkKey: string): Promise<number | undefined> {
@@ -162,14 +223,25 @@ export async function recordGestureLinkClick(rootId: string, linkKey: string): P
   } catch { /* Navigation must still work when click recording is unavailable. */ }
 }
 
-export async function publishToGesture(params: {
+export interface GestureReplyPayload {
+  message: string;
+  quoteId: string | null;
+  publishMode: GestureReplyMode;
+}
+
+export async function publishToGesture(params: GestureReplyPayload & {
   rootId: string;
   replyToId: string;
-  message: string;
   tag?: string;
-  quoteId?: string | null;
   identity?: CommentIdentity | null;
-}): Promise<{ ok: boolean; subGesture?: GestureNode; boost?: GestureBoost; sessionToken?: string; error?: string }> {
+}): Promise<{
+  ok: boolean;
+  subGesture?: GestureNode;
+  boost?: GestureBoost;
+  sessionToken?: string;
+  error?: string;
+  code?: 'BOOST_CAP_REACHED';
+}> {
   const res = await fetch('/api/gestures', {
     method: 'POST',
     headers: buildAuthHeaders(params.identity),
@@ -178,6 +250,7 @@ export async function publishToGesture(params: {
       rootId: params.rootId,
       replyToId: params.replyToId,
       message: params.message,
+      publishMode: params.publishMode,
       tag: params.tag || 'general',
       quoteId: params.quoteId || null,
       sessionToken: params.identity?.token || getOrCreateGestureSessionToken(),

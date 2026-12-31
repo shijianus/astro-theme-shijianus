@@ -13,6 +13,12 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { siteConfig } from '../../config/site';
+import { avatarImage } from '../../lib/media-variants';
+
+const avatar = siteConfig.site.author.avatar;
+const avatarSrc = avatarImage(avatar);
+const video = siteConfig.footer.miniLogoVideo;
+const videoSrc = video === '/media/shijianus/avatar-dynamic.mp4' ? '/media/preview/avatar-dynamic-200.mp4' : video;
 
 const iconMap: Record<string, LucideIcon> = {
   github: Github,
@@ -51,17 +57,24 @@ const iconMap: Record<string, LucideIcon> = {
           <button type="button" class="footer_mini_logo" title="返回顶部" aria-label="返回顶部" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })">
             <span class="footer_mini_logo__media">
               <video
-                autoplay
+                data-footer-src={videoSrc}
                 muted
                 loop
                 playsinline
-                preload="metadata"
-                poster={siteConfig.site.author.avatar}
+                preload="none"
+                style="opacity: 0"
                 aria-hidden="true"
-              >
-                <source src={siteConfig.footer.miniLogoVideo} type="video/mp4" />
-              </video>
-              <img alt={siteConfig.site.author.name} src={siteConfig.site.author.avatar} />
+              ></video>
+              <img
+                alt={siteConfig.site.author.name}
+                src={avatarSrc}
+                data-fallback-src={avatarSrc !== avatar ? avatar : undefined}
+                width="54"
+                height="54"
+                loading="lazy"
+                decoding="async"
+                fetchpriority="low"
+              />
             </span>
           </button>
 
@@ -154,3 +167,35 @@ const iconMap: Record<string, LucideIcon> = {
     </div>
   </div>
 </footer>
+
+<script is:inline data-astro-rerun>
+  (() => {
+    const video = document.querySelector('#footer video[data-footer-src]');
+    if (!video?.dataset.footerSrc || !('IntersectionObserver' in window)) return;
+
+    // Keep the static avatar visible until playback really starts, including when autoplay is blocked.
+    video.addEventListener('playing', () => { video.style.opacity = '1'; });
+    video.addEventListener('error', () => { video.style.opacity = '0'; });
+    let inView = false;
+    const syncPlayback = () => {
+      if (!inView || document.hidden) {
+        video.pause();
+        return;
+      }
+      if (!video.hasAttribute('src')) video.src = video.dataset.footerSrc;
+      video.muted = true;
+      video.play().catch(() => {});
+    };
+    const observer = new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting && entry.intersectionRatio >= 0.01;
+      syncPlayback();
+    }, { threshold: 0.01 });
+    observer.observe(video);
+    document.addEventListener('visibilitychange', syncPlayback);
+    document.addEventListener('astro:before-swap', () => {
+      observer.disconnect();
+      document.removeEventListener('visibilitychange', syncPlayback);
+      video.pause();
+    }, { once: true });
+  })();
+</script>
