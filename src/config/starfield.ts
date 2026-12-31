@@ -1,2 +1,2 @@
-// 临时性能对照：统一控制画布挂载、背景选项和旧偏好的显示。
-export const starfieldEnabled = false;
+// 恢复安知鱼深空星海：统一控制画布挂载、暗色默认背景及已保存的星海偏好。
+export const starfieldEnabled = true;
