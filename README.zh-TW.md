@@ -62,6 +62,10 @@ npm run repo:publish -- --repo https://github.com/shijianus/shijianus.github.io.
 
 這樣比手動改 `localStorage` 更直接，也更適合手機端和桌面端一起驗證。
 
+## AI 寫作與文章轉譯
+
+[寫作 Skill v0.5.0 與多語言開發說明](./docs/shijianus-blog-i18n.md) · [八輪口吻測試的完整記錄](./src/content/posts/custom-ai-writing-skill.md)
+
 ## 繁簡支援
 
 目前文件預設為英文，倉庫附帶簡中與繁中說明。
