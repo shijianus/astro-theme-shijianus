@@ -66,9 +66,28 @@ export function isArticleEncryptedOrProtected(meta: Record<string, any> = {}, ra
   return false;
 }
 
-/**
- * Reads and compiles the article localization system prompt.
- */
+type VoiceProfile = { common: string; chinese: string; international: string };
+let cachedProfile: VoiceProfile | undefined;
+
+// Keep the author's calibration history and personal examples out of model requests.
+function withArticleVoice(prompt: string, options: TranslateArticleOptions): string {
+  if (process.env.ARTICLE_I18N_SHIJIANUS_VOICE === 'false') return prompt;
+  const fm = options.sourceMarkdown?.match(/^\uFEFF?---\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/)?.[1];
+  if (!fm || !/^author:[ \t]*(?:shijianus|"shijianus"|'shijianus')[ \t]*(?:#.*)?\r?$/m.test(fm)) return prompt;
+
+  if (!cachedProfile) {
+    const file = path.resolve(process.cwd(), '.agent/skills/shijianus-blog/references/translation.json');
+    if (!fs.existsSync(file)) return prompt;
+    const profile: VoiceProfile = JSON.parse(fs.readFileSync(file, 'utf8'));
+    if (![profile.common, profile.chinese, profile.international].every(s => typeof s === 'string' && s.trim())) {
+      throw new Error('Invalid shijianus-blog translation profile');
+    }
+    cachedProfile = profile;
+  }
+  const language = /^zh(?:-|$)/i.test(options.targetLocale) ? 'chinese' : 'international';
+  return [prompt, cachedProfile.common, cachedProfile[language]].join('\n');
+}
+
 export function compileSystemPrompt(sourceLocale = 'zh-CN', targetLocale = 'en'): string {
   let template = '';
   try {
@@ -840,8 +859,8 @@ export async function translateFrontmatterOnly(
   const systemPrompt = [
     `You are a precise YAML translator. Translate ONLY the human-readable text values in the given YAML frontmatter into ${localeName}.`,
     `Rules:`,
-    `- Translate ONLY the values of these fields: title, description, author, category, group, tags (and tag list items), coverAlt.`,
-    `- Do NOT translate or modify: i18nKey, lang, date, updated, cover, images, slug, permalink, abbrlink, externalLink, encrypt, externalEncrypt, externalEncrypts, pinned, sticky, hidden, draft, isAiGenerated, aiTranslatedFrom, wordCount, readingTime, or any field whose value is a URL, number, boolean, or null.`,
+    `- Translate ONLY the values of these fields: title, description, category, group, tags (and tag list items), coverAlt.`,
+    `- Do NOT translate or modify: author, i18nKey, lang, date, updated, cover, images, slug, permalink, abbrlink, externalLink, encrypt, externalEncrypt, externalEncrypts, pinned, sticky, hidden, draft, isAiGenerated, aiTranslatedFrom, wordCount, readingTime, or any field whose value is a URL, number, boolean, or null.`,
     `- Output ONLY the raw YAML block (no --- delimiters, no markdown fences).`,
     `- Preserve the exact YAML structure, indentation, and key order.`,
   ].join('\n');
@@ -850,7 +869,7 @@ export async function translateFrontmatterOnly(
 
   for (let attempt = 1; attempt <= 3; attempt++) {
     const result = await callModel({
-      systemPrompt,
+      systemPrompt: withArticleVoice(systemPrompt, options),
       userMessage,
       apiKey: options.apiKey,
       baseUrl: options.baseUrl,
@@ -959,7 +978,7 @@ export async function translateBodyChunk(
   const MAX_RETRIES = Number.isFinite(configuredRetries) ? Math.max(1, Math.min(10, configuredRetries)) : 10;
   for (let attempt = 1; attempt <= MAX_RETRIES; attempt++) {
     const result = await callModel({
-      systemPrompt,
+      systemPrompt: withArticleVoice(systemPrompt, options),
       userMessage,
       apiKey: options.apiKey,
       baseUrl: options.baseUrl,
@@ -1331,7 +1350,7 @@ export async function translateArticle(options: TranslateArticleOptions): Promis
   ].join('\n');
 
   const result = await callModel({
-    systemPrompt,
+    systemPrompt: withArticleVoice(systemPrompt, options),
     userMessage,
     apiKey: options.apiKey,
     baseUrl: options.baseUrl,
@@ -2095,7 +2114,7 @@ export async function translateArticleByExtraction(options: TranslateArticleOpti
     for (let attempt = 1; attempt <= 3; attempt++) {
       try {
         const res = await callModel({
-          systemPrompt: batchPrompt,
+          systemPrompt: withArticleVoice(batchPrompt, options),
           userMessage,
           apiKey: options.apiKey,
           baseUrl: options.baseUrl,
