@@ -645,9 +645,14 @@ const isMantleActiveOnThisPage = Boolean(
           }
 
           if (bar) {
-            bar.classList.remove('show');
-            void bar.offsetWidth; // Reflow to reset and trigger smooth progress bar animation
             bar.classList.add('show');
+            // Restart the decorative progress after the input handler completes.
+            // Reading offsetWidth here forces a full layout during every button click.
+            requestAnimationFrame(() => {
+              for (const animation of bar.getAnimations({ subtree: true })) {
+                if (animation.animationName === 'snackbar-progress') animation.currentTime = 0;
+              }
+            });
           }
 
           if (timer) clearTimeout(timer);

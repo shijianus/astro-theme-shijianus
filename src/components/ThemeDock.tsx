@@ -380,7 +380,7 @@ export function ThemeDock(_props: ThemeDockProps) {
       window.removeEventListener('shijianus:backgroundchange', onBackgroundChange as EventListener);
       window.removeEventListener('shijianus:toggle-theme', onToggleTheme);
     };
-  }, [_props.defaultBackground, theme]);
+  }, [_props.defaultBackground, _props.darkBackground]);
 
   useEffect(() => {
     const stored = readStoredLocaleVariant();
@@ -422,7 +422,8 @@ export function ThemeDock(_props: ThemeDockProps) {
   };
 
   const toggleTheme = () => {
-    const nextTheme: ThemeMode = theme === 'dark' ? 'light' : 'dark';
+    // The DOM updates synchronously; React state may still represent a previous click.
+    const nextTheme: ThemeMode = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
     applyThemeWithBackground(nextTheme, {
       defaultBackground: _props.defaultBackground,
       darkBackground: _props.darkBackground,
