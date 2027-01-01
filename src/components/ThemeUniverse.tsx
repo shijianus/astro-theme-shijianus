@@ -68,7 +68,6 @@ export function initThemeUniverse(options?: SnowMantleOptions): (() => void) | u
     let particles: CinematicSnowParticle[] = [];
     let still = false;
     let scrollUntil = 0;
-    let scrollPauseTimer = 0;
     let lastFrame = 0;
     let slowFrames = 0;
     const root = document.documentElement;
@@ -476,7 +475,7 @@ export function initThemeUniverse(options?: SnowMantleOptions): (() => void) | u
     };
 
     const startLoop = () => {
-      if (animId || document.hidden || scrollPauseTimer) return;
+      if (animId || document.hidden) return;
       lastFrame = 0;
       isRunning = true;
       animId = requestAnimationFrame(render);
@@ -486,15 +485,11 @@ export function initThemeUniverse(options?: SnowMantleOptions): (() => void) | u
     const stopLoop = () => {
       window.clearTimeout(startupTimeout);
       window.clearTimeout(frameTimeout);
-      window.clearTimeout(scrollPauseTimer);
-      scrollPauseTimer = 0;
       frameTimeout = 0;
       if (animId) cancelAnimationFrame(animId);
       animId = 0;
       scrollUntil = 0;
       isRunning = false;
-      if (animId) cancelAnimationFrame(animId);
-      animId = 0;
       if (bgCtx) bgCtx.clearRect(0, 0, width, height);
       if (midCtx) midCtx.clearRect(0, 0, width, height);
       if (fgCtx) fgCtx.clearRect(0, 0, width, height);
@@ -535,22 +530,11 @@ export function initThemeUniverse(options?: SnowMantleOptions): (() => void) | u
 
     // Dynamic config event listener
     const handleConfigUpdate = (e: Event) => configureMantle((e as CustomEvent).detail);
-    // Keep the last painted snow scene while content is moving. Repainting
-    // three full-screen canvases also invalidates the glass cards underneath;
-    // reducing the snow to 30fps still makes the page miss its 60fps budget.
-    // Resume after a short idle period, without removing any scenery or flakes.
+    // Keep snow falling during continuous scrolling. The render loop lowers
+    // its cadence to 30fps until scrolling settles, without pausing the scene.
     const handleScroll = () => {
       if (!isRunning || still) return;
       scrollUntil = performance.now() + 350;
-      if (animId) cancelAnimationFrame(animId);
-      animId = 0;
-      window.clearTimeout(frameTimeout);
-      frameTimeout = 0;
-      window.clearTimeout(scrollPauseTimer);
-      scrollPauseTimer = window.setTimeout(() => {
-        scrollPauseTimer = 0;
-        if (isRunning && isSnowActive() && !document.hidden) startLoop();
-      }, 350);
     };
     const handleResize = () => {
       if (!isRunning || !isSnowActive()) return;
