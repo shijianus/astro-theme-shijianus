@@ -11,7 +11,8 @@ const article = '/posts/readable-geek-interfaces/';
 const showcase = '/posts/content-formats-and-markup-mastery/';
 const median = values => [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)];
 
-test.use({ channel: 'chromium', locale: 'zh-CN', colorScheme: 'light', deviceScaleFactor: 1 });
+const channel = process.env.BLOG_BROWSER_CHANNEL || 'chromium';
+test.use({ channel: channel === 'shell' ? undefined : channel, locale: 'zh-CN', colorScheme: 'light', deviceScaleFactor: 1 });
 test.setTimeout(180_000);
 
 async function visit(page, url, name) {
