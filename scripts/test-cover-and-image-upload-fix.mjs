@@ -1,4 +1,5 @@
 import assert from 'node:assert';
+import { readFileSync } from 'node:fs';
 import { onRequest as coverOnRequest, isAllowedCoverUrl } from '../functions/api/music/cover.ts';
 import { onRequest as uploadOnRequest } from '../functions/api/upload-image.ts';
 
@@ -53,7 +54,7 @@ console.log('\n2. Testing SEC-12: Image Upload MIME Whitelist & Secret Isolation
   // Test 2a: Disallowed / forged MIME type (e.g. image/x-malicious-script)
   const formData = new FormData();
   const fakeFile = new Blob(['<script>alert(1)</script>'], { type: 'image/x-malicious-script' });
-  formData.append('file', fakeFile, 'exploit.svg');
+  formData.append('file', fakeFile, 'exploit.bin');
 
   const req = new Request('https://blog.epocanvas.com/api/upload-image', {
     method: 'POST',
@@ -71,7 +72,7 @@ console.log('\n2. Testing SEC-12: Image Upload MIME Whitelist & Secret Isolation
 {
   // Test 2b: Production environment without IMAGE_HOST_TOKEN returns 503 and NO secret leakage
   const formData = new FormData();
-  const legitFile = new Blob(['fake image content'], { type: 'image/png' });
+  const legitFile = new Blob([readFileSync(new URL('../public/favicon.png', import.meta.url))], { type: 'image/png' });
   formData.append('file', legitFile, 'test.png');
 
   const prodEnvWithoutToken = {
@@ -87,9 +88,14 @@ console.log('\n2. Testing SEC-12: Image Upload MIME Whitelist & Secret Isolation
     body: formData,
   });
 
-  const res = await uploadOnRequest({ request: req, env: prodEnvWithoutToken });
-  const body = await res.json();
-  process.env.NODE_ENV = prevEnv;
+  let res, body;
+  try {
+    res = await uploadOnRequest({ request: req, env: prodEnvWithoutToken });
+    body = await res.json();
+  } finally {
+    if (prevEnv === undefined) delete process.env.NODE_ENV;
+    else process.env.NODE_ENV = prevEnv;
+  }
 
   assert.strictEqual(res.status, 503, 'Missing token in production must return 503');
   assert.strictEqual(body.ok, false);
@@ -98,9 +104,9 @@ console.log('\n2. Testing SEC-12: Image Upload MIME Whitelist & Secret Isolation
 }
 
 {
-  // Test 2c: Dev mode fallback returns dev simulated response
+  // Test 2c: Development must report the same unavailable host as production.
   const formData = new FormData();
-  const legitFile = new Blob(['fake image content'], { type: 'image/png' });
+  const legitFile = new Blob([readFileSync(new URL('../public/favicon.png', import.meta.url))], { type: 'image/png' });
   formData.append('file', legitFile, 'dev_test.png');
 
   const devEnv = {
@@ -115,10 +121,10 @@ console.log('\n2. Testing SEC-12: Image Upload MIME Whitelist & Secret Isolation
 
   const res = await uploadOnRequest({ request: req, env: devEnv });
   const body = await res.json();
-  assert.strictEqual(res.status, 200, 'Dev mode fallback should succeed with 200');
-  assert.strictEqual(body.ok, true);
-  assert.ok(body.url.includes('dev-mock-image.png'), 'Expected dev mock image URL');
-  console.log('  [PASS] 2c: Dev environment fallback gracefully handles missing token.');
+  assert.strictEqual(res.status, 503, 'Missing token in development must return 503');
+  assert.strictEqual(body.ok, false);
+  assert.strictEqual(body.url, undefined, 'An unavailable host must not invent a successful upload URL');
+  console.log('  [PASS] 2c: Development reports missing credentials without a fabricated upload.');
 }
 
 console.log('\n=== All SEC-08 & SEC-12 Verification Tests Passed Successfully! ===\n');
