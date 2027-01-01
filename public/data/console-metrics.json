@@ -1,12 +1,12 @@
 {
   "ok": true,
-  "generatedAt": "2026-12-31T12:03:01.908Z",
+  "generatedAt": "2027-01-01T12:58:50.534Z",
   "stats": {
     "posts": 30,
     "totalWords": 101796,
     "readingMinutes": 465,
     "avgWordsPerPost": 3393,
-    "uptimeDays": 1095,
+    "uptimeDays": 1096,
     "recentPostCount30d": 0,
     "activeStatus": "Status 0",
     "activeLevel": "Lv.0",
@@ -3083,7 +3083,7 @@
       "displayDate": "2027/1/1",
       "level": 0,
       "posts": [],
-      "isFuture": true
+      "isFuture": false
     },
     {
       "date": "2027-01-02",
