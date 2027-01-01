@@ -55,7 +55,9 @@ writeFileSync(join(out,'inventory.json'),JSON.stringify(report,null,2));
 console.log(JSON.stringify({htmlFiles:report.htmlFiles,references:report.imageReferences,unique:images.size,missing:report.missing}));
 assert.equal(report.missing.length,0,'The export contains missing image files');
 
-const browser = await chromium.launch({channel:'chromium',headless:true});
+const channel = process.env.BLOG_BROWSER_CHANNEL || 'chromium';
+const browser = await chromium.launch({headless:true,...(channel === 'shell' ? {} : {channel})});
+report.browser = { version: browser.version(), channel };
 try {
   // Decode every locally referenced image in the browser, beyond HTTP 200.
   const decoder = await browser.newPage();
