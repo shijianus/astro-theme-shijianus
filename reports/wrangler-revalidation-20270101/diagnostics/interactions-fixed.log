@@ -1,0 +1,74 @@
+
+Running 4 tests using 1 worker
+
+
+
+(node:146980) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[1/4] scripts\blog-smoothness.spec.mjs:55:3 › reading and scrolling 1440
+scripts\blog-smoothness.spec.mjs:55:3 › reading and scrolling 1440
+Chromium 153.0.8010.12
+
+final-home-1440-1 { load: 5611.900000095367, bytes: 1088579, fcp: undefined, heavy: [] }
+
+final-home-1440-2 { load: 670.7000002861023, bytes: 6954, fcp: 1352, heavy: [] }
+
+final-home-1440-3 { load: 277.59999990463257, bytes: 2657, fcp: 348, heavy: [] }
+
+final-post-1440 { load: 911.1999998092651, bytes: 457251, fcp: 352, heavy: [] }
+
+final-archives-1440 { load: 387.1000003814697, bytes: 54987, fcp: 30084, heavy: [] }
+
+final-guestbook-1440 { load: 1484.4000000953674, bytes: 275822, fcp: 1548, heavy: [] }
+
+final-complex-1440 { load: 21071.599999904633, bytes: 240058, fcp: 464, heavy: [] }
+
+  1) scripts\blog-smoothness.spec.mjs:55:3 › reading and scrolling 1440 ────────────────────────────
+
+    Error: expect(received).toBeGreaterThan(expected)
+
+    Matcher error: received value must be a number or bigint
+
+    Received has value: undefined
+
+      34 |   console.log(name, timing);
+      35 |   expect.soft(timing.load).toBeGreaterThan(0);
+    > 36 |   expect.soft(timing.fcp).toBeGreaterThan(0);
+         |                           ^
+      37 |   expect.soft(timing.heavy).toEqual([]);
+      38 |   return timing;
+      39 | }
+        at visit (D:\Users\Smart Kevin\OneDrive\Desktop\astro-shijianus-theme\repo\scripts\blog-smoothness.spec.mjs:36:27)
+        at D:\Users\Smart Kevin\OneDrive\Desktop\astro-shijianus-theme\repo\scripts\blog-smoothness.spec.mjs:71:17
+
+    Error Context: test-results\scripts-blog-smoothness-reading-and-scrolling-1440\error-context.md
+
+
+(node:130364) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[2/4] scripts\blog-smoothness.spec.mjs:55:3 › reading and scrolling 390
+scripts\blog-smoothness.spec.mjs:55:3 › reading and scrolling 390
+Chromium 153.0.8010.12
+
+final-home-390-1 { load: 8948.200000286102, bytes: 1050025, fcp: 4000, heavy: [] }
+
+final-home-390-2 { load: 340, bytes: 2657, fcp: 312, heavy: [] }
+
+final-home-390-3 { load: 278.40000009536743, bytes: 2657, fcp: 304, heavy: [] }
+
+final-post-390 { load: 1522.0999999046326, bytes: 425658, fcp: 624, heavy: [] }
+
+final-archives-390 { load: 646.6999998092651, bytes: 69013, fcp: 232, heavy: [] }
+
+final-guestbook-390 { load: 773.7999997138977, bytes: 275652, fcp: 888, heavy: [] }
+
+final-complex-390 { load: 2217.7000002861023, bytes: 243729, fcp: 164, heavy: [] }
+
+[3/4] scripts\blog-smoothness.spec.mjs:100:1 › first use of dialogs, keyboard search and article translations
+[4/4] scripts\blog-smoothness.spec.mjs:141:1 › Lab studio search, bookmarks and local scene survive reload
+  1 failed
+    scripts\blog-smoothness.spec.mjs:55:3 › reading and scrolling 1440 ─────────────────────────────
+  3 passed (4.4m)
+Exit Code: 1

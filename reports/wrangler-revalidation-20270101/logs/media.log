@@ -1,0 +1,27 @@
+{"htmlFiles":429,"references":3595,"unique":69,"missing":[]}
+{"width":1440,"route":"/","status":200,"observations":24,"uniqueVisibleImages":10,"bad":[],"fallbacks":[],"errors":[]}
+{"width":1440,"route":"/page/2/","status":200,"observations":25,"uniqueVisibleImages":7,"bad":[],"fallbacks":[],"errors":[]}
+{"width":1440,"route":"/posts/readable-geek-interfaces/","status":200,"observations":37,"uniqueVisibleImages":10,"bad":[],"fallbacks":[],"errors":[]}
+{"width":1440,"route":"/posts/content-formats-and-markup-mastery/","status":200,"observations":87,"uniqueVisibleImages":13,"bad":[],"fallbacks":[],"errors":[]}
+{"width":1440,"route":"/posts/media-capability-lab/","status":200,"observations":49,"uniqueVisibleImages":15,"bad":[],"fallbacks":[{"src":"http://127.0.0.1:8799/media/preview/default-640.webp","alt":"失效图片回退测试","ok":true,"fallback":"true","y":2214},{"src":"http://127.0.0.1:8799/media/preview/default-640.webp","alt":"失效图片回退测试","ok":true,"fallback":"true","y":2952}],"errors":[]}
+{"width":1440,"route":"/archives/","status":200,"observations":51,"uniqueVisibleImages":9,"bad":[],"fallbacks":[],"errors":[]}
+{"width":1440,"route":"/friends/","status":200,"observations":9,"uniqueVisibleImages":5,"bad":[],"fallbacks":[],"errors":[]}
+{"width":1440,"route":"/guestbook/","status":200,"observations":3,"uniqueVisibleImages":2,"bad":[],"fallbacks":[],"errors":[]}
+{"width":1440,"route":"/moments/","status":200,"observations":32,"uniqueVisibleImages":10,"bad":[],"fallbacks":[],"errors":[]}
+{"width":1440,"route":"/lab/","status":200,"observations":61,"uniqueVisibleImages":13,"bad":[],"fallbacks":[],"errors":[]}
+{"width":1440,"route":"/about/","status":200,"observations":15,"uniqueVisibleImages":5,"bad":[],"fallbacks":[],"errors":[]}
+{"width":1440,"route":"/status/","status":200,"observations":17,"uniqueVisibleImages":2,"bad":[],"fallbacks":[],"errors":[]}
+{"width":390,"route":"/","status":200,"observations":31,"uniqueVisibleImages":9,"bad":[],"fallbacks":[],"errors":[]}
+{"width":390,"route":"/page/2/","status":200,"observations":30,"uniqueVisibleImages":6,"bad":[],"fallbacks":[],"errors":[]}
+{"width":390,"route":"/posts/readable-geek-interfaces/","status":200,"observations":31,"uniqueVisibleImages":10,"bad":[],"fallbacks":[],"errors":[]}
+{"width":390,"route":"/posts/content-formats-and-markup-mastery/","status":200,"observations":104,"uniqueVisibleImages":13,"bad":[],"fallbacks":[],"errors":[]}
+{"width":390,"route":"/posts/media-capability-lab/","status":200,"observations":43,"uniqueVisibleImages":15,"bad":[],"fallbacks":[{"src":"http://127.0.0.1:8799/media/preview/default-640.webp","alt":"失效图片回退测试","ok":true,"fallback":"true","y":2214}],"errors":[]}
+{"width":390,"route":"/archives/","status":200,"observations":46,"uniqueVisibleImages":8,"bad":[],"fallbacks":[],"errors":[]}
+{"width":390,"route":"/friends/","status":200,"observations":6,"uniqueVisibleImages":4,"bad":[],"fallbacks":[],"errors":[]}
+{"width":390,"route":"/guestbook/","status":200,"observations":3,"uniqueVisibleImages":2,"bad":[],"fallbacks":[],"errors":[]}
+{"width":390,"route":"/moments/","status":200,"observations":27,"uniqueVisibleImages":10,"bad":[],"fallbacks":[],"errors":[]}
+{"width":390,"route":"/lab/","status":200,"observations":40,"uniqueVisibleImages":13,"bad":[],"fallbacks":[],"errors":[]}
+{"width":390,"route":"/about/","status":200,"observations":18,"uniqueVisibleImages":5,"bad":[],"fallbacks":[],"errors":[]}
+{"width":390,"route":"/status/","status":200,"observations":23,"uniqueVisibleImages":2,"bad":[],"fallbacks":[],"errors":[]}
+{"passed":true,"pages":24,"decoded":68,"visibleImageObservations":812,"fallbackTests":[{"id":"cover","ok":true,"src":"/media/preview/default-640.webp","srcset":"","kind":"image"},{"id":"avatar","ok":true,"src":"inline neutral avatar","srcset":"","kind":"placeholder"},{"id":"chain","ok":true,"src":"/media/preview/default-640.webp","srcset":"","kind":"image"},{"id":"responsive","ok":true,"src":"/media/preview/default-640.webp","srcset":"","kind":"image"}]}
+Exit Code: 0

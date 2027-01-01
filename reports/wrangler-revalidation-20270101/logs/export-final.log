@@ -1,0 +1,17 @@
+{
+  dir: 'content-formats-and-markup-mastery',
+  languages: [ 'zh-CN', 'de', 'en', 'es', 'fr', 'zh-Hant' ],
+  elements: 4648,
+  bytes: 711514,
+  gzip: 175188
+}
+{ path: '/', elements: 1628, gzip: 69841 }
+{ path: '/archives', elements: 869, gzip: 37929 }
+{ path: '/guestbook', elements: 703, gzip: 37426 }
+{
+  path: '/posts/readable-geek-interfaces',
+  elements: 1374,
+  gzip: 129268
+}
+{ articles: 29, translations: 124, placeholders: 16 }
+Exit Code: 0

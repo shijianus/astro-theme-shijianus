@@ -1,0 +1,1396 @@
+{
+  "at": "2027-01-01T13:13:31.311Z",
+  "site": "D:\\Users\\Smart Kevin\\OneDrive\\Desktop\\astro-shijianus-theme\\repo\\dist",
+  "base": "http://127.0.0.1:8799",
+  "htmlFiles": 429,
+  "imageReferences": 3595,
+  "localImages": [
+    {
+      "src": "/media/shijianus-assets/friend_404.gif",
+      "references": 1,
+      "examples": [
+        "/404.html"
+      ],
+      "bytes": 604315
+    },
+    {
+      "src": "/media/preview/geek-cover-640.webp",
+      "references": 40,
+      "examples": [
+        "/404.html",
+        "/categories/社区指南/index.html",
+        "/categories/社区指南/index.html"
+      ],
+      "bytes": 76428
+    },
+    {
+      "src": "/media/shijianus/default.png",
+      "references": 616,
+      "examples": [
+        "/404.html",
+        "/404.html",
+        "/404.html"
+      ],
+      "bytes": 826803
+    },
+    {
+      "src": "/media/preview/default-640.webp",
+      "references": 411,
+      "examples": [
+        "/404.html",
+        "/categories/audit-test/index.html",
+        "/categories/audit-test/index.html"
+      ],
+      "bytes": 38630
+    },
+    {
+      "src": "/media/preview/workbench-640.webp",
+      "references": 113,
+      "examples": [
+        "/404.html",
+        "/404.html",
+        "/categories/产品观察/index.html"
+      ],
+      "bytes": 34558
+    },
+    {
+      "src": "/media/preview/avatar-256.webp",
+      "references": 479,
+      "examples": [
+        "/404.html",
+        "/about/doc/index.html",
+        "/about/index.html"
+      ],
+      "bytes": 24952
+    },
+    {
+      "src": "/media/shijianus/avatar.jpg",
+      "references": 390,
+      "examples": [
+        "/404.html",
+        "/about/doc/index.html",
+        "/about/index.html"
+      ],
+      "bytes": 203431
+    },
+    {
+      "src": "/media/preview/system-1280.webp",
+      "references": 72,
+      "examples": [
+        "/about/index.html",
+        "/categories/系统设计/index.html",
+        "/categories/系统设计/index.html"
+      ],
+      "bytes": 127032
+    },
+    {
+      "src": "/media/preview/geek-cover-1280.webp",
+      "references": 18,
+      "examples": [
+        "/about/index.html",
+        "/categories/社区指南/index.html",
+        "/index.html"
+      ],
+      "bytes": 206856
+    },
+    {
+      "src": "/media/preview/way_back_home-192.webp",
+      "references": 21,
+      "examples": [
+        "/about/index.html",
+        "/post-translations/content-formats-and-markup-mastery-de/index.html",
+        "/post-translations/content-formats-and-markup-mastery-en/index.html"
+      ],
+      "bytes": 7902
+    },
+    {
+      "src": "/media/preview/geek-cover-320.webp",
+      "references": 83,
+      "examples": [
+        "/archives/index.html",
+        "/categories/社区指南/index.html",
+        "/index.html"
+      ],
+      "bytes": 24204
+    },
+    {
+      "src": "/media/preview/default-320.webp",
+      "references": 200,
+      "examples": [
+        "/archives/index.html",
+        "/archives/index.html",
+        "/archives/index.html"
+      ],
+      "bytes": 13426
+    },
+    {
+      "src": "/media/preview/workbench-320.webp",
+      "references": 82,
+      "examples": [
+        "/archives/index.html",
+        "/archives/index.html",
+        "/archives/index.html"
+      ],
+      "bytes": 13164
+    },
+    {
+      "src": "/media/preview/system-320.webp",
+      "references": 19,
+      "examples": [
+        "/archives/index.html",
+        "/archives/index.html",
+        "/categories/系统设计/index.html"
+      ],
+      "bytes": 16920
+    },
+    {
+      "src": "/media/preview/frontend-320.webp",
+      "references": 10,
+      "examples": [
+        "/archives/index.html",
+        "/categories/前端工程/index.html",
+        "/index.html"
+      ],
+      "bytes": 10494
+    },
+    {
+      "src": "/media/preview/hero-320.webp",
+      "references": 7,
+      "examples": [
+        "/archives/index.html",
+        "/categories/前端工程/index.html",
+        "/page/3/index.html"
+      ],
+      "bytes": 8678
+    },
+    {
+      "src": "/media/preview/network-320.webp",
+      "references": 7,
+      "examples": [
+        "/archives/index.html",
+        "/categories/学习笔记/index.html",
+        "/page/3/index.html"
+      ],
+      "bytes": 8776
+    },
+    {
+      "src": "/logo.svg",
+      "references": 1,
+      "examples": [
+        "/auth/callback/index.html"
+      ],
+      "bytes": 758
+    },
+    {
+      "src": "/media/preview/default-960.webp",
+      "references": 134,
+      "examples": [
+        "/categories/audit-test/index.html",
+        "/categories/examples/index.html",
+        "/categories/examples/index.html"
+      ],
+      "bytes": 46972
+    },
+    {
+      "src": "/media/preview/default-1280.webp",
+      "references": 134,
+      "examples": [
+        "/categories/audit-test/index.html",
+        "/categories/examples/index.html",
+        "/categories/examples/index.html"
+      ],
+      "bytes": 96356
+    },
+    {
+      "src": "/media/preview/workbench-960.webp",
+      "references": 39,
+      "examples": [
+        "/categories/产品观察/index.html",
+        "/categories/前端工程/index.html",
+        "/categories/前端工程/index.html"
+      ],
+      "bytes": 40642
+    },
+    {
+      "src": "/media/preview/workbench-1280.webp",
+      "references": 153,
+      "examples": [
+        "/categories/产品观察/index.html",
+        "/categories/前端工程/index.html",
+        "/categories/前端工程/index.html"
+      ],
+      "bytes": 78444
+    },
+    {
+      "src": "/media/preview/frontend-640.webp",
+      "references": 24,
+      "examples": [
+        "/categories/前端工程/index.html",
+        "/categories/前端工程/index.html",
+        "/index.html"
+      ],
+      "bytes": 29462
+    },
+    {
+      "src": "/media/preview/frontend-960.webp",
+      "references": 10,
+      "examples": [
+        "/categories/前端工程/index.html",
+        "/index.html",
+        "/index.html"
+      ],
+      "bytes": 39376
+    },
+    {
+      "src": "/media/preview/frontend-1280.webp",
+      "references": 10,
+      "examples": [
+        "/categories/前端工程/index.html",
+        "/index.html",
+        "/index.html"
+      ],
+      "bytes": 72544
+    },
+    {
+      "src": "/media/preview/hero-640.webp",
+      "references": 14,
+      "examples": [
+        "/categories/前端工程/index.html",
+        "/categories/前端工程/index.html",
+        "/page/3/index.html"
+      ],
+      "bytes": 22208
+    },
+    {
+      "src": "/media/preview/hero-960.webp",
+      "references": 7,
+      "examples": [
+        "/categories/前端工程/index.html",
+        "/page/3/index.html",
+        "/posts/content-first-homepage/index.html"
+      ],
+      "bytes": 27422
+    },
+    {
+      "src": "/media/preview/hero-1280.webp",
+      "references": 19,
+      "examples": [
+        "/categories/前端工程/index.html",
+        "/page/3/index.html",
+        "/post-translations/anzhiyu-markdown-showcase-de/index.html"
+      ],
+      "bytes": 53746
+    },
+    {
+      "src": "/media/preview/network-640.webp",
+      "references": 12,
+      "examples": [
+        "/categories/学习笔记/index.html",
+        "/categories/学习笔记/index.html",
+        "/page/3/index.html"
+      ],
+      "bytes": 28572
+    },
+    {
+      "src": "/media/preview/network-960.webp",
+      "references": 7,
+      "examples": [
+        "/categories/学习笔记/index.html",
+        "/page/3/index.html",
+        "/posts/learning-through-rebuilds/index.html"
+      ],
+      "bytes": 36770
+    },
+    {
+      "src": "/media/preview/network-1280.webp",
+      "references": 7,
+      "examples": [
+        "/categories/学习笔记/index.html",
+        "/page/3/index.html",
+        "/posts/learning-through-rebuilds/index.html"
+      ],
+      "bytes": 74492
+    },
+    {
+      "src": "/media/preview/geek-cover-960.webp",
+      "references": 16,
+      "examples": [
+        "/categories/社区指南/index.html",
+        "/index.html",
+        "/index.html"
+      ],
+      "bytes": 104838
+    },
+    {
+      "src": "/media/preview/system-640.webp",
+      "references": 52,
+      "examples": [
+        "/categories/系统设计/index.html",
+        "/categories/系统设计/index.html",
+        "/categories/系统设计/index.html"
+      ],
+      "bytes": 47728
+    },
+    {
+      "src": "/media/preview/system-960.webp",
+      "references": 19,
+      "examples": [
+        "/categories/系统设计/index.html",
+        "/categories/系统设计/index.html",
+        "/index.html"
+      ],
+      "bytes": 63718
+    },
+    {
+      "src": "/favicon.png",
+      "references": 6,
+      "examples": [
+        "/cinema/index.html",
+        "/cinema/index.html",
+        "/cinema/index.html"
+      ],
+      "bytes": 82934
+    },
+    {
+      "src": "/media/brands/epomail.svg",
+      "references": 1,
+      "examples": [
+        "/friends/index.html"
+      ],
+      "bytes": 2673
+    },
+    {
+      "src": "/media/brands/epocanvas.svg",
+      "references": 1,
+      "examples": [
+        "/friends/index.html"
+      ],
+      "bytes": 2834
+    },
+    {
+      "src": "/media/brands/sonic.svg",
+      "references": 1,
+      "examples": [
+        "/friends/index.html"
+      ],
+      "bytes": 3466
+    },
+    {
+      "src": "/lab/studio/rover.webp",
+      "references": 3,
+      "examples": [
+        "/lab/index.html",
+        "/lab/index.html",
+        "/lab/index.html"
+      ],
+      "bytes": 75950
+    },
+    {
+      "src": "/lab/studio/knot.webp",
+      "references": 2,
+      "examples": [
+        "/lab/index.html",
+        "/lab/index.html"
+      ],
+      "bytes": 31586
+    },
+    {
+      "src": "/lab/studio/terrain.webp",
+      "references": 2,
+      "examples": [
+        "/lab/index.html",
+        "/lab/index.html"
+      ],
+      "bytes": 82960
+    },
+    {
+      "src": "/lab/studio/experiments/star-trails-simulator.webp",
+      "references": 2,
+      "examples": [
+        "/lab/index.html",
+        "/lab/index.html"
+      ],
+      "bytes": 54736
+    },
+    {
+      "src": "/lab/studio/experiments/aerodynamic-contrail.webp",
+      "references": 1,
+      "examples": [
+        "/lab/index.html"
+      ],
+      "bytes": 23160
+    },
+    {
+      "src": "/lab/studio/experiments/web-audio-haptics.webp",
+      "references": 1,
+      "examples": [
+        "/lab/index.html"
+      ],
+      "bytes": 17146
+    },
+    {
+      "src": "/lab/studio/experiments/fx-currency-converter.webp",
+      "references": 1,
+      "examples": [
+        "/lab/index.html"
+      ],
+      "bytes": 50734
+    },
+    {
+      "src": "/lab/studio/experiments/algorithm-execution-tracer.webp",
+      "references": 1,
+      "examples": [
+        "/lab/index.html"
+      ],
+      "bytes": 14574
+    },
+    {
+      "src": "/lab/studio/experiments/verlet-rope-physics.webp",
+      "references": 1,
+      "examples": [
+        "/lab/index.html"
+      ],
+      "bytes": 16932
+    },
+    {
+      "src": "/lab/studio/experiments/interactive-svg-morph.webp",
+      "references": 1,
+      "examples": [
+        "/lab/index.html"
+      ],
+      "bytes": 13810
+    },
+    {
+      "src": "/lab/studio/experiments/svg-generative-fractal.webp",
+      "references": 1,
+      "examples": [
+        "/lab/index.html"
+      ],
+      "bytes": 49494
+    },
+    {
+      "src": "/media/shijianus/workbench.jpg",
+      "references": 114,
+      "examples": [
+        "/post-translations/anzhiyu-markdown-showcase-de/index.html",
+        "/post-translations/anzhiyu-markdown-showcase-de/index.html",
+        "/post-translations/anzhiyu-markdown-showcase-en/index.html"
+      ],
+      "bytes": 258456
+    },
+    {
+      "src": "/media/shijianus/hero.jpg",
+      "references": 12,
+      "examples": [
+        "/post-translations/anzhiyu-markdown-showcase-de/index.html",
+        "/post-translations/anzhiyu-markdown-showcase-en/index.html",
+        "/post-translations/anzhiyu-markdown-showcase-es/index.html"
+      ],
+      "bytes": 190026
+    },
+    {
+      "src": "/media/shijianus/tg-group.jpg",
+      "references": 12,
+      "examples": [
+        "/post-translations/anzhiyu-markdown-showcase-de/index.html",
+        "/post-translations/anzhiyu-markdown-showcase-en/index.html",
+        "/post-translations/anzhiyu-markdown-showcase-es/index.html"
+      ],
+      "bytes": 102958
+    },
+    {
+      "src": "/media/shijianus/system.jpg",
+      "references": 52,
+      "examples": [
+        "/post-translations/content-formats-and-markup-mastery-de/index.html",
+        "/post-translations/content-formats-and-markup-mastery-de/index.html",
+        "/post-translations/content-formats-and-markup-mastery-en/index.html"
+      ],
+      "bytes": 300736
+    },
+    {
+      "src": "/media/audio/covers/way_back_home.jpg",
+      "references": 20,
+      "examples": [
+        "/post-translations/content-formats-and-markup-mastery-de/index.html",
+        "/post-translations/content-formats-and-markup-mastery-en/index.html",
+        "/post-translations/content-formats-and-markup-mastery-es/index.html"
+      ],
+      "bytes": 115750
+    },
+    {
+      "src": "/media/preview/kanojo_wa_tabi_ni_deru-192.webp",
+      "references": 20,
+      "examples": [
+        "/post-translations/content-formats-and-markup-mastery-de/index.html",
+        "/post-translations/content-formats-and-markup-mastery-en/index.html",
+        "/post-translations/content-formats-and-markup-mastery-es/index.html"
+      ],
+      "bytes": 8906
+    },
+    {
+      "src": "/media/audio/covers/kanojo_wa_tabi_ni_deru.jpg",
+      "references": 20,
+      "examples": [
+        "/post-translations/content-formats-and-markup-mastery-de/index.html",
+        "/post-translations/content-formats-and-markup-mastery-en/index.html",
+        "/post-translations/content-formats-and-markup-mastery-es/index.html"
+      ],
+      "bytes": 113821
+    },
+    {
+      "src": "/media/preview/irony_scop-192.webp",
+      "references": 20,
+      "examples": [
+        "/post-translations/content-formats-and-markup-mastery-de/index.html",
+        "/post-translations/content-formats-and-markup-mastery-en/index.html",
+        "/post-translations/content-formats-and-markup-mastery-es/index.html"
+      ],
+      "bytes": 7990
+    },
+    {
+      "src": "/media/audio/covers/irony_scop.jpg",
+      "references": 20,
+      "examples": [
+        "/post-translations/content-formats-and-markup-mastery-de/index.html",
+        "/post-translations/content-formats-and-markup-mastery-en/index.html",
+        "/post-translations/content-formats-and-markup-mastery-es/index.html"
+      ],
+      "bytes": 82734
+    },
+    {
+      "src": "/media/preview/workbench-1600.webp",
+      "references": 14,
+      "examples": [
+        "/posts/anzhiyu-markdown-showcase/index.html",
+        "/posts/anzhiyu-markdown-showcase/index.html",
+        "/posts/anzhiyu-markdown-showcase/index.html"
+      ],
+      "bytes": 142972
+    },
+    {
+      "src": "/favicon.ico",
+      "references": 1,
+      "examples": [
+        "/posts/anzhiyu-markdown-showcase/index.html"
+      ],
+      "bytes": 2463
+    },
+    {
+      "src": "/media/preview/system-1600.webp",
+      "references": 8,
+      "examples": [
+        "/posts/api-ready-theme-contracts/index.html",
+        "/posts/api-ready-theme-contracts/index.html",
+        "/posts/api-ready-theme-contracts/index.html"
+      ],
+      "bytes": 205798
+    },
+    {
+      "src": "/media/preview/geek-cover-1600.webp",
+      "references": 4,
+      "examples": [
+        "/posts/badges-guide/index.html",
+        "/posts/badges-guide/index.html",
+        "/posts/badges-guide/index.html"
+      ],
+      "bytes": 297890
+    },
+    {
+      "src": "/media/preview/hero-1600.webp",
+      "references": 4,
+      "examples": [
+        "/posts/content-first-homepage/index.html",
+        "/posts/content-first-homepage/index.html",
+        "/posts/content-first-homepage/index.html"
+      ],
+      "bytes": 84678
+    },
+    {
+      "src": "/media/preview/frontend-1600.webp",
+      "references": 4,
+      "examples": [
+        "/posts/hello-world/index.html",
+        "/posts/hello-world/index.html",
+        "/posts/hello-world/index.html"
+      ],
+      "bytes": 107854
+    },
+    {
+      "src": "/media/preview/network-1600.webp",
+      "references": 4,
+      "examples": [
+        "/posts/learning-through-rebuilds/index.html",
+        "/posts/learning-through-rebuilds/index.html",
+        "/posts/learning-through-rebuilds/index.html"
+      ],
+      "bytes": 109512
+    },
+    {
+      "src": "/media/preview/default-1600.webp",
+      "references": 4,
+      "examples": [
+        "/posts/test-i18n-resilience/index.html",
+        "/posts/test-i18n-resilience/index.html",
+        "/posts/test-i18n-resilience/index.html"
+      ],
+      "bytes": 151400
+    },
+    {
+      "src": "/media/shijianus/support/weixin-pay-cn.jpg",
+      "references": 2,
+      "examples": [
+        "/support/index.html",
+        "/support/index.html"
+      ],
+      "bytes": 36959
+    },
+    {
+      "src": "/media/shijianus/support/alipay-cn.jpg",
+      "references": 2,
+      "examples": [
+        "/support/index.html",
+        "/support/index.html"
+      ],
+      "bytes": 65082
+    }
+  ],
+  "missing": [],
+  "remoteImages": [
+    "https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=800&auto=format&fit=crop&q=80",
+    "https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=800&auto=format&fit=crop&q=80",
+    "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=800&auto=format&fit=crop&q=80",
+    "https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=800&auto=format&fit=crop&q=80",
+    "https://images.unsplash.com/photo-1507238691740-187a5b1d37b8?w=800&auto=format&fit=crop&q=80",
+    "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=800&auto=format&fit=crop&q=80",
+    "https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=800&auto=format&fit=crop&q=80",
+    "https://images.unsplash.com/photo-1542838132-92c53300491e?w=800&auto=format&fit=crop&q=80",
+    "https://images.unsplash.com/photo-1515879218367-8466d910aaa4?auto=format&fit=crop&w=1600&q=80"
+  ],
+  "pages": [
+    {
+      "width": 1440,
+      "route": "/",
+      "status": 200,
+      "observations": 24,
+      "uniqueVisibleImages": 10,
+      "bad": [],
+      "fallbacks": [],
+      "errors": []
+    },
+    {
+      "width": 1440,
+      "route": "/page/2/",
+      "status": 200,
+      "observations": 25,
+      "uniqueVisibleImages": 7,
+      "bad": [],
+      "fallbacks": [],
+      "errors": []
+    },
+    {
+      "width": 1440,
+      "route": "/posts/readable-geek-interfaces/",
+      "status": 200,
+      "observations": 37,
+      "uniqueVisibleImages": 10,
+      "bad": [],
+      "fallbacks": [],
+      "errors": []
+    },
+    {
+      "width": 1440,
+      "route": "/posts/content-formats-and-markup-mastery/",
+      "status": 200,
+      "observations": 87,
+      "uniqueVisibleImages": 13,
+      "bad": [],
+      "fallbacks": [],
+      "errors": []
+    },
+    {
+      "width": 1440,
+      "route": "/posts/media-capability-lab/",
+      "status": 200,
+      "observations": 49,
+      "uniqueVisibleImages": 15,
+      "bad": [],
+      "fallbacks": [
+        {
+          "src": "http://127.0.0.1:8799/media/preview/default-640.webp",
+          "alt": "失效图片回退测试",
+          "ok": true,
+          "fallback": "true",
+          "y": 2214
+        },
+        {
+          "src": "http://127.0.0.1:8799/media/preview/default-640.webp",
+          "alt": "失效图片回退测试",
+          "ok": true,
+          "fallback": "true",
+          "y": 2952
+        }
+      ],
+      "errors": []
+    },
+    {
+      "width": 1440,
+      "route": "/archives/",
+      "status": 200,
+      "observations": 51,
+      "uniqueVisibleImages": 9,
+      "bad": [],
+      "fallbacks": [],
+      "errors": []
+    },
+    {
+      "width": 1440,
+      "route": "/friends/",
+      "status": 200,
+      "observations": 9,
+      "uniqueVisibleImages": 5,
+      "bad": [],
+      "fallbacks": [],
+      "errors": []
+    },
+    {
+      "width": 1440,
+      "route": "/guestbook/",
+      "status": 200,
+      "observations": 3,
+      "uniqueVisibleImages": 2,
+      "bad": [],
+      "fallbacks": [],
+      "errors": []
+    },
+    {
+      "width": 1440,
+      "route": "/moments/",
+      "status": 200,
+      "observations": 32,
+      "uniqueVisibleImages": 10,
+      "bad": [],
+      "fallbacks": [],
+      "errors": []
+    },
+    {
+      "width": 1440,
+      "route": "/lab/",
+      "status": 200,
+      "observations": 61,
+      "uniqueVisibleImages": 13,
+      "bad": [],
+      "fallbacks": [],
+      "errors": []
+    },
+    {
+      "width": 1440,
+      "route": "/about/",
+      "status": 200,
+      "observations": 15,
+      "uniqueVisibleImages": 5,
+      "bad": [],
+      "fallbacks": [],
+      "errors": []
+    },
+    {
+      "width": 1440,
+      "route": "/status/",
+      "status": 200,
+      "observations": 17,
+      "uniqueVisibleImages": 2,
+      "bad": [],
+      "fallbacks": [],
+      "errors": []
+    },
+    {
+      "width": 390,
+      "route": "/",
+      "status": 200,
+      "observations": 31,
+      "uniqueVisibleImages": 9,
+      "bad": [],
+      "fallbacks": [],
+      "errors": []
+    },
+    {
+      "width": 390,
+      "route": "/page/2/",
+      "status": 200,
+      "observations": 30,
+      "uniqueVisibleImages": 6,
+      "bad": [],
+      "fallbacks": [],
+      "errors": []
+    },
+    {
+      "width": 390,
+      "route": "/posts/readable-geek-interfaces/",
+      "status": 200,
+      "observations": 31,
+      "uniqueVisibleImages": 10,
+      "bad": [],
+      "fallbacks": [],
+      "errors": []
+    },
+    {
+      "width": 390,
+      "route": "/posts/content-formats-and-markup-mastery/",
+      "status": 200,
+      "observations": 104,
+      "uniqueVisibleImages": 13,
+      "bad": [],
+      "fallbacks": [],
+      "errors": []
+    },
+    {
+      "width": 390,
+      "route": "/posts/media-capability-lab/",
+      "status": 200,
+      "observations": 43,
+      "uniqueVisibleImages": 15,
+      "bad": [],
+      "fallbacks": [
+        {
+          "src": "http://127.0.0.1:8799/media/preview/default-640.webp",
+          "alt": "失效图片回退测试",
+          "ok": true,
+          "fallback": "true",
+          "y": 2214
+        }
+      ],
+      "errors": []
+    },
+    {
+      "width": 390,
+      "route": "/archives/",
+      "status": 200,
+      "observations": 46,
+      "uniqueVisibleImages": 8,
+      "bad": [],
+      "fallbacks": [],
+      "errors": []
+    },
+    {
+      "width": 390,
+      "route": "/friends/",
+      "status": 200,
+      "observations": 6,
+      "uniqueVisibleImages": 4,
+      "bad": [],
+      "fallbacks": [],
+      "errors": []
+    },
+    {
+      "width": 390,
+      "route": "/guestbook/",
+      "status": 200,
+      "observations": 3,
+      "uniqueVisibleImages": 2,
+      "bad": [],
+      "fallbacks": [],
+      "errors": []
+    },
+    {
+      "width": 390,
+      "route": "/moments/",
+      "status": 200,
+      "observations": 27,
+      "uniqueVisibleImages": 10,
+      "bad": [],
+      "fallbacks": [],
+      "errors": []
+    },
+    {
+      "width": 390,
+      "route": "/lab/",
+      "status": 200,
+      "observations": 40,
+      "uniqueVisibleImages": 13,
+      "bad": [],
+      "fallbacks": [],
+      "errors": []
+    },
+    {
+      "width": 390,
+      "route": "/about/",
+      "status": 200,
+      "observations": 18,
+      "uniqueVisibleImages": 5,
+      "bad": [],
+      "fallbacks": [],
+      "errors": []
+    },
+    {
+      "width": 390,
+      "route": "/status/",
+      "status": 200,
+      "observations": 23,
+      "uniqueVisibleImages": 2,
+      "bad": [],
+      "fallbacks": [],
+      "errors": []
+    }
+  ],
+  "fallbackTests": [
+    {
+      "id": "cover",
+      "ok": true,
+      "src": "/media/preview/default-640.webp",
+      "srcset": "",
+      "kind": "image"
+    },
+    {
+      "id": "avatar",
+      "ok": true,
+      "src": "inline neutral avatar",
+      "srcset": "",
+      "kind": "placeholder"
+    },
+    {
+      "id": "chain",
+      "ok": true,
+      "src": "/media/preview/default-640.webp",
+      "srcset": "",
+      "kind": "image"
+    },
+    {
+      "id": "responsive",
+      "ok": true,
+      "src": "/media/preview/default-640.webp",
+      "srcset": "",
+      "kind": "image"
+    }
+  ],
+  "intentionalFailure": {
+    "src": "/media/shijianus/does-not-exist.jpg",
+    "references": 6,
+    "examples": [
+      "/post-translations/media-capability-lab-de/index.html",
+      "/post-translations/media-capability-lab-en/index.html",
+      "/post-translations/media-capability-lab-es/index.html"
+    ]
+  },
+  "browser": {
+    "version": "153.0.8010.12",
+    "channel": "shell"
+  },
+  "decoded": [
+    {
+      "src": "/media/shijianus-assets/friend_404.gif",
+      "ok": true,
+      "width": 658,
+      "height": 494
+    },
+    {
+      "src": "/media/preview/geek-cover-640.webp",
+      "ok": true,
+      "width": 640,
+      "height": 427
+    },
+    {
+      "src": "/media/shijianus/default.png",
+      "ok": true,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "src": "/media/preview/default-640.webp",
+      "ok": true,
+      "width": 640,
+      "height": 360
+    },
+    {
+      "src": "/media/preview/workbench-640.webp",
+      "ok": true,
+      "width": 640,
+      "height": 427
+    },
+    {
+      "src": "/media/preview/avatar-256.webp",
+      "ok": true,
+      "width": 256,
+      "height": 259
+    },
+    {
+      "src": "/media/shijianus/avatar.jpg",
+      "ok": true,
+      "width": 1080,
+      "height": 1094
+    },
+    {
+      "src": "/media/preview/system-1280.webp",
+      "ok": true,
+      "width": 1280,
+      "height": 854
+    },
+    {
+      "src": "/media/preview/geek-cover-1280.webp",
+      "ok": true,
+      "width": 1280,
+      "height": 855
+    },
+    {
+      "src": "/media/preview/way_back_home-192.webp",
+      "ok": true,
+      "width": 192,
+      "height": 192
+    },
+    {
+      "src": "/media/preview/geek-cover-320.webp",
+      "ok": true,
+      "width": 320,
+      "height": 214
+    },
+    {
+      "src": "/media/preview/default-320.webp",
+      "ok": true,
+      "width": 320,
+      "height": 180
+    },
+    {
+      "src": "/media/preview/workbench-320.webp",
+      "ok": true,
+      "width": 320,
+      "height": 214
+    },
+    {
+      "src": "/media/preview/system-320.webp",
+      "ok": true,
+      "width": 320,
+      "height": 213
+    },
+    {
+      "src": "/media/preview/frontend-320.webp",
+      "ok": true,
+      "width": 320,
+      "height": 213
+    },
+    {
+      "src": "/media/preview/hero-320.webp",
+      "ok": true,
+      "width": 320,
+      "height": 213
+    },
+    {
+      "src": "/media/preview/network-320.webp",
+      "ok": true,
+      "width": 320,
+      "height": 213
+    },
+    {
+      "src": "/logo.svg",
+      "ok": true,
+      "width": 150,
+      "height": 150
+    },
+    {
+      "src": "/media/preview/default-960.webp",
+      "ok": true,
+      "width": 960,
+      "height": 540
+    },
+    {
+      "src": "/media/preview/default-1280.webp",
+      "ok": true,
+      "width": 1280,
+      "height": 720
+    },
+    {
+      "src": "/media/preview/workbench-960.webp",
+      "ok": true,
+      "width": 960,
+      "height": 641
+    },
+    {
+      "src": "/media/preview/workbench-1280.webp",
+      "ok": true,
+      "width": 1280,
+      "height": 854
+    },
+    {
+      "src": "/media/preview/frontend-640.webp",
+      "ok": true,
+      "width": 640,
+      "height": 426
+    },
+    {
+      "src": "/media/preview/frontend-960.webp",
+      "ok": true,
+      "width": 960,
+      "height": 639
+    },
+    {
+      "src": "/media/preview/frontend-1280.webp",
+      "ok": true,
+      "width": 1280,
+      "height": 852
+    },
+    {
+      "src": "/media/preview/hero-640.webp",
+      "ok": true,
+      "width": 640,
+      "height": 427
+    },
+    {
+      "src": "/media/preview/hero-960.webp",
+      "ok": true,
+      "width": 960,
+      "height": 640
+    },
+    {
+      "src": "/media/preview/hero-1280.webp",
+      "ok": true,
+      "width": 1280,
+      "height": 854
+    },
+    {
+      "src": "/media/preview/network-640.webp",
+      "ok": true,
+      "width": 640,
+      "height": 426
+    },
+    {
+      "src": "/media/preview/network-960.webp",
+      "ok": true,
+      "width": 960,
+      "height": 639
+    },
+    {
+      "src": "/media/preview/network-1280.webp",
+      "ok": true,
+      "width": 1280,
+      "height": 852
+    },
+    {
+      "src": "/media/preview/geek-cover-960.webp",
+      "ok": true,
+      "width": 960,
+      "height": 641
+    },
+    {
+      "src": "/media/preview/system-640.webp",
+      "ok": true,
+      "width": 640,
+      "height": 427
+    },
+    {
+      "src": "/media/preview/system-960.webp",
+      "ok": true,
+      "width": 960,
+      "height": 640
+    },
+    {
+      "src": "/favicon.png",
+      "ok": true,
+      "width": 256,
+      "height": 256
+    },
+    {
+      "src": "/media/brands/epomail.svg",
+      "ok": true,
+      "width": 120,
+      "height": 120
+    },
+    {
+      "src": "/media/brands/epocanvas.svg",
+      "ok": true,
+      "width": 120,
+      "height": 120
+    },
+    {
+      "src": "/media/brands/sonic.svg",
+      "ok": true,
+      "width": 120,
+      "height": 120
+    },
+    {
+      "src": "/lab/studio/rover.webp",
+      "ok": true,
+      "width": 1120,
+      "height": 640
+    },
+    {
+      "src": "/lab/studio/knot.webp",
+      "ok": true,
+      "width": 1120,
+      "height": 630
+    },
+    {
+      "src": "/lab/studio/terrain.webp",
+      "ok": true,
+      "width": 1120,
+      "height": 630
+    },
+    {
+      "src": "/lab/studio/experiments/star-trails-simulator.webp",
+      "ok": true,
+      "width": 800,
+      "height": 460
+    },
+    {
+      "src": "/lab/studio/experiments/aerodynamic-contrail.webp",
+      "ok": true,
+      "width": 800,
+      "height": 460
+    },
+    {
+      "src": "/lab/studio/experiments/web-audio-haptics.webp",
+      "ok": true,
+      "width": 800,
+      "height": 460
+    },
+    {
+      "src": "/lab/studio/experiments/fx-currency-converter.webp",
+      "ok": true,
+      "width": 800,
+      "height": 460
+    },
+    {
+      "src": "/lab/studio/experiments/algorithm-execution-tracer.webp",
+      "ok": true,
+      "width": 800,
+      "height": 460
+    },
+    {
+      "src": "/lab/studio/experiments/verlet-rope-physics.webp",
+      "ok": true,
+      "width": 800,
+      "height": 460
+    },
+    {
+      "src": "/lab/studio/experiments/interactive-svg-morph.webp",
+      "ok": true,
+      "width": 800,
+      "height": 460
+    },
+    {
+      "src": "/lab/studio/experiments/svg-generative-fractal.webp",
+      "ok": true,
+      "width": 800,
+      "height": 460
+    },
+    {
+      "src": "/media/shijianus/workbench.jpg",
+      "ok": true,
+      "width": 1600,
+      "height": 1068
+    },
+    {
+      "src": "/media/shijianus/hero.jpg",
+      "ok": true,
+      "width": 1600,
+      "height": 1067
+    },
+    {
+      "src": "/media/shijianus/tg-group.jpg",
+      "ok": true,
+      "width": 591,
+      "height": 1280
+    },
+    {
+      "src": "/media/shijianus/system.jpg",
+      "ok": true,
+      "width": 1600,
+      "height": 1067
+    },
+    {
+      "src": "/media/audio/covers/way_back_home.jpg",
+      "ok": true,
+      "width": 600,
+      "height": 600
+    },
+    {
+      "src": "/media/preview/kanojo_wa_tabi_ni_deru-192.webp",
+      "ok": true,
+      "width": 192,
+      "height": 192
+    },
+    {
+      "src": "/media/audio/covers/kanojo_wa_tabi_ni_deru.jpg",
+      "ok": true,
+      "width": 600,
+      "height": 600
+    },
+    {
+      "src": "/media/preview/irony_scop-192.webp",
+      "ok": true,
+      "width": 192,
+      "height": 192
+    },
+    {
+      "src": "/media/audio/covers/irony_scop.jpg",
+      "ok": true,
+      "width": 600,
+      "height": 600
+    },
+    {
+      "src": "/media/preview/workbench-1600.webp",
+      "ok": true,
+      "width": 1600,
+      "height": 1068
+    },
+    {
+      "src": "/favicon.ico",
+      "ok": true,
+      "width": 32,
+      "height": 32
+    },
+    {
+      "src": "/media/preview/system-1600.webp",
+      "ok": true,
+      "width": 1600,
+      "height": 1067
+    },
+    {
+      "src": "/media/preview/geek-cover-1600.webp",
+      "ok": true,
+      "width": 1600,
+      "height": 1068
+    },
+    {
+      "src": "/media/preview/hero-1600.webp",
+      "ok": true,
+      "width": 1600,
+      "height": 1067
+    },
+    {
+      "src": "/media/preview/frontend-1600.webp",
+      "ok": true,
+      "width": 1600,
+      "height": 1065
+    },
+    {
+      "src": "/media/preview/network-1600.webp",
+      "ok": true,
+      "width": 1600,
+      "height": 1065
+    },
+    {
+      "src": "/media/preview/default-1600.webp",
+      "ok": true,
+      "width": 1600,
+      "height": 900
+    },
+    {
+      "src": "/media/shijianus/support/weixin-pay-cn.jpg",
+      "ok": true,
+      "width": 392,
+      "height": 385
+    },
+    {
+      "src": "/media/shijianus/support/alipay-cn.jpg",
+      "ok": true,
+      "width": 677,
+      "height": 675
+    }
+  ],
+  "faultRequests": [
+    "http://127.0.0.1:8799/__missing_cover.png",
+    "http://127.0.0.1:8799/__missing_avatar.jpg",
+    "http://127.0.0.1:8799/__missing_chain.png",
+    "http://127.0.0.1:8799/__missing_large.png",
+    "http://127.0.0.1:8799/__missing_custom.png"
+  ],
+  "passed": true
+}

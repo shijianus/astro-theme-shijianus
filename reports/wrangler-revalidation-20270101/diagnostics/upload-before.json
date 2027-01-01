@@ -1,0 +1,13 @@
+{
+  "at": "2027-01-01T13:04:25.791Z",
+  "status": 200,
+  "body": {
+    "ok": true,
+    "code": 200,
+    "url": "https://img.epocanvas.com/file/dev-mock-image.png",
+    "id": "dev_mock_file",
+    "name": "acceptance.png",
+    "size": 82934,
+    "type": "image/png"
+  }
+}

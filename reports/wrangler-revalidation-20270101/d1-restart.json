@@ -1,0 +1,12 @@
+{
+  "at": "2027-01-01T13:07:23.715Z",
+  "passed": true,
+  "base": "http://127.0.0.1:8799",
+  "comment": "cm_1798808154563_b6c91eee9706ff2e",
+  "work": "aadc191f-bc51-4a08-b8c7-cc4ac5e43cde",
+  "checks": [
+    "Comment written before Wrangler process termination survives restart",
+    "Lab scene written before Wrangler process termination survives restart"
+  ],
+  "state": ".wrangler/revalidation-20270101"
+}

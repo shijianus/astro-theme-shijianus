@@ -1,0 +1,26 @@
+
+Running 1 test using 1 worker
+
+
+
+(node:6184) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[1/1] scripts\blog-smoothness.spec.mjs:55:3 › reading and scrolling 1440
+scripts\blog-smoothness.spec.mjs:55:3 › reading and scrolling 1440
+Chromium 153.0.8010.12
+
+final-home-1440-1 { load: 22837, bytes: 1185233, fcp: 16624, heavy: [] }
+
+final-home-1440-2 { load: 1055.4000000953674, bytes: 4067, fcp: 872, heavy: [] }
+
+final-home-1440-3 { load: 137.39999961853027, bytes: 2657, fcp: 204, heavy: [] }
+
+final-post-1440 { load: 995.7999997138977, bytes: 458028, fcp: 584, heavy: [] }
+
+final-archives-1440 { load: 127.19999980926514, bytes: 55287, fcp: 504, heavy: [] }
+
+final-guestbook-1440 { load: 363.90000009536743, bytes: 275667, fcp: 408, heavy: [] }
+
+final-complex-1440 { load: 1669.9000000953674, bytes: 243448, fcp: 152, heavy: [] }
+
+Exit Code: 1

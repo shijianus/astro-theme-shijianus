@@ -1,0 +1,4 @@
+PASS D1: 100 requests/checks; migration, scene/model/bundle persistence, contract, validation, size, CORS, privacy and rate limits
+PASS unavailable D1: GET and POST return explicit 503; no fake empty gallery or success
+PASS unavailable limiter: missing rate_limits returns explicit 503 rather than fail-open publishing
+Exit Code: 0

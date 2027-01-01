@@ -1,0 +1,47 @@
+
+Running 4 tests using 1 worker
+
+(node:75112) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1/4] scripts\blog-smoothness.spec.mjs:56:3 › reading and scrolling 1440
+scripts\blog-smoothness.spec.mjs:56:3 › reading and scrolling 1440
+Chromium 153.0.8010.12
+
+final-home-1440-1 { load: 2729.1000003814697, bytes: 1104745, fcp: 1812, heavy: [] }
+
+final-home-1440-2 { load: 253.39999961853027, bytes: 2057, fcp: 280, heavy: [] }
+
+final-home-1440-3 { load: 231.90000009536743, bytes: 2057, fcp: 248, heavy: [] }
+
+final-post-1440 { load: 881.2999997138977, bytes: 458077, fcp: 416, heavy: [] }
+
+final-archives-1440 { load: 396.80000019073486, bytes: 54731, fcp: 404, heavy: [] }
+
+final-guestbook-1440 { load: 368.7000002861023, bytes: 274982, fcp: 380, heavy: [] }
+
+final-complex-1440 { load: 2311.0999999046326, bytes: 242848, fcp: 208, heavy: [] }
+
+[2/4] scripts\blog-smoothness.spec.mjs:56:3 › reading and scrolling 390
+scripts\blog-smoothness.spec.mjs:56:3 › reading and scrolling 390
+Chromium 153.0.8010.12
+
+final-home-390-1 { load: 5589.599999904633, bytes: 1037056, fcp: 2100, heavy: [] }
+
+final-home-390-2 { load: 1061.8000001907349, bytes: 2057, fcp: 1032, heavy: [] }
+
+final-home-390-3 { load: 455, bytes: 2057, fcp: 1488, heavy: [] }
+
+final-post-390 { load: 1600.8000001907349, bytes: 389865, fcp: 796, heavy: [] }
+
+final-archives-390 { load: 1100.5, bytes: 68413, fcp: 1208, heavy: [] }
+
+final-guestbook-390 { load: 537.2999997138977, bytes: 274829, fcp: 532, heavy: [] }
+
+final-complex-390 { load: 3154.699999809265, bytes: 243274, fcp: 228, heavy: [] }
+
+[3/4] scripts\blog-smoothness.spec.mjs:101:1 › first use of dialogs, keyboard search and article translations
+[4/4] scripts\blog-smoothness.spec.mjs:142:1 › Lab studio search, bookmarks and local scene survive reload
+  4 passed (2.1m)
+Exit Code: 0

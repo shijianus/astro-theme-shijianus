@@ -1,0 +1,10 @@
+
+> shijianus-blog-v2@0.0.1 audit:gate
+> node scripts/verify-audit-exceptions.mjs
+
+[Audit Gate] 正在审计版本化例外清单规范性...
+[Audit Gate] -> PASS: 全部 0 项登记例外格式合规且处于有效期内。
+[Audit Gate] 正在执行 npm audit 真实依赖扫描...
+[Audit Gate] 扫描发现当前依赖树中存在 0 处高危/严重警告项。
+[Audit Gate] ✓ PASS: 所有活跃高危/严重漏洞均已在 security/npm-audit-exceptions.json 中备案且未过期。
+Exit Code: 0

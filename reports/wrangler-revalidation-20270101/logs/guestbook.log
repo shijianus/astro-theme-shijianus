@@ -1,0 +1,6 @@
+[guestbook] Original data preserved in C:\Users\SMARTK~1\AppData\Local\Temp\guestbook-local-n8cWBH\broken\.comments-dev.json.c963acea-31f3-499e-8611-5c61461a5620.corrupt
+[guestbook] Original data preserved in C:\Users\SMARTK~1\AppData\Local\Temp\guestbook-local-n8cWBH\broken\.boosts-dev.json.ac35d616-d0cf-417a-8e15-58330dfa21c5.corrupt
+[guestbook] Could not save C:\Users\SMARTK~1\AppData\Local\Temp\guestbook-local-n8cWBH\changed\.comments-dev.json: File unavailable or changed outside this server; refusing to overwrite it
+[guestbook] Using valid rows only; preserving the original C:\Users\SMARTK~1\AppData\Local\Temp\guestbook-local-n8cWBH\partial\.comments-dev.json.
+PASS 37 checks | fallback stores, Node dev API, Worker runtime, browser client, dev API contract
+Exit Code: 0

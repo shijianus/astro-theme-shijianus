@@ -1,0 +1,9 @@
+stalled startup probe: 84/87 flakes moved down in 510 ms
+limited startup: 87/87 flakes moved down in 510 ms
+normal: 168/173 flakes moved down in 510 ms
+continuous scroll: 165/173 flakes moved down in 510 ms
+runtime downgrade: 83/87 flakes moved down in 510 ms
+tab restored: 84/87 flakes moved down in 510 ms
+motion re-enabled: 82/87 flakes moved down in 510 ms
+snow reselected: 83/87 flakes moved down in 510 ms
+Exit Code: 0

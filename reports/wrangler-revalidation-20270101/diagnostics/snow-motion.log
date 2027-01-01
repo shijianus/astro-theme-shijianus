@@ -1,0 +1,22 @@
+stalled startup probe: 85/87 flakes moved down in 510 ms
+limited startup: 83/87 flakes moved down in 510 ms
+normal: 172/173 flakes moved down in 510 ms
+continuous scroll: 0/173 flakes moved down in 510 ms
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: continuous scroll: snow stopped falling
+    at checkFalling (file:///D:/Users/Smart%20Kevin/OneDrive/Desktop/astro-shijianus-theme/repo/scripts/verify-snow-motion.mjs:88:10)
+    at file:///D:/Users/Smart%20Kevin/OneDrive/Desktop/astro-shijianus-theme/repo/scripts/verify-snow-motion.mjs:101:1
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.14.0
+Exit Code: 1

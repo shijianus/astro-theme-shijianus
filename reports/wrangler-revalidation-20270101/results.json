@@ -1,0 +1,422 @@
+{
+  "at": "2027-01-01T13:43:15.915Z",
+  "fullDeliveryStatus": "NO_GO",
+  "reasons": [
+    "Mobile complex article median load is 9992.7ms; native scroll median is 40.22fps and programmatic scroll is 28.39fps under the recorded host pressure.",
+    "First full starfield run passed 23/25; unchanged site-only retry passed 18/18. Preserve the instability rather than claiming unconditional success.",
+    "Real external delivery and production environment remain unverified."
+  ],
+  "git": {
+    "sourceHead": "d2fd60f4381f333dbd0b52f821669feebabd3269",
+    "branch": "fix/wrangler-verified-release-20261231",
+    "remote": "origin",
+    "repository": "shijianus/astro-theme-shijianus"
+  },
+  "runtime": {
+    "node": "v24.14.0",
+    "wrangler": "4.177.0",
+    "browser": {
+      "version": "153.0.8010.12",
+      "channel": "shell"
+    },
+    "base": "http://127.0.0.1:8799",
+    "lastHealthStatus": 200,
+    "inspector": "http://127.0.0.1:9799/json/list",
+    "d1": "local, all 12 migrations, persisted across process restart"
+  },
+  "browserEnvironment": {
+    "BLOG_TEST_PORT": "8799",
+    "BLOG_BROWSER_CHANNEL": "shell",
+    "PLAYWRIGHT_BROWSERS_PATH": "../artifacts/playwright-browsers"
+  },
+  "checks": [
+    {
+      "name": "build",
+      "command": "node scripts/build-static.mjs",
+      "exitCode": 0,
+      "log": "logs/build-fixed.log"
+    },
+    {
+      "name": "types",
+      "command": "npm run check",
+      "exitCode": 0,
+      "log": "logs/typecheck-fixed.log"
+    },
+    {
+      "name": "audit",
+      "command": "npm run audit:gate",
+      "exitCode": 0,
+      "log": "logs/audit.log"
+    },
+    {
+      "name": "starfield-lock",
+      "command": "node scripts/verify-starry-universe-lock.mjs",
+      "exitCode": 0,
+      "log": "logs/starfield-lock.log"
+    },
+    {
+      "name": "snow-motion",
+      "command": "node scripts/verify-snow-motion.mjs",
+      "exitCode": 0,
+      "log": "logs/snow-motion-fixed.log"
+    },
+    {
+      "name": "guestbook",
+      "command": "node scripts/verify-guestbook-local.mjs",
+      "exitCode": 0,
+      "log": "logs/guestbook.log"
+    },
+    {
+      "name": "gesture-ownership",
+      "command": "node scripts/verify-gesture-ownership-api.mjs",
+      "exitCode": 0,
+      "log": "logs/gesture-ownership.log"
+    },
+    {
+      "name": "lab-works",
+      "command": "node scripts/test-lab-works.mjs",
+      "exitCode": 0,
+      "log": "logs/lab-works.log"
+    },
+    {
+      "name": "upload-contract",
+      "command": "node scripts/test-cover-and-image-upload-fix.mjs",
+      "exitCode": 0,
+      "log": "logs/upload-contract.log"
+    },
+    {
+      "name": "export",
+      "command": "node scripts/verify-blog-performance.mjs dist",
+      "exitCode": 0,
+      "log": "logs/export-final.log"
+    },
+    {
+      "name": "pages",
+      "command": "node scripts/verify-pages-local.mjs http://127.0.0.1:8799 ../artifacts/wrangler-revalidation-20270101/api-final",
+      "exitCode": 0,
+      "log": "logs/pages-final.log"
+    },
+    {
+      "name": "browser-ui",
+      "command": ".\\node_modules\\.bin\\playwright.cmd test scripts/blog-smoothness.spec.mjs --workers=1 --reporter=line",
+      "exitCode": 0,
+      "log": "logs/interactions-shell.log"
+    },
+    {
+      "name": "background",
+      "command": "node scripts/verify-background-runtime.mjs http://127.0.0.1:8799 ../artifacts/wrangler-revalidation-20270101/background",
+      "exitCode": 0,
+      "log": "logs/background.log"
+    },
+    {
+      "name": "media",
+      "command": "node scripts/verify-media-delivery.mjs dist http://127.0.0.1:8799 ../artifacts/wrangler-revalidation-20270101/media",
+      "exitCode": 0,
+      "log": "logs/media.log"
+    },
+    {
+      "name": "performance",
+      "command": "node scripts/performance-audit.mjs measure --base http://127.0.0.1:8799 --version wrangler-final --runtime workerd --channel shell --runs 3 --wheel --routes /,/posts/readable-geek-interfaces/,/posts/content-formats-and-markup-mastery/ --out ../artifacts/wrangler-revalidation-20270101/performance",
+      "exitCode": 0,
+      "log": "logs/performance.log"
+    },
+    {
+      "name": "sky-first",
+      "command": "node scripts/verify-starry-universe-sky.mjs --base http://127.0.0.1:8799 --out ../artifacts/wrangler-revalidation-20270101/sky --tag final",
+      "exitCode": 1,
+      "log": "logs/sky.log"
+    },
+    {
+      "name": "sky-site-repeat",
+      "command": "node scripts/verify-starry-universe-sky.mjs --base http://127.0.0.1:8799 --out ../artifacts/wrangler-revalidation-20270101/sky-site-repeat --tag repeat --skip-harness",
+      "exitCode": 0,
+      "log": "logs/sky-site-repeat.log"
+    }
+  ],
+  "archived": [
+    {
+      "path": "source/verified-pilot/summary.json",
+      "sha256": "d8df93d32cbba54390436c4b963e0e9445348f31c0123bd6f0af589112cc4179"
+    },
+    {
+      "path": "source/verified-pilot/samples.ndjson",
+      "sha256": "cf40cf0c6988a3301c487632131b981d416672bdee9c811ba131e72437a88d37"
+    },
+    {
+      "path": "source/paired/summary.json",
+      "sha256": "12ef030350725433c802e6bd23244e34eec891c70f5896f4ae703e30d053c2e0"
+    },
+    {
+      "path": "source/image-file-scan.json",
+      "sha256": "ea8ebc13f135aeb1959755134d287f2815b28ab466c2e49d5efce22845f1dbd0"
+    },
+    {
+      "path": "source/verified-build.log",
+      "sha256": "03f5ef0f32154d900cbe375d820c085641a1fd2afdab94a02d9169533591bd71"
+    }
+  ],
+  "fingerprints": [
+    {
+      "path": "src/components/ThemeUniverse.tsx",
+      "sha256": "e25b0a652cd9221bcc306f2290cf3e0902194912898be0c3e95e1e36ffa8aba1"
+    },
+    {
+      "path": "functions/api/upload-image.ts",
+      "sha256": "b10e8f2cd253c7188682926784652cde338e1b82509bf27dd418fd43bae8efc8"
+    },
+    {
+      "path": "scripts/verify-pages-local.mjs",
+      "sha256": "16d94371e17eac8ac35031b9f97e617094741a2308f28719be7d8c047899a232"
+    },
+    {
+      "path": "scripts/blog-smoothness.spec.mjs",
+      "sha256": "d357c37de68def3f7065189d60417ffeb3d383c639b8ea4136d1c57e6452ceec"
+    },
+    {
+      "path": "scripts/verify-media-delivery.mjs",
+      "sha256": "43512e136256880eec4242028b96151b816f7ca880a8df9b7a0978d38d4c2991"
+    },
+    {
+      "path": "scripts/test-cover-and-image-upload-fix.mjs",
+      "sha256": "6ddc922007ebfe640608f931a1aeb41a17910596a3de2888927ae7ee23256ef7"
+    },
+    {
+      "path": "scripts/verify-starry-universe-sky.mjs",
+      "sha256": "1a5b38aaa2aa4824d800088de9aed58b0409fd3dddc0b263ae6860fbc1900bc4"
+    },
+    {
+      "path": "scripts/starry-universe.lock.json",
+      "sha256": "6fce7b51562198dc3811a8972796ffc410d6b7764dbce4f72ab71caed0c827fc"
+    },
+    {
+      "path": "package.json",
+      "sha256": "7e57ce77b6e136645c88b42ac801934a1a1d7dcc059db2310f02f45d890d38d2"
+    },
+    {
+      "path": "package-lock.json",
+      "sha256": "6415d5d0173988d38b7d0818623828b8cb0b658248bf081c11c996230afb8281"
+    },
+    {
+      "path": "wrangler.jsonc",
+      "sha256": "b00f950db7b7bc10e94a02305f2a1ad5c67d01e10da979ed0d8191e57a8951e1"
+    }
+  ],
+  "counts": {
+    "htmlRoutes": 429,
+    "apiChecks": 27,
+    "uiTests": 4,
+    "imagePages": 24,
+    "decodedImages": 68,
+    "visibleImageObservations": 812,
+    "imageFallbackCases": 4,
+    "performanceSamples": 18,
+    "maxCls": 0.010169401475189755,
+    "minimumFreeMemoryGB": 0.01
+  },
+  "starfield": {
+    "first": {
+      "total": 25,
+      "passed": 23,
+      "failed": 2
+    },
+    "retry": {
+      "total": 18,
+      "passed": 18,
+      "failed": 0
+    },
+    "firstFailedAssertions": [
+      {
+        "id": "homeDark.direction",
+        "desc": "homeDark：所有星都朝右上（左下→右上，三帧恒速轨迹），没有乱飞",
+        "pass": false,
+        "detail": {
+          "framesPerGap": 92.5,
+          "gapMs": 1500,
+          "tracked": 277,
+          "tracks": {
+            "左下→右上": 247,
+            "右下→左上": 2,
+            "左上→右下": 2,
+            "右上→左下": 3
+          },
+          "upRightRate": 0.892,
+          "upRightOverBestOther": 82.33,
+          "medianSlopeDyOverDx": 0.63,
+          "slopeSpread": {
+            "n": 247,
+            "min": 0.15,
+            "max": 1.69
+          }
+        }
+      },
+      {
+        "id": "homeLight.direction",
+        "desc": "homeLight：所有星都朝右上（左下→右上，三帧恒速轨迹），没有乱飞",
+        "pass": false,
+        "detail": {
+          "framesPerGap": 4.5,
+          "gapMs": 1500,
+          "tracked": 271,
+          "tracks": {
+            "左下→右上": 0,
+            "右下→左上": 0,
+            "左上→右下": 0,
+            "右上→左下": 0
+          },
+          "upRightRate": 0,
+          "upRightOverBestOther": null,
+          "medianSlopeDyOverDx": null,
+          "slopeSpread": null
+        }
+      }
+    ]
+  },
+  "externalServices": {
+    "stripeCharge": "UNVERIFIED",
+    "telegramDelivery": "UNVERIFIED",
+    "externalImageStorage": "UNVERIFIED",
+    "providerAiGeneration": "UNVERIFIED",
+    "externalOAuthLogin": "UNVERIFIED",
+    "productionD1Migrations": "UNVERIFIED"
+  },
+  "performance": [
+    {
+      "version": "wrangler-final",
+      "profile": "desktop",
+      "route": "/",
+      "n": 3,
+      "fcp": 812,
+      "lcp": 812,
+      "imagesReady": 812,
+      "load": 1194.6,
+      "transferKB": 1078.91,
+      "cls": 0,
+      "scrollFps": 50.56,
+      "scrollP95": 33.4,
+      "scrollMax": 50.100000000000364,
+      "nativeScrollFps": 54,
+      "nativeScrollP95": 33.3,
+      "searchOpenMs": 67.7,
+      "searchResultsMs": 41.9,
+      "eventLatencyMax": 0,
+      "hostBusyPercent": 64.47,
+      "failedRequests": 0,
+      "pageErrors": 0
+    },
+    {
+      "version": "wrangler-final",
+      "profile": "desktop",
+      "route": "/posts/readable-geek-interfaces/",
+      "n": 3,
+      "fcp": 560,
+      "lcp": 560,
+      "imagesReady": 560,
+      "load": 1466.3,
+      "transferKB": 1356.97,
+      "cls": 0,
+      "scrollFps": 41.48,
+      "scrollP95": 33.4,
+      "scrollMax": 2666.5999999999995,
+      "nativeScrollFps": 43.06,
+      "nativeScrollP95": 33.4,
+      "searchOpenMs": null,
+      "searchResultsMs": null,
+      "eventLatencyMax": 0,
+      "hostBusyPercent": 73.07,
+      "failedRequests": 0,
+      "pageErrors": 0
+    },
+    {
+      "version": "wrangler-final",
+      "profile": "desktop",
+      "route": "/posts/content-formats-and-markup-mastery/",
+      "n": 3,
+      "fcp": 476,
+      "lcp": 932,
+      "imagesReady": 476,
+      "load": 1775.9,
+      "transferKB": 1143.22,
+      "cls": 0,
+      "scrollFps": 50.56,
+      "scrollP95": 33.4,
+      "scrollMax": 50.100000000000364,
+      "nativeScrollFps": 53.58,
+      "nativeScrollP95": 33.3,
+      "searchOpenMs": null,
+      "searchResultsMs": null,
+      "eventLatencyMax": 0,
+      "hostBusyPercent": 59.11,
+      "failedRequests": 0,
+      "pageErrors": 0
+    },
+    {
+      "version": "wrangler-final",
+      "profile": "mobile",
+      "route": "/",
+      "n": 3,
+      "fcp": 1252,
+      "lcp": 1552,
+      "imagesReady": 1552,
+      "load": 2898.7,
+      "transferKB": 1050.83,
+      "cls": 0,
+      "scrollFps": 58.07,
+      "scrollP95": 16.8,
+      "scrollMax": 100,
+      "nativeScrollFps": 58.58,
+      "nativeScrollP95": 16.7,
+      "searchOpenMs": null,
+      "searchResultsMs": null,
+      "eventLatencyMax": 0,
+      "hostBusyPercent": 73.42,
+      "failedRequests": 0,
+      "pageErrors": 0
+    },
+    {
+      "version": "wrangler-final",
+      "profile": "mobile",
+      "route": "/posts/readable-geek-interfaces/",
+      "n": 3,
+      "fcp": 1392,
+      "lcp": 1392,
+      "imagesReady": 1392,
+      "load": 4450.1,
+      "transferKB": 1095.8,
+      "cls": 0,
+      "scrollFps": 36.29,
+      "scrollP95": 50,
+      "scrollMax": 1333.1999999999998,
+      "nativeScrollFps": 47.44,
+      "nativeScrollP95": 50,
+      "searchOpenMs": null,
+      "searchResultsMs": null,
+      "eventLatencyMax": 0,
+      "hostBusyPercent": 85.99,
+      "failedRequests": 0,
+      "pageErrors": 0
+    },
+    {
+      "version": "wrangler-final",
+      "profile": "mobile",
+      "route": "/posts/content-formats-and-markup-mastery/",
+      "n": 3,
+      "fcp": 952,
+      "lcp": 2020,
+      "imagesReady": 952,
+      "load": 9992.7,
+      "transferKB": 1123.99,
+      "cls": 0,
+      "scrollFps": 28.39,
+      "scrollP95": 50.1,
+      "scrollMax": 3866.6000000000004,
+      "nativeScrollFps": 40.22,
+      "nativeScrollP95": 50,
+      "searchOpenMs": null,
+      "searchResultsMs": null,
+      "eventLatencyMax": 0,
+      "hostBusyPercent": 83.66,
+      "failedRequests": 0,
+      "pageErrors": 0
+    }
+  ]
+}

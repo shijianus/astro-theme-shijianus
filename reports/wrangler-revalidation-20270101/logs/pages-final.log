@@ -1,0 +1,28 @@
+PASS GET /api/gestures?id=pinned_welcome_official&trackView=0
+PASS GET /api/comments?slug=guestbook&sort=new
+PASS GET /api/gestures?id=missing_acceptance_thread&trackView=0
+PASS GET /api/auth/config
+PASS GET /api/upload-image
+PASS POST /api/upload-image
+PASS Valid image upload honestly reports the unconfigured host
+PASS GET /api/ai-summary
+PASS POST /api/ai-summary
+PASS POST /api/ai-summary
+PASS Unconfigured AI returns an explicit unavailable response
+PASS GET /api/forms/submit
+PASS POST /api/forms/submit
+PASS POST /api/forms/submit
+PASS Form reports real D1 persistence and unavailable notification honestly
+PASS POST /api/comments
+PASS GET /api/comments?slug=local-acceptance
+PASS Published comment can be read back from D1
+PASS GET /api/lab-works
+PASS POST /api/lab-works
+PASS GET /api/lab-works?id=660ef15b-1599-4064-85ce-953830cd6fec
+PASS GET /api/lab-works
+PASS Lab scene survives independent write, detail and list requests
+PASS POST /api/lab-works
+PASS POST /api/create-payment-intent
+PASS Lab CORS preflight and cross-origin rejection
+PASS Every exported HTML route served by real Pages Functions with security headers
+Exit Code: 0

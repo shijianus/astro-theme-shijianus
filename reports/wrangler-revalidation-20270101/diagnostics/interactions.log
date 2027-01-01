@@ -1,0 +1,89 @@
+
+Running 4 tests using 1 worker
+
+
+
+(node:153348) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[1/4] scripts\blog-smoothness.spec.mjs:55:3 › reading and scrolling 1440
+  1) scripts\blog-smoothness.spec.mjs:55:3 › reading and scrolling 1440 ────────────────────────────
+
+    Error: browserType.launch: Executable doesn't exist at C:\Users\Smart Kevin\AppData\Local\ms-playwright\chromium-1243\chrome-win64\chrome.exe
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results\scripts-blog-smoothness-reading-and-scrolling-1440\error-context.md
+
+
+
+(node:99504) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[2/4] scripts\blog-smoothness.spec.mjs:55:3 › reading and scrolling 390
+  2) scripts\blog-smoothness.spec.mjs:55:3 › reading and scrolling 390 ─────────────────────────────
+
+    Error: browserType.launch: Executable doesn't exist at C:\Users\Smart Kevin\AppData\Local\ms-playwright\chromium-1243\chrome-win64\chrome.exe
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results\scripts-blog-smoothness-reading-and-scrolling-390\error-context.md
+
+
+
+(node:128828) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[3/4] scripts\blog-smoothness.spec.mjs:100:1 › first use of dialogs, keyboard search and article translations
+  3) scripts\blog-smoothness.spec.mjs:100:1 › first use of dialogs, keyboard search and article translations 
+
+    Error: browserType.launch: Executable doesn't exist at C:\Users\Smart Kevin\AppData\Local\ms-playwright\chromium-1243\chrome-win64\chrome.exe
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results\scripts-blog-smoothness-fi-bb7e0-ch-and-article-translations\error-context.md
+
+
+(node:113020) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[4/4] scripts\blog-smoothness.spec.mjs:141:1 › Lab studio search, bookmarks and local scene survive reload
+  4) scripts\blog-smoothness.spec.mjs:141:1 › Lab studio search, bookmarks and local scene survive reload 
+
+    Error: browserType.launch: Executable doesn't exist at C:\Users\Smart Kevin\AppData\Local\ms-playwright\chromium-1243\chrome-win64\chrome.exe
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results\scripts-blog-smoothness-La-b6f31--local-scene-survive-reload\error-context.md
+
+
+  4 failed
+    scripts\blog-smoothness.spec.mjs:55:3 › reading and scrolling 1440 ─────────────────────────────
+    scripts\blog-smoothness.spec.mjs:55:3 › reading and scrolling 390 ──────────────────────────────
+    scripts\blog-smoothness.spec.mjs:100:1 › first use of dialogs, keyboard search and article translations 
+    scripts\blog-smoothness.spec.mjs:141:1 › Lab studio search, bookmarks and local scene survive reload 
+Exit Code: 1

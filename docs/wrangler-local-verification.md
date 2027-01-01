@@ -38,6 +38,7 @@ node scripts/verify-snow-motion.mjs
 node scripts/verify-guestbook-local.mjs
 node scripts/verify-gesture-ownership-api.mjs
 node scripts/test-lab-works.mjs
+node scripts/test-cover-and-image-upload-fix.mjs
 node scripts/verify-blog-performance.mjs dist
 npm run test:pages:local -- http://127.0.0.1:8799
 $env:BLOG_TEST_PORT='8799'

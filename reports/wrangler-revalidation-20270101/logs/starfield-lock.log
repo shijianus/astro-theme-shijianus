@@ -1,0 +1,10 @@
+🔒 深空星海背景冻结校验通过
+   ✓ engine               src/lib/starry-universe.ts       整个文件 = 基线 blob d9c465a
+   ✓ guestbook-ambient    src/lib/guestbook-ambient.ts     整个文件 = 基线 blob d32ec67
+   ✓ css-sky-and-canvas   src/styles/global.css            第 337-366 行
+   ✓ layout-canvas        src/components/StarryUniverse.astro 第 2-6 行
+   ✓ layout-engine-wiring src/components/StarryUniverse.astro 第 7-21 行
+   ✓ anzhiyu-reference    scripts/dark_universe.js         整个文件 = 基线 blob fda0650
+   ✓ 触点扫描：src/ 内除登记文件外，没有任何针对星空画布 / 天空容器的引用
+   基线：HEAD（安知鱼原版算法逐式对齐（站长 2026-12-26 指令）：暗色星空与安知鱼博客 hexo.anheyu.com 加载的 dark.js 一致 —— 每颗星 dx∈[0.15,0.4]、dy∈[-0.3,-0.05] 各自角度朝右上，随机位置淡入 / 右侧 1/4 淡出 / 飞出重生，巨星 3%、重生时 10% 流星（30 阶拖尾），密度 0.216×宽度；没有鼠标交互；画布层级与安知鱼一致（z-index: 1，内容之上））
+Exit Code: 0

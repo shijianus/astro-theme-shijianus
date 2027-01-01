@@ -1,0 +1,15 @@
+=== Running SEC-08 & SEC-12 Verification Tests ===
+
+1. Testing SEC-08: Music Cover Open Redirect Prevention...
+  [PASS] 1a: isAllowedCoverUrl whitelist correctly filters domains.
+  [PASS] 1b: Arbitrary external URL redirect attempt blocked with 400 Bad Request.
+  [PASS] 1c: Trusted music CDN cover URL successfully redirected with 302.
+
+2. Testing SEC-12: Image Upload MIME Whitelist & Secret Isolation...
+  [PASS] 2a: Non-whitelisted image MIME type strictly rejected with 400.
+  [PASS] 2b: Missing credentials safely returns 503 without leaking fallback secrets.
+  [PASS] 2c: Development reports missing credentials without a fabricated upload.
+
+=== All SEC-08 & SEC-12 Verification Tests Passed Successfully! ===
+
+Exit Code: 0

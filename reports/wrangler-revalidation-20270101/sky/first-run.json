@@ -1,0 +1,1466 @@
+{
+  "generatedAt": "2027-01-01T13:25:31.695Z",
+  "base": "http://127.0.0.1:8799",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "thresholds": {
+    "FAINT": 6,
+    "BRIGHT": 96,
+    "MIN_STARS_PER_CELL_STEADY": 1,
+    "MIN_STARS_PER_CELL_LIVE": 1,
+    "SAME_AS_ANZHIYU": {
+      "minUpRightRate": 0.9,
+      "minUpRightOverOther": 5,
+      "medianSlopeDelta": 0.08,
+      "slopeMinBelow": 0.35,
+      "slopeMaxAbove": 1.2,
+      "starRatio": [
+        0.7,
+        1.4
+      ],
+      "meteorRateRatio": [
+        0.5,
+        2
+      ]
+    },
+    "SNAPSHOTS": 20,
+    "SNAP_GAP": 3000,
+    "SITE_MIN_FRAMES": 300
+  },
+  "settleSeconds": 30,
+  "steadySeconds": 120,
+  "assertions": [
+    {
+      "id": "harness.complete",
+      "desc": "当前版：完整星空，稳态下 6×4 分区每格都有星（含右上角）",
+      "pass": true,
+      "detail": {
+        "minCellStarsAvg": 2.4,
+        "stars": {
+          "all": 304,
+          "bright": 156
+        },
+        "cells": [
+          [
+            3.8,
+            13.3,
+            18.4,
+            20.6,
+            27.3,
+            21.3
+          ],
+          [
+            3,
+            9.9,
+            15.5,
+            21,
+            24.3,
+            17.8
+          ],
+          [
+            3.3,
+            9.9,
+            14.2,
+            17.3,
+            16.9,
+            12.9
+          ],
+          [
+            2.4,
+            6.3,
+            7.7,
+            5.8,
+            6.2,
+            4.8
+          ]
+        ]
+      }
+    },
+    {
+      "id": "harness.direction",
+      "desc": "当前版：所有星都朝右上（三帧恒速轨迹），没有乱飞 —— 全程有鼠标来回划过也不散开",
+      "pass": true,
+      "detail": {
+        "framesPerGap": 95,
+        "gapMs": 1500,
+        "tracked": 257,
+        "tracks": {
+          "左下→右上": 236,
+          "右下→左上": 4,
+          "左上→右下": 1,
+          "右上→左下": 6
+        },
+        "upRightRate": 0.918,
+        "upRightOverBestOther": 39.33,
+        "medianSlopeDyOverDx": 0.61,
+        "slopeSpread": {
+          "n": 236,
+          "min": 0.14,
+          "max": 1.78
+        }
+      }
+    },
+    {
+      "id": "anzhiyu.control",
+      "desc": "对照组自检：安知鱼原版 dark.js 在同一仪器下星与流星全部朝右上",
+      "pass": true,
+      "detail": {
+        "direction": {
+          "framesPerGap": 97.5,
+          "gapMs": 1500,
+          "tracked": 266,
+          "tracks": {
+            "左下→右上": 246,
+            "右下→左上": 3,
+            "左上→右下": 6,
+            "右上→左下": 2
+          },
+          "upRightRate": 0.925,
+          "upRightOverBestOther": 41,
+          "medianSlopeDyOverDx": 0.61,
+          "slopeSpread": {
+            "n": 246,
+            "min": 0.14,
+            "max": 1.97
+          }
+        },
+        "meteors": {
+          "frames": 11656,
+          "spawns": 194,
+          "per3600Frames": 59.9,
+          "concurrentAvg": 1.46,
+          "concurrentMax": 8,
+          "upRightShare": 0.999,
+          "medianAngleDeg": 45.1,
+          "durationFramesAvg": 88
+        }
+      }
+    },
+    {
+      "id": "harness.sameAsAnzhiyu",
+      "desc": "与安知鱼一致：每颗星仰角各不相同（中位仰角、仰角范围一致）、星点越往右上越密（右上最密、左下最稀）、可见星数同一量级",
+      "pass": true,
+      "detail": {
+        "medianSlopeDyOverDx": {
+          "anzhiyu": 0.61,
+          "restored": 0.61
+        },
+        "slopeRange": {
+          "anzhiyu": {
+            "n": 246,
+            "min": 0.14,
+            "max": 1.97
+          },
+          "restored": {
+            "n": 236,
+            "min": 0.14,
+            "max": 1.78
+          }
+        },
+        "quadrantShare": {
+          "anzhiyu": {
+            "BL": 0.129,
+            "TL": 0.218,
+            "BR": 0.208,
+            "TR": 0.446
+          },
+          "restored": {
+            "BL": 0.145,
+            "TL": 0.211,
+            "BR": 0.211,
+            "TR": 0.434
+          }
+        },
+        "stars": {
+          "anzhiyu": {
+            "all": 302,
+            "bright": 156
+          },
+          "restored": {
+            "all": 304,
+            "bright": 156
+          },
+          "ratio": 1.01
+        },
+        "sparsestCell": {
+          "anzhiyu": 2.8,
+          "restored": 2.4
+        }
+      }
+    },
+    {
+      "id": "harness.meteors",
+      "desc": "与安知鱼一致：流星出现频率、同屏数量同一量级，且全部朝右上划过（实景截图 *-meteor.png）",
+      "pass": true,
+      "detail": {
+        "per3600Frames": {
+          "anzhiyu": 59.9,
+          "restored": 61.2,
+          "ratio": 1.02
+        },
+        "concurrentAvg": {
+          "anzhiyu": 1.46,
+          "restored": 1.7
+        },
+        "concurrentMax": {
+          "anzhiyu": 8,
+          "restored": 7
+        },
+        "durationFramesAvg": {
+          "anzhiyu": 88,
+          "restored": 100
+        },
+        "upRightShare": {
+          "anzhiyu": 0.999,
+          "restored": 0.998
+        },
+        "medianAngleDeg": {
+          "anzhiyu": 45.1,
+          "restored": 44.8
+        }
+      }
+    },
+    {
+      "id": "hidpi.complete",
+      "desc": "当前版 @2x：画布铺满视口，稳态下 6×4 分区每格都有星",
+      "pass": true,
+      "detail": {
+        "canvas": "2880x1800",
+        "minCellStarsAvg": 1.7
+      }
+    },
+    {
+      "id": "hidpi.direction",
+      "desc": "当前版 @2x：星流方向同为左下→右上",
+      "pass": true,
+      "detail": {
+        "framesPerGap": 96,
+        "gapMs": 1500,
+        "tracked": 103,
+        "tracks": {
+          "左下→右上": 97,
+          "右下→左上": 1,
+          "左上→右下": 3,
+          "右上→左下": 0
+        },
+        "upRightRate": 0.942,
+        "upRightOverBestOther": 32.33,
+        "medianSlopeDyOverDx": 0.55,
+        "slopeSpread": {
+          "n": 97,
+          "min": 0.14,
+          "max": 1.68
+        }
+      }
+    },
+    {
+      "id": "default.hidden",
+      "desc": "首页默认态：浅色 + 冬日雪境，星空画布隐藏",
+      "pass": true,
+      "detail": {
+        "theme": "light",
+        "background": "snow",
+        "display": "block",
+        "opacity": "0",
+        "zIndex": "1",
+        "inline": "",
+        "canvasPx": "1440x900",
+        "viewport": "1440x900@1",
+        "bottomLeftNebula": false
+      }
+    },
+    {
+      "id": "homeDark.visible",
+      "desc": "homeDark：#universe 画布可见（opacity≈1，z-index=1 位于内容之上，与安知鱼层级一致），天空为深空渐变、无星团辉光",
+      "pass": true,
+      "detail": {
+        "theme": "dark",
+        "background": "universe",
+        "source": "auto",
+        "display": "block",
+        "opacity": "1",
+        "zIndex": "1",
+        "inline": "",
+        "canvasPx": "1440x900",
+        "viewport": "1440x900@1",
+        "bottomLeftNebula": false
+      }
+    },
+    {
+      "id": "homeDark.complete",
+      "desc": "homeDark：完整星空，真实页面上 6×4 分区每格都有星",
+      "pass": true,
+      "detail": {
+        "minCellStars": 1,
+        "stars": {
+          "all": 311,
+          "bright": 126
+        },
+        "cells": [
+          [
+            11,
+            10,
+            16,
+            14,
+            20,
+            20
+          ],
+          [
+            9,
+            21,
+            12,
+            15,
+            24,
+            17
+          ],
+          [
+            4,
+            11,
+            13,
+            13,
+            11,
+            16
+          ],
+          [
+            1,
+            11,
+            8,
+            7,
+            6,
+            21
+          ]
+        ]
+      }
+    },
+    {
+      "id": "homeDark.direction",
+      "desc": "homeDark：所有星都朝右上（左下→右上，三帧恒速轨迹），没有乱飞",
+      "pass": false,
+      "detail": {
+        "framesPerGap": 92.5,
+        "gapMs": 1500,
+        "tracked": 277,
+        "tracks": {
+          "左下→右上": 247,
+          "右下→左上": 2,
+          "左上→右下": 2,
+          "右上→左下": 3
+        },
+        "upRightRate": 0.892,
+        "upRightOverBestOther": 82.33,
+        "medianSlopeDyOverDx": 0.63,
+        "slopeSpread": {
+          "n": 247,
+          "min": 0.15,
+          "max": 1.69
+        }
+      }
+    },
+    {
+      "id": "homeDark.onScreen",
+      "desc": "homeDark：真实页面截图里看得到星点（隐藏画布后消失、恢复后复现的像素）",
+      "pass": true,
+      "detail": {
+        "vanished": 1413,
+        "restored": 1413,
+        "unstable": 0,
+        "canvasLit": 1262,
+        "visibleShare": 1.12
+      }
+    },
+    {
+      "id": "homeDark.meteor",
+      "desc": "homeDark：真实页面上能看到流星朝右上划过（截图 *-meteor.png）",
+      "pass": true,
+      "detail": {
+        "frames": 929,
+        "spawns": 11,
+        "per3600Frames": 42.7,
+        "concurrentAvg": 1.11,
+        "concurrentMax": 4,
+        "upRightShare": 1,
+        "medianAngleDeg": 46.6,
+        "durationFramesAvg": 94
+      }
+    },
+    {
+      "id": "postDark.visible",
+      "desc": "postDark：#universe 画布可见（opacity≈1，z-index=1 位于内容之上，与安知鱼层级一致），天空为深空渐变、无星团辉光",
+      "pass": true,
+      "detail": {
+        "theme": "dark",
+        "background": "universe",
+        "source": "auto",
+        "display": "block",
+        "opacity": "1",
+        "zIndex": "1",
+        "inline": "",
+        "canvasPx": "1440x900",
+        "viewport": "1440x900@1",
+        "bottomLeftNebula": false
+      }
+    },
+    {
+      "id": "postDark.complete",
+      "desc": "postDark：完整星空，真实页面上 6×4 分区每格都有星",
+      "pass": true,
+      "detail": {
+        "minCellStars": 3,
+        "stars": {
+          "all": 308,
+          "bright": 139
+        },
+        "cells": [
+          [
+            6,
+            16,
+            14,
+            14,
+            9,
+            12
+          ],
+          [
+            8,
+            10,
+            20,
+            21,
+            16,
+            21
+          ],
+          [
+            8,
+            17,
+            17,
+            11,
+            11,
+            19
+          ],
+          [
+            3,
+            9,
+            10,
+            20,
+            11,
+            5
+          ]
+        ]
+      }
+    },
+    {
+      "id": "postDark.direction",
+      "desc": "postDark：所有星都朝右上（左下→右上，三帧恒速轨迹），没有乱飞",
+      "pass": true,
+      "detail": {
+        "framesPerGap": 83,
+        "gapMs": 1500,
+        "tracked": 274,
+        "tracks": {
+          "左下→右上": 262,
+          "右下→左上": 1,
+          "左上→右下": 1,
+          "右上→左下": 0
+        },
+        "upRightRate": 0.956,
+        "upRightOverBestOther": 262,
+        "medianSlopeDyOverDx": 0.63,
+        "slopeSpread": {
+          "n": 262,
+          "min": 0.14,
+          "max": 1.85
+        }
+      }
+    },
+    {
+      "id": "postDark.onScreen",
+      "desc": "postDark：真实页面截图里看得到星点（隐藏画布后消失、恢复后复现的像素）",
+      "pass": true,
+      "detail": {
+        "vanished": 6748,
+        "restored": 1891,
+        "unstable": 4857,
+        "canvasLit": 1312,
+        "visibleShare": 1.44
+      }
+    },
+    {
+      "id": "postDark.meteor",
+      "desc": "postDark：真实页面上能看到流星朝右上划过（截图 *-meteor.png）",
+      "pass": true,
+      "detail": {
+        "frames": 949,
+        "spawns": 15,
+        "per3600Frames": 57,
+        "concurrentAvg": 1.18,
+        "concurrentMax": 4,
+        "upRightShare": 1,
+        "medianAngleDeg": 42,
+        "durationFramesAvg": 75
+      }
+    },
+    {
+      "id": "homeLight.visible",
+      "desc": "homeLight：#universe 画布可见（opacity≈1，z-index=1 位于内容之上，与安知鱼层级一致），天空为深空渐变、无星团辉光",
+      "pass": true,
+      "detail": {
+        "theme": "light",
+        "background": "universe",
+        "source": "manual",
+        "display": "block",
+        "opacity": "1",
+        "zIndex": "1",
+        "inline": "",
+        "canvasPx": "1440x900",
+        "viewport": "1440x900@1",
+        "bottomLeftNebula": false
+      }
+    },
+    {
+      "id": "homeLight.complete",
+      "desc": "homeLight：完整星空，真实页面上 6×4 分区每格都有星",
+      "pass": true,
+      "detail": {
+        "minCellStars": 4,
+        "stars": {
+          "all": 307,
+          "bright": 144
+        },
+        "cells": [
+          [
+            6,
+            16,
+            13,
+            20,
+            24,
+            16
+          ],
+          [
+            13,
+            14,
+            22,
+            16,
+            11,
+            7
+          ],
+          [
+            4,
+            15,
+            11,
+            17,
+            16,
+            20
+          ],
+          [
+            5,
+            9,
+            5,
+            6,
+            9,
+            12
+          ]
+        ]
+      }
+    },
+    {
+      "id": "homeLight.direction",
+      "desc": "homeLight：所有星都朝右上（左下→右上，三帧恒速轨迹），没有乱飞",
+      "pass": false,
+      "detail": {
+        "framesPerGap": 4.5,
+        "gapMs": 1500,
+        "tracked": 271,
+        "tracks": {
+          "左下→右上": 0,
+          "右下→左上": 0,
+          "左上→右下": 0,
+          "右上→左下": 0
+        },
+        "upRightRate": 0,
+        "upRightOverBestOther": null,
+        "medianSlopeDyOverDx": null,
+        "slopeSpread": null
+      }
+    },
+    {
+      "id": "homeLight.onScreen",
+      "desc": "homeLight：真实页面截图里看得到星点（隐藏画布后消失、恢复后复现的像素）",
+      "pass": true,
+      "detail": {
+        "vanished": 1167,
+        "restored": 1167,
+        "unstable": 0,
+        "canvasLit": 1303,
+        "visibleShare": 0.9
+      }
+    },
+    {
+      "id": "homeLight.meteor",
+      "desc": "homeLight：真实页面上能看到流星朝右上划过（截图 *-meteor.png）",
+      "pass": true,
+      "detail": {
+        "frames": 815,
+        "spawns": 9,
+        "per3600Frames": 39.8,
+        "concurrentAvg": 0.69,
+        "concurrentMax": 2,
+        "upRightShare": 0.997,
+        "medianAngleDeg": 42.5,
+        "durationFramesAvg": 62
+      }
+    },
+    {
+      "id": "guestbook.canvas",
+      "desc": "留言板：星空由画布引擎绘制并在持续运行（内容之上），独立层在星海模式下不生成 DOM 星点",
+      "pass": true,
+      "detail": {
+        "theme": "dark",
+        "background": "universe",
+        "ambientDots": 0,
+        "canvasOpacity": "1",
+        "canvasZIndex": "1",
+        "engineFramesIn2500ms": 130,
+        "sky": {
+          "canvas": "1440x900",
+          "stars": {
+            "all": 308,
+            "bright": 2
+          },
+          "minCellStars": 6,
+          "cellsBelowMin": 0,
+          "minCellBright": 0,
+          "cellsAll": [
+            [
+              7,
+              11,
+              10,
+              15,
+              15,
+              12
+            ],
+            [
+              11,
+              17,
+              20,
+              13,
+              13,
+              12
+            ],
+            [
+              12,
+              15,
+              19,
+              11,
+              10,
+              15
+            ],
+            [
+              6,
+              15,
+              12,
+              13,
+              11,
+              13
+            ]
+          ],
+          "quadsAll": {
+            "BL": 79,
+            "TL": 76,
+            "BR": 73,
+            "TR": 80
+          }
+        }
+      }
+    },
+    {
+      "id": "default.restored",
+      "desc": "清除偏好后回到浅色雪境，星空画布隐藏",
+      "pass": true,
+      "detail": {
+        "theme": "light",
+        "background": "snow",
+        "source": "auto",
+        "display": "block",
+        "opacity": "0",
+        "zIndex": "1",
+        "inline": "",
+        "canvasPx": "1440x900",
+        "viewport": "1440x900@1",
+        "bottomLeftNebula": false
+      }
+    }
+  ],
+  "site": {
+    "toggleHow": "真实点击",
+    "homeDark": {
+      "frames": 308,
+      "fps": 60,
+      "facts": {
+        "theme": "dark",
+        "background": "universe",
+        "source": "auto",
+        "display": "block",
+        "opacity": "1",
+        "zIndex": "1",
+        "inline": "",
+        "canvasPx": "1440x900",
+        "viewport": "1440x900@1",
+        "bottomLeftNebula": false
+      },
+      "live": {
+        "canvas": "1440x900",
+        "stars": {
+          "all": 311,
+          "bright": 126
+        },
+        "minCellStars": 1,
+        "cellsBelowMin": 0,
+        "minCellBright": 0,
+        "cellsAll": [
+          [
+            11,
+            10,
+            16,
+            14,
+            20,
+            20
+          ],
+          [
+            9,
+            21,
+            12,
+            15,
+            24,
+            17
+          ],
+          [
+            4,
+            11,
+            13,
+            13,
+            11,
+            16
+          ],
+          [
+            1,
+            11,
+            8,
+            7,
+            6,
+            21
+          ]
+        ],
+        "quadsAll": {
+          "BL": 48,
+          "TL": 79,
+          "BR": 74,
+          "TR": 110
+        }
+      },
+      "direction": {
+        "framesPerGap": 92.5,
+        "gapMs": 1500,
+        "tracked": 277,
+        "tracks": {
+          "左下→右上": 247,
+          "右下→左上": 2,
+          "左上→右下": 2,
+          "右上→左下": 3
+        },
+        "upRightRate": 0.892,
+        "upRightOverBestOther": 82.33,
+        "medianSlopeDyOverDx": 0.63,
+        "slopeSpread": {
+          "n": 247,
+          "min": 0.15,
+          "max": 1.69
+        }
+      },
+      "onScreen": {
+        "vanished": 1413,
+        "restored": 1413,
+        "unstable": 0,
+        "canvasLit": 1262,
+        "visibleShare": 1.12
+      },
+      "meteors": {
+        "frames": 929,
+        "spawns": 11,
+        "per3600Frames": 42.7,
+        "concurrentAvg": 1.11,
+        "concurrentMax": 4,
+        "upRightShare": 1,
+        "medianAngleDeg": 46.6,
+        "durationFramesAvg": 94
+      },
+      "meteorShot": true
+    },
+    "postDark": {
+      "frames": 353,
+      "fps": 61,
+      "facts": {
+        "theme": "dark",
+        "background": "universe",
+        "source": "auto",
+        "display": "block",
+        "opacity": "1",
+        "zIndex": "1",
+        "inline": "",
+        "canvasPx": "1440x900",
+        "viewport": "1440x900@1",
+        "bottomLeftNebula": false
+      },
+      "live": {
+        "canvas": "1440x900",
+        "stars": {
+          "all": 308,
+          "bright": 139
+        },
+        "minCellStars": 3,
+        "cellsBelowMin": 0,
+        "minCellBright": 0,
+        "cellsAll": [
+          [
+            6,
+            16,
+            14,
+            14,
+            9,
+            12
+          ],
+          [
+            8,
+            10,
+            20,
+            21,
+            16,
+            21
+          ],
+          [
+            8,
+            17,
+            17,
+            11,
+            11,
+            19
+          ],
+          [
+            3,
+            9,
+            10,
+            20,
+            11,
+            5
+          ]
+        ],
+        "quadsAll": {
+          "BL": 64,
+          "TL": 74,
+          "BR": 77,
+          "TR": 93
+        }
+      },
+      "direction": {
+        "framesPerGap": 83,
+        "gapMs": 1500,
+        "tracked": 274,
+        "tracks": {
+          "左下→右上": 262,
+          "右下→左上": 1,
+          "左上→右下": 1,
+          "右上→左下": 0
+        },
+        "upRightRate": 0.956,
+        "upRightOverBestOther": 262,
+        "medianSlopeDyOverDx": 0.63,
+        "slopeSpread": {
+          "n": 262,
+          "min": 0.14,
+          "max": 1.85
+        }
+      },
+      "onScreen": {
+        "vanished": 6748,
+        "restored": 1891,
+        "unstable": 4857,
+        "canvasLit": 1312,
+        "visibleShare": 1.44
+      },
+      "meteors": {
+        "frames": 949,
+        "spawns": 15,
+        "per3600Frames": 57,
+        "concurrentAvg": 1.18,
+        "concurrentMax": 4,
+        "upRightShare": 1,
+        "medianAngleDeg": 42,
+        "durationFramesAvg": 75
+      },
+      "meteorShot": true
+    },
+    "homeLight": {
+      "frames": 332,
+      "fps": 52,
+      "facts": {
+        "theme": "light",
+        "background": "universe",
+        "source": "manual",
+        "display": "block",
+        "opacity": "1",
+        "zIndex": "1",
+        "inline": "",
+        "canvasPx": "1440x900",
+        "viewport": "1440x900@1",
+        "bottomLeftNebula": false
+      },
+      "live": {
+        "canvas": "1440x900",
+        "stars": {
+          "all": 307,
+          "bright": 144
+        },
+        "minCellStars": 4,
+        "cellsBelowMin": 0,
+        "minCellBright": 1,
+        "cellsAll": [
+          [
+            6,
+            16,
+            13,
+            20,
+            24,
+            16
+          ],
+          [
+            13,
+            14,
+            22,
+            16,
+            11,
+            7
+          ],
+          [
+            4,
+            15,
+            11,
+            17,
+            16,
+            20
+          ],
+          [
+            5,
+            9,
+            5,
+            6,
+            9,
+            12
+          ]
+        ],
+        "quadsAll": {
+          "BL": 49,
+          "TL": 84,
+          "BR": 80,
+          "TR": 94
+        }
+      },
+      "direction": {
+        "framesPerGap": 4.5,
+        "gapMs": 1500,
+        "tracked": 271,
+        "tracks": {
+          "左下→右上": 0,
+          "右下→左上": 0,
+          "左上→右下": 0,
+          "右上→左下": 0
+        },
+        "upRightRate": 0,
+        "upRightOverBestOther": null,
+        "medianSlopeDyOverDx": null,
+        "slopeSpread": null
+      },
+      "onScreen": {
+        "vanished": 1167,
+        "restored": 1167,
+        "unstable": 0,
+        "canvasLit": 1303,
+        "visibleShare": 0.9
+      },
+      "meteors": {
+        "frames": 815,
+        "spawns": 9,
+        "per3600Frames": 39.8,
+        "concurrentAvg": 0.69,
+        "concurrentMax": 2,
+        "upRightShare": 0.997,
+        "medianAngleDeg": 42.5,
+        "durationFramesAvg": 62
+      },
+      "meteorShot": true
+    },
+    "guestbook": {
+      "theme": "dark",
+      "background": "universe",
+      "ambientDots": 0,
+      "canvasOpacity": "1",
+      "canvasZIndex": "1",
+      "engineFramesIn2500ms": 130,
+      "sky": {
+        "canvas": "1440x900",
+        "stars": {
+          "all": 308,
+          "bright": 2
+        },
+        "minCellStars": 6,
+        "cellsBelowMin": 0,
+        "minCellBright": 0,
+        "cellsAll": [
+          [
+            7,
+            11,
+            10,
+            15,
+            15,
+            12
+          ],
+          [
+            11,
+            17,
+            20,
+            13,
+            13,
+            12
+          ],
+          [
+            12,
+            15,
+            19,
+            11,
+            10,
+            15
+          ],
+          [
+            6,
+            15,
+            12,
+            13,
+            11,
+            13
+          ]
+        ],
+        "quadsAll": {
+          "BL": 79,
+          "TL": 76,
+          "BR": 73,
+          "TR": 80
+        }
+      }
+    },
+    "backToDefault": {
+      "theme": "light",
+      "background": "snow",
+      "source": "auto",
+      "display": "block",
+      "opacity": "0",
+      "zIndex": "1",
+      "inline": "",
+      "canvasPx": "1440x900",
+      "viewport": "1440x900@1",
+      "bottomLeftNebula": false
+    }
+  },
+  "harness": {
+    "restored": {
+      "dpr": 1,
+      "atSettle": {
+        "canvas": "1440x900",
+        "stars": {
+          "all": 306,
+          "bright": 176
+        },
+        "minCellStars": 0,
+        "cellsBelowMin": 1,
+        "minCellBright": 0,
+        "cellsAll": [
+          [
+            3,
+            12,
+            20,
+            19,
+            27,
+            19
+          ],
+          [
+            0,
+            12,
+            22,
+            12,
+            25,
+            17
+          ],
+          [
+            4,
+            11,
+            17,
+            13,
+            17,
+            17
+          ],
+          [
+            2,
+            4,
+            6,
+            12,
+            10,
+            5
+          ]
+        ],
+        "quadsAll": {
+          "BL": 44,
+          "TL": 69,
+          "BR": 74,
+          "TR": 119
+        }
+      },
+      "steady": {
+        "snapshots": 20,
+        "stars": {
+          "all": 304,
+          "bright": 156
+        },
+        "minCellStarsAvg": 2.4,
+        "cellsBelowMin": 0,
+        "cells": [
+          [
+            3.8,
+            13.3,
+            18.4,
+            20.6,
+            27.3,
+            21.3
+          ],
+          [
+            3,
+            9.9,
+            15.5,
+            21,
+            24.3,
+            17.8
+          ],
+          [
+            3.3,
+            9.9,
+            14.2,
+            17.3,
+            16.9,
+            12.9
+          ],
+          [
+            2.4,
+            6.3,
+            7.7,
+            5.8,
+            6.2,
+            4.8
+          ]
+        ],
+        "quadsAll": {
+          "BL": 44,
+          "TL": 64,
+          "BR": 64,
+          "TR": 132
+        }
+      },
+      "direction": {
+        "framesPerGap": 95,
+        "gapMs": 1500,
+        "tracked": 257,
+        "tracks": {
+          "左下→右上": 236,
+          "右下→左上": 4,
+          "左上→右下": 1,
+          "右上→左下": 6
+        },
+        "upRightRate": 0.918,
+        "upRightOverBestOther": 39.33,
+        "medianSlopeDyOverDx": 0.61,
+        "slopeSpread": {
+          "n": 236,
+          "min": 0.14,
+          "max": 1.78
+        }
+      },
+      "meteors": {
+        "frames": 11644,
+        "spawns": 198,
+        "per3600Frames": 61.2,
+        "concurrentAvg": 1.7,
+        "concurrentMax": 7,
+        "upRightShare": 0.998,
+        "medianAngleDeg": 44.8,
+        "durationFramesAvg": 100
+      },
+      "meteorShot": true
+    },
+    "anzhiyu": {
+      "dpr": 1,
+      "atSettle": {
+        "canvas": "1440x900",
+        "stars": {
+          "all": 300,
+          "bright": 181
+        },
+        "minCellStars": 0,
+        "cellsBelowMin": 2,
+        "minCellBright": 0,
+        "cellsAll": [
+          [
+            0,
+            6,
+            15,
+            30,
+            25,
+            21
+          ],
+          [
+            2,
+            15,
+            21,
+            25,
+            24,
+            16
+          ],
+          [
+            4,
+            10,
+            12,
+            24,
+            11,
+            14
+          ],
+          [
+            0,
+            5,
+            4,
+            8,
+            3,
+            5
+          ]
+        ],
+        "quadsAll": {
+          "BL": 35,
+          "TL": 59,
+          "BR": 65,
+          "TR": 141
+        }
+      },
+      "steady": {
+        "snapshots": 20,
+        "stars": {
+          "all": 302,
+          "bright": 156
+        },
+        "minCellStarsAvg": 2.8,
+        "cellsBelowMin": 0,
+        "cells": [
+          [
+            4.1,
+            11.6,
+            17.9,
+            23.1,
+            29.6,
+            18.1
+          ],
+          [
+            3.4,
+            12,
+            16.8,
+            21.9,
+            23.4,
+            18.9
+          ],
+          [
+            3.3,
+            7.8,
+            14.3,
+            15.9,
+            18.5,
+            11
+          ],
+          [
+            2.8,
+            5.5,
+            5.3,
+            6.7,
+            4.8,
+            5.8
+          ]
+        ],
+        "quadsAll": {
+          "BL": 39,
+          "TL": 66,
+          "BR": 63,
+          "TR": 135
+        }
+      },
+      "direction": {
+        "framesPerGap": 97.5,
+        "gapMs": 1500,
+        "tracked": 266,
+        "tracks": {
+          "左下→右上": 246,
+          "右下→左上": 3,
+          "左上→右下": 6,
+          "右上→左下": 2
+        },
+        "upRightRate": 0.925,
+        "upRightOverBestOther": 41,
+        "medianSlopeDyOverDx": 0.61,
+        "slopeSpread": {
+          "n": 246,
+          "min": 0.14,
+          "max": 1.97
+        }
+      },
+      "meteors": {
+        "frames": 11656,
+        "spawns": 194,
+        "per3600Frames": 59.9,
+        "concurrentAvg": 1.46,
+        "concurrentMax": 8,
+        "upRightShare": 0.999,
+        "medianAngleDeg": 45.1,
+        "durationFramesAvg": 88
+      },
+      "meteorShot": true
+    },
+    "restored-hidpi": {
+      "dpr": 2,
+      "atSettle": {
+        "canvas": "2880x1800",
+        "stars": {
+          "all": 302,
+          "bright": 171
+        },
+        "minCellStars": 1,
+        "cellsBelowMin": 0,
+        "minCellBright": 0,
+        "cellsAll": [
+          [
+            1,
+            6,
+            22,
+            30,
+            22,
+            22
+          ],
+          [
+            4,
+            6,
+            15,
+            25,
+            32,
+            21
+          ],
+          [
+            4,
+            8,
+            13,
+            14,
+            17,
+            14
+          ],
+          [
+            5,
+            1,
+            3,
+            6,
+            7,
+            4
+          ]
+        ],
+        "quadsAll": {
+          "BL": 34,
+          "TL": 54,
+          "BR": 62,
+          "TR": 152
+        }
+      },
+      "steady": {
+        "snapshots": 20,
+        "stars": {
+          "all": 303,
+          "bright": 165
+        },
+        "minCellStarsAvg": 1.7,
+        "cellsBelowMin": 0,
+        "cells": [
+          [
+            3.5,
+            10.3,
+            18.5,
+            22.8,
+            27,
+            19.1
+          ],
+          [
+            4.8,
+            11.6,
+            16.4,
+            21.5,
+            25.4,
+            18.9
+          ],
+          [
+            1.8,
+            7.2,
+            13.6,
+            18.1,
+            18.9,
+            12.1
+          ],
+          [
+            1.7,
+            4.3,
+            6,
+            8.4,
+            7,
+            4.7
+          ]
+        ],
+        "quadsAll": {
+          "BL": 35,
+          "TL": 65,
+          "BR": 69,
+          "TR": 135
+        }
+      },
+      "direction": {
+        "framesPerGap": 96,
+        "gapMs": 1500,
+        "tracked": 103,
+        "tracks": {
+          "左下→右上": 97,
+          "右下→左上": 1,
+          "左上→右下": 3,
+          "右上→左下": 0
+        },
+        "upRightRate": 0.942,
+        "upRightOverBestOther": 32.33,
+        "medianSlopeDyOverDx": 0.55,
+        "slopeSpread": {
+          "n": 97,
+          "min": 0.14,
+          "max": 1.68
+        }
+      },
+      "meteors": null,
+      "meteorShot": false
+    }
+  },
+  "consoleErrors": [],
+  "summary": {
+    "total": 25,
+    "passed": 23,
+    "failed": 2
+  }
+}

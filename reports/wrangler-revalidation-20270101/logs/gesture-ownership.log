@@ -1,0 +1,5 @@
+D1: per-target caps 53/44, simultaneous last slot, short Gesture choice and automatic fallback passed
+PASS D1: 340 local requests {"200":216,"400":34,"403":80,"404":4,"409":6} | ownership, explicit reply/boost, legacy comments and publishMode, Boost binding, subscriptions, accounts, visitors, admin, per-thread limits
+memory: per-target caps 53/44, simultaneous last slot, short Gesture choice and automatic fallback passed
+PASS memory: 340 local requests {"200":216,"400":34,"403":80,"404":4,"409":6} | ownership, explicit reply/boost, legacy comments and publishMode, Boost binding, subscriptions, accounts, visitors, admin, per-thread limits
+Exit Code: 0
