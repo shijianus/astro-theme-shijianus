@@ -122,20 +122,8 @@ export async function onRequest(context: { request: Request; env: AppEnv }) {
 
     // Relay to Telegram-backed Image Host (img.epocanvas.com)
     const imageHostUrl = (env.IMAGE_HOST_URL || 'https://img.epocanvas.com').replace(/\/+$/, '');
-    const isDev = Boolean(env.IS_DEV || (typeof process !== 'undefined' && process.env?.NODE_ENV !== 'production'));
     const imageHostToken = env.IMAGE_HOST_TOKEN;
     if (!imageHostToken) {
-      if (isDev) {
-        return jsonResponse(request, env, {
-          ok: true,
-          code: 200,
-          url: 'https://img.epocanvas.com/file/dev-mock-image.png',
-          id: 'dev_mock_file',
-          name: imageFile.name,
-          size: imageFile.size,
-          type: mime,
-        });
-      }
       return jsonResponse(
         request,
         env,

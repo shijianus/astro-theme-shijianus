@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdirSync, readdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join, resolve, sep } from 'node:path';
 
 const base = process.argv[2] || 'http://127.0.0.1:8788';
@@ -34,6 +34,22 @@ try {
   assert.equal(auth.ok, true);
   await api('/api/upload-image', 405);
   await api('/api/upload-image', 400, {});
+  const upload = new FormData();
+  upload.append('file', new Blob([readFileSync(new URL('../public/favicon.png', import.meta.url))], { type: 'image/png' }), 'acceptance.png');
+  const uploadResponse = await fetch(base + '/api/upload-image', { method: 'POST', body: upload,
+    headers: { origin: url.origin }, signal: AbortSignal.timeout(30000) });
+  assert.equal(uploadResponse.status, 503, 'Unconfigured image host must not report a successful upload');
+  const uploadBody = await uploadResponse.json();
+  assert.equal(uploadBody.ok, false);
+  assert.equal(uploadBody.url, undefined, 'No invented image URL may be returned');
+  record('Valid image upload honestly reports the unconfigured host', { status: uploadResponse.status });
+  await api('/api/ai-summary', 405);
+  await api('/api/ai-summary', 400, {});
+  const summary = await api('/api/ai-summary', 503, { slug: 'local-acceptance', title: 'Local acceptance',
+    content: 'This local article is used to verify the unavailable provider response without inventing an AI answer.' });
+  assert.equal(summary.ok, false);
+  assert.equal(summary.summary, undefined);
+  record('Unconfigured AI returns an explicit unavailable response');
   await api('/api/forms/submit', 405);
   await api('/api/forms/submit', 400, {});
   const form = await api('/api/forms/submit', 200, { formId: 'local-acceptance', title: 'Wrangler acceptance', fields: { message: 'Local D1 persistence check' } });
